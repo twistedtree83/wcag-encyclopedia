@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { openGraphProblems } from '../src/site/crawl';
 import { ROUTES, routeFor } from '../src/site/routes';
-import { pageMeta } from '../src/site/Site';
+import { pageMeta } from '../src/site/meta';
 import { cardContrastProblems, shareCard, shareTags, type CardNode } from '../src/site/share';
 
 /**

@@ -20,9 +20,10 @@ import { EXPECTED, EXPECTED_TOTAL } from '../criteria/manifest';
 import { principleFor } from '../criteria/structure';
 import { dark } from '../theme/tokens';
 import { absoluteUrl } from './crawl';
-import { SITE_NAME } from './jsonLd';
+import { SITE_NAME } from './config';
 import type { Route } from './routes';
-import { pageMeta } from './Site';
+import { escapeMarkup } from './text';
+import { pageMeta } from './meta';
 
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
@@ -198,9 +199,6 @@ export function shareCard(route: Route): ShareCard {
   return SITE_CARD;
 }
 
-const escape = (text: string) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-
 /** The Open Graph and Twitter tags for a route's `<head>`, title and description from `pageMeta`. */
 export function shareTags(route: Route): string {
   const { title, description } = pageMeta(route);
@@ -219,7 +217,7 @@ export function shareTags(route: Route): string {
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:image:alt', card.alt],
   ];
-  return tags.map(([attr, key, value]) => `<meta ${attr}="${key}" content="${escape(value)}" />`).join('\n    ');
+  return tags.map(([attr, key, value]) => `<meta ${attr}="${key}" content="${escapeMarkup(value)}" />`).join('\n    ');
 }
 
 /**

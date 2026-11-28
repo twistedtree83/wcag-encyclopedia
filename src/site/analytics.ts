@@ -5,12 +5,11 @@
  * sees it.
  */
 
-const BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
+import { escapeMarkup } from './text';
 
-const attr = (text: string) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
 
 export function analyticsBeacon(token: string | undefined): string {
   if (!token) return '';
-  return `<script defer src="${BEACON_SRC}" data-cf-beacon="${attr(JSON.stringify({ token }))}"></script>`;
+  return `<script defer src="${BEACON_SRC}" data-cf-beacon="${escapeMarkup(JSON.stringify({ token }))}"></script>`;
 }
