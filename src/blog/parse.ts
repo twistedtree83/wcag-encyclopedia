@@ -24,10 +24,10 @@ import { parse as parseYaml } from 'yaml';
 import { EXPECTED } from '../criteria/manifest';
 import { SITE_ORIGIN } from '../site/config';
 import { PATHS, criterionPath } from '../site/routes';
+import { DAY } from '../site/text';
 import type { Post, PostElement, PostMeta, PostNode, PostTag } from './post';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FIELDS = ['title', 'description', 'published', 'updated', 'criteria'] as const;
 const CRITERIA = new Set(EXPECTED.map((c) => c.num));
 
@@ -211,7 +211,7 @@ function meta(slug: string, front: unknown, problems: string[]): PostMeta {
       return undefined;
     }
     const s = String(value);
-    if (!DATE.test(s) || Number.isNaN(Date.parse(s))) problems.push(`${key} "${s}" is not a date (write 2026-11-02)`);
+    if (!DAY.test(s) || Number.isNaN(Date.parse(s))) problems.push(`${key} "${s}" is not a date (write 2026-11-02)`);
     return s;
   };
 

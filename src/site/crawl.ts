@@ -9,6 +9,7 @@
 
 import { SITE_ORIGIN } from './config';
 import type { Route } from './routes';
+import { escapeMarkup } from './text';
 
 /** A route's address on the production site: `criteria/1.4.3/` → `https://…/criteria/1.4.3/`. */
 export function absoluteUrl(path: string): string {
@@ -101,13 +102,10 @@ export type SitemapEntry = { readonly path: string; readonly lastmod: string };
 /** W3C Datetime, as the sitemaps.org schema allows it: a date, or a date and time with zone. */
 const W3C_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/;
 
-const escapeXml = (text: string) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll("'", '&apos;').replaceAll('"', '&quot;');
-
 export function sitemapXml(entries: readonly SitemapEntry[]): string {
   const urls = entries.map(({ path, lastmod }) => {
     if (!W3C_DATE.test(lastmod)) throw new Error(`sitemap: ${path || 'home'} has lastmod "${lastmod}", not a W3C date`);
-    return ['  <url>', `    <loc>${escapeXml(absoluteUrl(path))}</loc>`, `    <lastmod>${lastmod}</lastmod>`, '  </url>'];
+    return ['  <url>', `    <loc>${escapeMarkup(absoluteUrl(path))}</loc>`, `    <lastmod>${lastmod}</lastmod>`, '  </url>'];
   });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -166,11 +164,10 @@ const PAGE_FILES: Record<Exclude<Route['page'], 'criterion' | 'post'>, string> =
 };
 
 /**
- * The repository files a page's content comes from, whose last commit date is its sitemap
- * `lastmod`: the criterion record's guideline file for a criterion page (`1.4.3` →
- * `src/criteria/g1-4.tsx`), the post's Markdown file for a post page, and the page component
- * for a fixed page (with the posts folder, for the blog index). The shared shell is left
- * out, so a header change doesn't mark every page as changed.
+ * The repository files a page's content comes from: the criterion record's guideline file for a
+ * criterion page (`1.4.3` → `src/criteria/g1-4.tsx`), the post's Markdown file for a post page,
+ * and the page component for a fixed page (with the posts folder, for the blog index). The
+ * shared shell is left out, so a header change doesn't mark every page as changed.
  */
 export function pageSources(route: Route): string[] {
   if (route.page === 'criterion') {
@@ -180,4 +177,20 @@ export function pageSources(route: Route): string[] {
   if (route.page === 'post') return [`src/blog/posts/${route.slug}.md`];
   if (route.page === 'blog') return [PAGE_FILES.blog, 'src/blog/posts'];
   return [PAGE_FILES[route.page]];
+}
+
+/**
+ * Where a page's dates are read in the git history: the commits to its `files`, or, with
+ * `lines`, only those that touched that range of its one file, in git's `-L /start/,/end/`
+ * form. A criterion page is dated by its own record, from its `num:` line to the record's
+ * closing `},`, so editing one criterion doesn't re-date the others in its guideline file.
+ * (A post is dated by its frontmatter instead: `pageDates` in src/site/pageDates.ts.)
+ */
+export type PageHistory = { readonly files: readonly string[]; readonly lines?: string };
+
+export function pageHistory(route: Route): PageHistory {
+  const files = pageSources(route);
+  if (route.page !== 'criterion') return { files };
+  const num = (route.num ?? '').replaceAll('.', '\\.');
+  return { files, lines: `/^    num: '${num}',/,/^  },/` };
 }

@@ -17,7 +17,7 @@ vi.mock('../src/blog/bodies', async () => {
   return { postFor: () => fixturePost() };
 });
 
-const { render, ROUTES, structuredData, pageSources, blogFeed, feedProblems } = await import('../src/entry-server');
+const { render, ROUTES, structuredData, pageDates, pageSources, blogFeed, feedProblems } = await import('../src/entry-server');
 const { jsonLdProblems } = await import('../src/site/jsonLd');
 
 const ORIGIN = 'https://wcagencyclopedia.com';
@@ -39,12 +39,13 @@ describe('a post in the build', () => {
     expect(page.html).toContain('<h1 id="post-title">Two contrast thresholds, for text and for everything else</h1>');
   });
 
-  it('is dated in the sitemap from its Markdown file', () => {
+  it('is built from its Markdown file, and dated by its frontmatter, not the file’s commits', () => {
     expect(pageSources(POST)).toEqual(['src/blog/posts/fixture-contrast-thresholds.md']);
+    expect(pageDates(POST, () => ['2026-11-28'], '2026-11-29')).toEqual({ published: '2026-11-02', modified: '2026-11-20' });
   });
 
   it('carries a BreadcrumbList and a BlogPosting by the organisation, dated as the page shows', () => {
-    const markup = structuredData(POST, GIT_DATES);
+    const markup = structuredData(POST, pageDates(POST, () => [GIT_DATES.published, GIT_DATES.modified], '2026-11-29'));
     expect(blocks(markup).map((b) => b['@type']).sort()).toEqual(['BlogPosting', 'BreadcrumbList']);
     const posting = blocks(markup).find((b) => b['@type'] === 'BlogPosting');
     const org = { '@type': 'Organization', name: 'WCAG Encyclopedia', url: `${ORIGIN}/` };
@@ -71,7 +72,7 @@ describe('a post in the build', () => {
   });
 
   it('fails the check when a BlogPosting is missing or wrong', () => {
-    const markup = structuredData(POST, GIT_DATES);
+    const markup = structuredData(POST, pageDates(POST, () => [], '2026-11-29'));
     const without = markup.replace(/<script[^>]*>[^<]*"BlogPosting"[^<]*<\/script>/, '');
     expect(jsonLdProblems(without, POST)).toContainEqual(expect.stringMatching(/not \[BlogPosting, BreadcrumbList\]/));
     const byline = markup.replace(/"author":\{[^}]*\}/, '"author":{"@type":"Person","name":"Someone"}');
@@ -99,7 +100,8 @@ describe('a post in the build', () => {
     for (const route of ROUTES.filter((r) => r.page !== 'blog' && r.page !== 'post')) {
       expect(render(route).head, route.path || 'home').not.toContain('application/atom+xml');
     }
-  });
+    // Renders every route: well past vitest's 5 s default on a loaded machine.
+  }, 60_000);
 
   it('writes the post, in full, into the feed', () => {
     const xml = blogFeed('2026-11-01');

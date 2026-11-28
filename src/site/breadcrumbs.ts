@@ -1,7 +1,8 @@
 /**
- * A page's breadcrumb trail: Home first, the page itself last. The criterion page draws it
- * (`components/Breadcrumb.tsx`) and the structured data writes it as a `BreadcrumbList`
- * (`jsonLd.ts`), so the two cannot disagree. Home and the 404 page have no trail.
+ * A page's breadcrumb trail: Home first, the page itself last, named by `pageName` (meta.ts).
+ * The criterion page and the post page draw it (`components/Breadcrumb.tsx`) and the structured
+ * data writes it as a `BreadcrumbList` (`jsonLd.ts`), so the two cannot disagree. Home and the
+ * 404 page have no trail.
  *
  * Pure data, no JSX, so the e2e specs can import it.
  */
