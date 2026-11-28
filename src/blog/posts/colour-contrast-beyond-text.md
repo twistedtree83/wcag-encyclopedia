@@ -182,7 +182,7 @@ you inspect.
 - [Understanding Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), W3C
 - [Understanding Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), W3C
 - [Understanding Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), W3C
-- [G183: Using a contrast ratio of 3:1 with surrounding text and providing additional visual cues on hover for links or controls where color alone is used to identify them](https://www.w3.org/WAI/WCAG22/Techniques/general/G183), W3C
+- [G183: Using a contrast ratio of at least 3:1 to distinguish inline text links from surrounding text](https://www.w3.org/WAI/WCAG22/Techniques/general/G183), W3C
 - [Web Content Accessibility Guidelines (WCAG) 2.2: definitions of contrast ratio, relative luminance and large scale](https://www.w3.org/TR/WCAG22/), W3C
 - [What's New in WCAG 2.1](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-21/), W3C
 - [Apply effects to the page: emulate vision deficiencies](https://developer.chrome.com/docs/devtools/rendering/apply-effects), Chrome for Developers, Google
