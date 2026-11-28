@@ -85,6 +85,11 @@ Every post carries:
 - **Sources**, in a section headed `## Sources` _(tested)_. See below.
 - **Frontmatter** with every required field _(tested)_: `title` (30–65 characters),
   `description` (70–160), `published`, `updated` when it changes, `criteria`.
+- **A slug chosen for good** _(tested)_: the file name is the post's address and its feed id,
+  so pick it before the first commit and never rename or remove the file after.
+  `tests/slugs.test.ts` fails on any post file the history once held that is gone. Adding a
+  post needs nothing else: committing its file is what makes the slug permanent. A correction
+  goes into the post, with `updated`, never a new slug.
 
 A test procedure is an ordered list of steps a reader can follow with a browser and, where it
 needs one, a named free tool. Each step is one action and what to look for. A common question

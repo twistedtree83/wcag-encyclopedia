@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SITE_NAME } from '../site/jsonLd';
+import { SITE_NAME } from '../site/config';
 import { absoluteUrl } from '../site/crawl';
 import { RouteProvider } from '../site/RouteContext';
 import { FEED_PATH, PATHS, postPath, rel, type Route } from '../site/routes';
 import { newestFirst, type Post } from './post';
-import { ATOM, escapeXml } from './feedCheck';
+import { ATOM } from './feedCheck';
+import { escapeMarkup } from '../site/text';
 import { PostBody } from './PostBody';
 
 /**
@@ -25,7 +26,7 @@ const dateTime = (date: string) => `${date}T00:00:00Z`;
  * contents need absolute addresses.
  */
 export function feedLink(route: Route): string {
-  return `<link rel="alternate" type="application/atom+xml" title="${escapeXml(FEED_TITLE)}" href="${rel(route.path, PATHS.blog)}feed.xml" />`;
+  return `<link rel="alternate" type="application/atom+xml" title="${escapeMarkup(FEED_TITLE)}" href="${rel(route.path, PATHS.blog)}feed.xml" />`;
 }
 
 /** A post body as HTML, its links to the site absolute, for a feed reader that is on no page. */
@@ -47,28 +48,28 @@ export function feedXml(posts: readonly Post[], fallback: string): string {
   const changed = (post: Post) => post.updated ?? post.published;
   const latest = sorted.map(changed).sort().at(-1) ?? fallback;
   const entries = sorted.flatMap((post) => {
-    const url = escapeXml(absoluteUrl(postPath(post.slug)));
+    const url = escapeMarkup(absoluteUrl(postPath(post.slug)));
     return [
       '  <entry>',
       `    <id>${url}</id>`,
-      `    <title>${escapeXml(post.title)}</title>`,
+      `    <title>${escapeMarkup(post.title)}</title>`,
       `    <link rel="alternate" type="text/html" href="${url}" />`,
       `    <published>${dateTime(post.published)}</published>`,
       `    <updated>${dateTime(changed(post))}</updated>`,
-      `    <summary>${escapeXml(post.description)}</summary>`,
-      `    <content type="html">${escapeXml(bodyHtml(post))}</content>`,
+      `    <summary>${escapeMarkup(post.description)}</summary>`,
+      `    <content type="html">${escapeMarkup(bodyHtml(post))}</content>`,
       '  </entry>',
     ];
   });
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     `<feed xmlns="${ATOM}">`,
-    `  <id>${escapeXml(absoluteUrl(PATHS.blog))}</id>`,
-    `  <title>${escapeXml(FEED_TITLE)}</title>`,
-    `  <link rel="self" type="application/atom+xml" href="${escapeXml(absoluteUrl(FEED_PATH))}" />`,
-    `  <link rel="alternate" type="text/html" href="${escapeXml(absoluteUrl(PATHS.blog))}" />`,
+    `  <id>${escapeMarkup(absoluteUrl(PATHS.blog))}</id>`,
+    `  <title>${escapeMarkup(FEED_TITLE)}</title>`,
+    `  <link rel="self" type="application/atom+xml" href="${escapeMarkup(absoluteUrl(FEED_PATH))}" />`,
+    `  <link rel="alternate" type="text/html" href="${escapeMarkup(absoluteUrl(PATHS.blog))}" />`,
     `  <updated>${dateTime(latest)}</updated>`,
-    `  <author><name>${escapeXml(SITE_NAME)}</name><uri>${escapeXml(absoluteUrl(PATHS.home))}</uri></author>`,
+    `  <author><name>${escapeMarkup(SITE_NAME)}</name><uri>${escapeMarkup(absoluteUrl(PATHS.home))}</uri></author>`,
     ...entries,
     '</feed>',
     '',

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { openGraphProblems } from '../src/site/crawl';
 import { ROUTES, routeFor } from '../src/site/routes';
-import { pageMeta } from '../src/site/Site';
+import { pageMeta } from '../src/site/meta';
 import { cardContrastProblems, shareCard, shareTags, type CardNode } from '../src/site/share';
 
 /**
@@ -92,9 +92,9 @@ describe('the Open Graph check', () => {
 });
 
 describe('the share cards', () => {
-  it('are one site card and one card per criterion', () => {
+  it('are one site card, one card per criterion and one per post', () => {
     const files = new Set(ROUTES.map((r) => shareCard(r).file));
-    expect(files.size).toBe(1 + ROUTES.filter((r) => r.page === 'criterion').length);
+    expect(files.size).toBe(1 + ROUTES.filter((r) => r.page === 'criterion' || r.page === 'post').length);
     expect(shareCard(route('')).file).toBe('share/site.png');
     expect(shareCard(route('criteria/2.4.11/')).file).toBe('share/2.4.11.png');
   });

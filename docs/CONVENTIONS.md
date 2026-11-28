@@ -19,12 +19,26 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   (`src/site/analytics.ts`), written at the end of `<body>` outside `#root`. It is empty while
   `CF_ANALYTICS_TOKEN` in `src/site/config.ts` is unset, and the committed config leaves it unset.
   The beacon sets no cookie, so the site has no consent banner.
-- Titles and descriptions come from `pageMeta` in `src/site/Site.tsx`. Fixed pages write theirs
-  by hand; criterion pages build theirs in `src/site/meta.ts` from the record: number, name and
-  level for the title, and the restatement's first sentence (or its `gist`) then "Fails when:"
-  and the fail caption for the description. `tests/headMeta.test.ts` holds every route to a
-  unique title of 30–65 characters and a unique description of 70–160, with the brand at most
-  once per title and first on Home.
+- Titles and descriptions come from `pageMeta` in `src/site/meta.ts`, beside `pageName` (the
+  page's own name: its last crumb and its article headline) and `recordFor`. It is no component,
+  so the pages, the share tags and the SSR entry all read it. Fixed pages write theirs by hand;
+  criterion pages build theirs from the record: number, name and level for the title, and the
+  restatement's first sentence (or its `gist`) then "Broken:" and the fail caption for the
+  description. `tests/headMeta.test.ts` holds every route to a unique title of 30–65 characters
+  and a unique description of 70–160, with the brand at most once per title and first on Home,
+  and no phrase of four words in more than one criterion description (S-02: no template
+  sentence). When a record's first sentence would repeat a phrase, or not fit, the record gets a
+  `gist`; the test fails on a gist that is not needed as well as a missing one.
+- Text written into markup by hand (share tags, feed, sitemap, beacon, the prerender step's
+  title and description) is escaped by `escapeMarkup` in `src/site/text.ts`; the prerender step
+  gets it through the SSR entry. `DAY` there is the `2026-11-02` date form posts and the
+  structured data share.
+- **The client bundle budget.** `e2e/bundle.spec.ts` holds the JavaScript in `dist/assets` to
+  `jsBytes` in `bundle-budget.json`, plus `perPostBytes` per post (a post's frontmatter rides in
+  the main bundle; its body module is left out). A change that adds code past it fails the e2e
+  step. To raise it, rebuild, read the size the failure names, and set `jsBytes` just above it in
+  the same pull request, saying in its description what grew and why it is worth the bytes. A
+  new runtime dependency is not a reason (docs/PRD-seo.md S-03).
 - The prerender step rewrites `./assets/` to `../` repeated once per directory level, so the
   relative base works at any depth and under the GitHub Pages sub-path.
 - **Canonical tag and crawl files** (ADR 0006). The only absolute addresses the site writes are
@@ -33,20 +47,28 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   build if `canonicalProblems` finds the tag missing, doubled, relative or naming another route.
   It then writes `dist/robots.txt` (allow all, `Sitemap:` line) and `dist/sitemap.xml` (every
   route in `ROUTES`, in order). Nothing is kept in `public/` and no crawl file is hand-written.
-  A page's `lastmod` is the UTC date of the last commit to the files `pageSources(route)` names:
-  the criterion's guideline record file (`src/criteria/g1-4.tsx`) or the fixed page's component.
-  An uncommitted new file counts as today. The CI build job checks out with `fetch-depth: 0`,
-  because a shallow clone would date every page to the one commit it has. A new page kind adds
-  its file to `PAGE_FILES` there. `tests/crawl.test.ts` and `e2e/crawl.spec.ts` check them.
+  A page's `lastmod` is `modified` from `pageDates(route, commits, today)`
+  (`src/site/pageDates.ts`): a post's frontmatter (`updated`, else `published`); for any other
+  page, the UTC day of the last commit in its `pageHistory` (`src/site/crawl.ts`). A criterion
+  page's history is its own record, the line range (git's `-L`) from its `    num: '1.4.3',`
+  line to the record's closing `  },` in its guideline file, so editing one criterion doesn't
+  re-date its siblings (`tests/pageDates.test.ts` holds every record to that shape); a fixed
+  page's is its component in `PAGE_FILES`. No commit yet (a new page, or a record not in HEAD)
+  counts as today. The CI build job checks out with `fetch-depth: 0`, because a shallow clone
+  would date every page to the one commit it has. A new page kind adds its file to `PAGE_FILES`
+  there. `tests/crawl.test.ts` and `e2e/crawl.spec.ts` check them, and
+  `tests/sitemapSchema.test.ts` validates the sitemap against the sitemaps.org XSD
+  (`tests/fixtures/schemas/sitemap.xsd`) with `xmllint` (libxml2: on macOS already; the CI job
+  installs `libxml2-utils`).
 - **Structured data** (S-04). `structuredData(route, { published, modified })` in the SSR entry
   returns the page's JSON-LD script elements, built by `src/site/jsonLd.ts`, and the prerender
-  step fills `<!--@structured-data-->` with them. `modified` is the sitemap `lastmod`;
-  `published` is the first commit to the same files, so a criterion page is dated from its
-  guideline file. The build fails if `jsonLdProblems` finds a block that doesn't parse, a
+  step fills `<!--@structured-data-->` with them. Both dates are the page's `pageDates`: `modified`
+  is the sitemap `lastmod`, and `published` is a post's frontmatter `published` or the first
+  commit in the same history (a criterion page's own record). The build fails if `jsonLdProblems` finds a block that doesn't parse, a
   missing or extra block type for the page kind, a missing required property, or an address
   not on `SITE_ORIGIN` or not the page's own route. The `BreadcrumbList` and the visible trail
   both come from `trailFor` (`src/site/breadcrumbs.ts`), with the page's own name from
-  `pageName` in `src/site/Site.tsx`. A new page kind adds its blocks to `BLOCKS` and its block
+  `pageName` in `src/site/meta.ts`. A new page kind adds its blocks to `BLOCKS` and its block
   types to `TYPES` (typed by `PageKind`), and a new block type (S-07's `BlogPosting`) adds its
   required properties to `REQUIRED` and any deeper check to `CHECKS`. The WebSite's
   `SearchAction` points into All criteria's `?q=`; if that parameter goes, the action goes too.
@@ -55,7 +77,7 @@ this before changing the build, adding a page, or touching tokens. The vocabular
 - **Share tags and share cards** (S-03). `share` is the page's Open Graph and Twitter tags from
   `shareTags(route)` in `src/site/share.ts`, with the title and description from `pageMeta`.
   `og:image` points at the page's share card, a 1200×630 PNG in `dist/share/`: `<num>.png` for
-  a criterion page, `site.png` for every fixed page. `share.ts` describes each card as a tree
+  a criterion page, `blog-<slug>.png` for a post (`postCard`), `site.png` for every fixed page. `share.ts` describes each card as a tree
   of boxes in the dark theme's tokens; `scripts/prerender.mjs` draws it with satori and resvg
   (dev dependencies, imported only there) using the `.woff` files of `@fontsource` (satori
   reads no woff2), and fails the build if `cardContrastProblems` finds text under 4.5:1 or a
@@ -90,16 +112,29 @@ have a trailing slash, and Home is `''`. Links are always relative: use `useRout
 
 To add a page:
 1. Add a `PageKind` and an entry in `FIXED_ROUTES`.
-2. Add a case to both switches in `src/site/Site.tsx` (`Page` and `pageMeta`). Exhaustiveness
-   checking flags any you miss.
-3. Add the page to `SECTION` in `src/site/Header.tsx`, which decides which nav item is current,
-   and its component file to `PAGE_FILES` in `src/site/crawl.ts`, which dates it in the sitemap.
-   Types flag both if you miss them.
-4. Put the component in `src/pages/` and import it from the entry. `tests/retired.test.ts`
+2. Put the component in `src/pages/` and import it from the entry. `tests/retired.test.ts`
    fails on any module under `src/` that the entry points don't reach.
-5. Nothing else is needed for axe. `e2e/axe.spec.ts` scans every route in light and dark at
+3. Give the kind its entry in each place keyed by `PageKind`. The compiler flags every one you
+   miss (each is a `Record<PageKind, …>` or an exhaustive `switch`), so this is the full list:
+   - `Page` in `src/site/Site.tsx`: the component it renders;
+   - `pageMeta` and `pageName` in `src/site/meta.ts`: its title, description and own name;
+   - `trailFor` in `src/site/breadcrumbs.ts`: its breadcrumb trail;
+   - `SECTION` in `src/site/Header.tsx`: which nav item is current;
+   - `PAGE_FILES` in `src/site/crawl.ts`: the file that dates it;
+   - `BLOCKS` and `TYPES` in `src/site/jsonLd.ts`: its JSON-LD blocks and their types.
+
+   Two places are not keyed by kind and need a decision instead: `shareCard` in
+   `src/site/share.ts` (the site card unless the kind gets its own), and `render`'s `head` in
+   `src/entry-server.tsx` (extra head markup, if any).
+4. Nothing else is needed for axe. `e2e/axe.spec.ts` scans every route in light and dark at
    1280px and 320px. A page with URL-driven states passes its query URLs to `axeStates` there;
    a lab passes its own from its lab spec (see "Labs").
+
+The per-kind maps stay separate on purpose: each sits beside the code that uses it (the trail
+beside the breadcrumb, the blocks beside the JSON-LD check), and a new kind is rare. One
+descriptor per kind would gather them, but it would import the pages, the JSON-LD and the share
+module into one place, which the e2e specs (they import `breadcrumbs.ts` and `jsonLd.ts` without
+Vite) could no longer load.
 
 ## Blog posts
 
@@ -147,14 +182,23 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   (`src/labs/shared/LabSlot.tsx`), the components the criterion page uses; the lab's title is
   an h3 and its steps an h4. The post body's CSS stops at `.embed`, which runs full width.
 - **Embedded labs in e2e.** Every `labCases` case carries the lab's `id`; a criterion-page case
-  runs again on each post that embeds that lab for that criterion (`e2e/support/posts.ts` reads
-  the embeds with `parsePost`). `e2e/blog.spec.ts` fails if an embedded lab has no such case.
+  runs again on each post that embeds that lab for that criterion (`e2e/support/posts.ts` parses
+  every post in `POST_SLUGS` with `parsePost` and lists the embeds). Each lab spec's `labCases`
+  also registers a test that fails when a post embeds one of its folder's labs (the folder from
+  `src/labs/INDEX.md`) for a criterion it has no case on, and `e2e/blog.spec.ts` fails if an
+  embedded lab's folder has no lab spec.
 - **Links.** Link a page of the site by its path from the root, ending in `/`:
   `[Contrast (Minimum)](/criteria/1.4.3/)`. The page turns it into a relative link. Any other
   link is written in full (`https://…`).
-- **Dates.** The page and the `BlogPosting` show the frontmatter dates; the sitemap `lastmod` is
-  the file's last commit, as for every page. The blog index is dated from its component and the
-  posts folder.
+- **Dates.** The page, the `BlogPosting` and the sitemap `lastmod` all use the frontmatter dates
+  (`pageDates`): `lastmod` is `updated`, else `published`. The blog index is dated from the git
+  history of its component and the posts folder.
+- **Slugs are permanent.** The slug is the post's address and its feed entry id. Never rename or
+  remove a post file once it is committed: `tests/slugs.test.ts` fails if any
+  `src/blog/posts/*.md` the history ever added is gone. The list is the history itself, so a new
+  post needs no extra step. A slug withdrawn before it was ever published (merged and deployed)
+  goes in `NEVER_PUBLISHED` in that test, with why. The test needs the full history and fails on
+  a shallow clone.
 - **Share card.** Each post has its own, `share/blog-<slug>.png` (`postCard` in
   `src/site/share.ts`), which is also its `BlogPosting` image; the blog index has the site card.
 - **Feed.** The prerender step writes `dist/blog/feed.xml` (`FEED_PATH`) with `feedXml` in
@@ -173,6 +217,7 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   criterion, between the labs and "Also in". No posts about it, no section.
 - **Routes without Vite.** `src/blog/slugs.ts` lists the slugs with `import.meta.glob`, and falls
   back to reading the folder when the e2e specs import `ROUTES` without Vite. The two must agree.
+  It is the one list of posts: the e2e specs read each post through `POST_SLUGS` too.
 - **The writing test.** Every post is also drafted to `docs/WRITING.md` and checked by
   `tests/writing.test.ts` (rules as data in `tests/writing.ts`): banned phrases and patterns,
   criterion links that name their criterion, a `## Sources` section on allowed domains, and

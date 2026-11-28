@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CORPUS } from '../src/criteria/corpus';
-import { failsWhen, firstSentence } from '../src/site/meta';
-import { pageMeta } from '../src/site/Site';
+import { brokenBy, firstSentence, pageMeta } from '../src/site/meta';
 import { ROUTES, criterionPath, PATHS, routeFor } from '../src/site/routes';
 
 /**
@@ -21,6 +20,18 @@ const sentences = (text: string) =>
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
+
+/** A phrase this many words long may appear in one criterion description only. */
+const PHRASE = 4;
+
+/** Every run of PHRASE words inside one sentence, lower-cased, punctuation dropped. */
+const phrases = (text: string) =>
+  new Set(
+    sentences(text).flatMap((sentence) => {
+      const words = sentence.toLowerCase().match(/[\p{L}\p{N}’']+(?:[-.:][\p{L}\p{N}]+)*/gu) ?? [];
+      return words.slice(0, Math.max(0, words.length - PHRASE + 1)).map((_, i) => words.slice(i, i + PHRASE).join(' '));
+    }),
+  );
 
 describe('head metadata on every built page', () => {
   it.each(metas)('$path has a title of 30–65 characters', ({ title }) => {
@@ -69,7 +80,7 @@ describe('criterion page titles and descriptions, built from the record', () => 
 
   it('describes a criterion by its restatement and the way it fails', () => {
     expect(pageMeta(routeFor(criterionPath('1.4.1'))!).description).toBe(
-      'Colour can carry meaning, but never on its own. Fails when: hue is the only signal.',
+      'Colour can carry meaning, but never on its own. Broken: hue is the only signal.',
     );
   });
 
@@ -81,15 +92,34 @@ describe('criterion page titles and descriptions, built from the record', () => 
   it('ends every criterion description with the way it fails', () => {
     for (const record of CORPUS) {
       const { description } = pageMeta(routeFor(criterionPath(record.num))!);
-      expect(description.endsWith(failsWhen(record)), record.num).toBe(true);
+      expect(description.endsWith(brokenBy(record)), record.num).toBe(true);
     }
   });
 
-  it('carries a gist only where the restatement’s first sentence does not fit', () => {
+  it('carries a gist only where the restatement’s first sentence does not fit, or repeats a phrase', () => {
     for (const record of CORPUS) {
-      const fits = `${firstSentence(record.plain)} ${failsWhen(record)}`.length <= 160;
-      expect(record.gist === undefined, `${record.num}: gist ${record.gist ? 'not needed' : 'needed'}`).toBe(fits);
+      const plainForm = `${firstSentence(record.plain)} ${brokenBy(record)}`;
+      const others = criterionMetas.filter((m) => m.path !== criterionPath(record.num)).flatMap((m) => [...phrases(m.description)]);
+      const repeats = [...phrases(plainForm)].filter((p) => others.includes(p));
+      const needed = plainForm.length < 70 || plainForm.length > 160 || repeats.length > 0;
+      expect(record.gist !== undefined, `${record.num}: gist ${record.gist ? 'not needed' : `needed (${plainForm.length} characters; ${repeats.join(', ')})`}`).toBe(needed);
     }
+  });
+
+  it(`repeats no phrase of ${PHRASE} or more words across criterion descriptions`, () => {
+    const seen = new Map<string, string>();
+    for (const { path, description } of criterionMetas) {
+      for (const phrase of phrases(description)) {
+        expect(seen.get(phrase), `"${phrase}" is on ${seen.get(phrase)} and ${path}`).toBeUndefined();
+        seen.set(phrase, path);
+      }
+    }
+  });
+
+  it('catches a phrase two descriptions share, though their sentences differ', () => {
+    const a = phrases('Live video with sound needs live captions.');
+    const b = phrases('Prerecorded video with sound needs captions.');
+    expect([...a].filter((p) => b.has(p))).toEqual(['video with sound needs']);
   });
 
   it('repeats no sentence across criterion descriptions', () => {

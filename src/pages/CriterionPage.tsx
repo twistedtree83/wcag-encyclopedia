@@ -13,6 +13,7 @@ import { Pager } from '../components/Pager';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
 import { neighbours, related } from '../site/criterionNav';
 import { trailFor } from '../site/breadcrumbs';
+import { pageName } from '../site/meta';
 import { useRoute } from '../site/RouteContext';
 import { criterionPath, postPath } from '../site/routes';
 
@@ -46,7 +47,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
 
   return (
     <>
-      <Breadcrumb trail={trailFor(route, `${record.num} ${record.name}`)} />
+      <Breadcrumb trail={trailFor(route, pageName(route))} />
 
       <section className="ch" aria-labelledby="criterion-title">
         <div>
