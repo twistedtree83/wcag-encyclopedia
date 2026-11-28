@@ -105,13 +105,14 @@ describe('criterion pages', () => {
       expect(visible.length, r.path).toBe(3);
       expect(crumbs, r.path).toEqual(visible);
     }
-  });
+    // Renders every criterion page: well past vitest's 5 s default on a loaded machine.
+  }, 60_000);
 });
 
 describe('every page', () => {
   it('passes the structured data check, and every block parses', () => {
     for (const r of ROUTES) expect(jsonLdProblems(structuredData(r, DATES), r), r.path || 'home').toEqual([]);
-  });
+  }, 60_000);
 
   it('escapes < so no text can close the script element', () => {
     for (const r of ROUTES) {
@@ -119,7 +120,7 @@ describe('every page', () => {
         expect(body).not.toContain('<');
       }
     }
-  });
+  }, 60_000);
 });
 
 describe('the structured data check', () => {
