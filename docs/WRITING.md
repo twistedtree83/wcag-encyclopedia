@@ -85,6 +85,11 @@ Every post carries:
 - **Sources**, in a section headed `## Sources` _(tested)_. See below.
 - **Frontmatter** with every required field _(tested)_: `title` (30–65 characters),
   `description` (70–160), `published`, `updated` when it changes, `criteria`.
+- **A slug chosen for good** _(tested)_: the file name is the post's address and its feed id,
+  so pick it before the first commit and never rename or remove the file after.
+  `tests/slugs.test.ts` fails on any post file the history once held that is gone. Adding a
+  post needs nothing else: committing its file is what makes the slug permanent. A correction
+  goes into the post, with `updated`, never a new slug.
 
 A test procedure is an ordered list of steps a reader can follow with a browser and, where it
 needs one, a named free tool. Each step is one action and what to look for. A common question
@@ -115,6 +120,12 @@ any subdomain of one:
   Scientific (JAWS).
 
 A new primary source is one line in `SOURCE_DOMAINS`, reviewed with the post that needs it.
+
+When a technique or a failure is the source, read its title and its procedure, not only the
+summary. A condition sometimes sits only there: G183, for one, accepts links marked by colour at
+3:1 only with a further cue on hover and focus. EUR-Lex refuses automated readers, so read an
+EU act's Official Journal text at `publications.europa.eu/resource/celex/<CELEX number>` and
+cite the EUR-Lex page.
 No statistic without a primary source next to it. No blog, vendor marketing page, overlay
 company or secondary summary, however good.
 

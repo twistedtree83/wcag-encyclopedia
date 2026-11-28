@@ -1,7 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { open } from '../support/open';
-import { POST_EMBEDS } from '../support/posts';
+import { basename } from 'node:path';
+import { LAB_FOLDERS, POST_EMBEDS } from '../support/posts';
 export { open };
 
 /**
@@ -110,8 +111,25 @@ function inPosts(c: LabCase): LabCase[] {
   }));
 }
 
-/** The shared lab bar for each case: one `describe` per case, named by it. */
+/**
+ * The shared lab bar for each case: one `describe` per case, named by it. Each lab spec also
+ * checks its own labs' embeds: every post embed of a lab in this spec's folder has a
+ * criterion-page case here for that criterion, so `inPosts` runs the whole bar on the post too.
+ * (`e2e/blog.spec.ts` checks every embedded lab's folder has a lab spec.)
+ */
 export function labCases(cases: readonly LabCase[]) {
+  test('every post embed of this folder’s labs has a criterion-page case here', () => {
+    // The spec that called labCases (the test's own location is this file): `labs/<folder>.lab.spec.ts`.
+    const spec = test.info().titlePath[0] ?? '';
+    expect(spec, 'labCases is called from e2e/labs/<folder>.lab.spec.ts').toMatch(/\.lab\.spec\.ts$/);
+    const folder = basename(spec, '.lab.spec.ts');
+    const embeds = POST_EMBEDS.filter((e) => e.tag === 'lab' && LAB_FOLDERS.get(e.lab!) === folder);
+    for (const e of embeds) {
+      const has = cases.some((c) => c.id === e.lab && c.url === `/criteria/${e.num}/`);
+      expect(has, `${e.url} embeds ${e.lab} on ${e.num}: add a labCases case with id '${e.lab}' on /criteria/${e.num}/`).toBe(true);
+    }
+  });
+
   for (const c of [...cases, ...cases.flatMap(inPosts)]) {
     const { start, end, drive } = plan(c);
     test.describe(c.name, () => {

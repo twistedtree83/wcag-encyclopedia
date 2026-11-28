@@ -1,6 +1,7 @@
 import { absoluteUrl } from '../site/crawl';
 import { SITE_ORIGIN } from '../site/config';
 import { FEED_PATH } from '../site/routes';
+import { escapeMarkup } from '../site/text';
 
 /**
  * The blog feed's check (S-09), apart from `feed.tsx`, which writes the feed. Pure strings, no
@@ -9,9 +10,6 @@ import { FEED_PATH } from '../site/routes';
  */
 
 export const ATOM = 'http://www.w3.org/2005/Atom';
-
-export const escapeXml = (text: string) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const RFC_3339 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
@@ -41,7 +39,7 @@ export function feedProblems(xml: string): string[] {
   }
   if (!/<author>\s*<name>[^<]+<\/name>/.test(head)) problems.push('the feed has no author');
   const self = absoluteUrl(FEED_PATH);
-  if (!head.includes(`<link rel="self" type="application/atom+xml" href="${escapeXml(self)}" />`)) problems.push(`the feed has no self link to ${self}`);
+  if (!head.includes(`<link rel="self" type="application/atom+xml" href="${escapeMarkup(self)}" />`)) problems.push(`the feed has no self link to ${self}`);
 
   const onSite = (url: string) => url.startsWith(`${SITE_ORIGIN}/`);
   const seen = new Set<string>();

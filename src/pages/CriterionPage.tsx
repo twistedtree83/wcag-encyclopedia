@@ -13,15 +13,17 @@ import { Pager } from '../components/Pager';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
 import { neighbours, related } from '../site/criterionNav';
 import { trailFor } from '../site/breadcrumbs';
+import { pageName } from '../site/meta';
 import { useRoute } from '../site/RouteContext';
 import { criterionPath, postPath } from '../site/routes';
 
 /**
  * A criterion page, in the PRD's order: breadcrumb, head and facts, Broken then fixed, the
- * diff, the demos, the labs, "Further reading", "Also in", and the pager. The diff, demo and
- * lab sections appear only when the record has one, and "Further reading" only when a post in
- * `posts` (`POSTS`, every post's frontmatter) discusses the criterion. Everything except the demos' and labs' controls is readable
- * in the static HTML, before any script runs.
+ * diff, the demos, How to test, Common questions, the labs, "Further reading", "Also in", and
+ * the pager. The diff, demo and lab sections appear only when the record has one, and
+ * "Further reading" only when a post in `posts` (`POSTS`, every post's frontmatter) discusses
+ * the criterion. Everything except the demos' and labs' controls is readable in the static
+ * HTML, before any script runs.
  */
 export function CriterionPage({ record, posts = [] }: { record: CriterionRecord; posts?: readonly PostMeta[] }) {
   const { href } = useRoute();
@@ -45,7 +47,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
 
   return (
     <>
-      <Breadcrumb trail={trailFor(route, `${record.num} ${record.name}`)} />
+      <Breadcrumb trail={trailFor(route, pageName(route))} />
 
       <section className="ch" aria-labelledby="criterion-title">
         <div>
@@ -107,6 +109,36 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
           </div>
         </section>
       ) : null}
+
+      <section className="band" aria-labelledby="procedure-title">
+        <div className="bh">
+          <div>
+            <h2 id="procedure-title">How to test</h2>
+            <p>Check your own interface against {record.num}, one step at a time.</p>
+          </div>
+        </div>
+        <ol className="procedure">
+          {record.procedure.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="band" aria-labelledby="questions-title">
+        <div className="bh">
+          <div>
+            <h2 id="questions-title">Common questions</h2>
+          </div>
+        </div>
+        <div className="questions">
+          {record.questions.map(({ question, answer }) => (
+            <div className="questions__item" key={question}>
+              <h3>{question}</h3>
+              <p>{answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {labs.length > 0 ? (
         <section className="band" aria-labelledby="lab-title">

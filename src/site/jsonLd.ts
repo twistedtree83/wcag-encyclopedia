@@ -16,12 +16,11 @@
  * Pure strings, no JSX and no Node APIs, so the unit tests and the e2e specs import it too.
  */
 
-import { SITE_ORIGIN } from './config';
+import { SITE_NAME, SITE_ORIGIN } from './config';
 import { absoluteUrl } from './crawl';
 import type { Crumb } from './breadcrumbs';
 import { PATHS, criterionPath, type PageKind, type Route } from './routes';
-
-export const SITE_NAME = 'WCAG Encyclopedia';
+import { DAY } from './text';
 
 /** One JSON-LD object, written as its own `<script type="application/ld+json">`. */
 export type JsonLdBlock = { readonly '@context': 'https://schema.org'; readonly '@type': string } & Record<string, unknown>;
@@ -51,7 +50,8 @@ const block = (type: string, body: Record<string, unknown>): JsonLdBlock => ({
 });
 
 /** The organisation behind the site: the author and publisher of every article. */
-const organization = () => ({ '@type': 'Organization', name: SITE_NAME, url: absoluteUrl(PATHS.home) });
+const organizationFields = () => ({ name: SITE_NAME, url: absoluteUrl(PATHS.home) });
+const organization = () => ({ '@type': 'Organization', ...organizationFields() });
 
 function website(): JsonLdBlock {
   return block('WebSite', {
@@ -77,10 +77,10 @@ function breadcrumbList(trail: readonly Crumb[]): JsonLdBlock {
   });
 }
 
-function techArticle(page: PageFacts): JsonLdBlock {
-  const { num, name } = page.criterion ?? { num: '', name: '' };
+/** What every article (a criterion page, a post) says: where it is, when, and by and from whom. */
+function articleBody(page: PageFacts): Record<string, unknown> {
   const url = absoluteUrl(page.route.path);
-  return block('TechArticle', {
+  return {
     headline: page.headline,
     description: page.description,
     url,
@@ -91,6 +91,13 @@ function techArticle(page: PageFacts): JsonLdBlock {
     ...(page.image ? { image: page.image } : {}),
     author: organization(),
     publisher: organization(),
+  };
+}
+
+function techArticle(page: PageFacts): JsonLdBlock {
+  const { num, name } = page.criterion ?? { num: '', name: '' };
+  return block('TechArticle', {
+    ...articleBody(page),
     about: {
       '@type': 'DefinedTerm',
       name: `${num} ${name}`,
@@ -102,18 +109,8 @@ function techArticle(page: PageFacts): JsonLdBlock {
 
 /** A post: dated as its page shows it (its frontmatter), and about each criterion it discusses. */
 function blogPosting(page: PageFacts): JsonLdBlock {
-  const url = absoluteUrl(page.route.path);
   return block('BlogPosting', {
-    headline: page.headline,
-    description: page.description,
-    url,
-    mainEntityOfPage: url,
-    inLanguage: 'en',
-    datePublished: page.published,
-    dateModified: page.modified,
-    author: organization(),
-    publisher: organization(),
-    ...(page.image ? { image: page.image } : {}),
+    ...articleBody(page),
     about: (page.discusses ?? []).map(({ num, name }) => ({
       '@type': 'DefinedTerm',
       name: `${num} ${name}`,
@@ -124,7 +121,7 @@ function blogPosting(page: PageFacts): JsonLdBlock {
 }
 
 const BLOCKS: Record<PageKind, (page: PageFacts) => JsonLdBlock[]> = {
-  home: () => [website(), block('Organization', { name: SITE_NAME, url: absoluteUrl(PATHS.home) })],
+  home: () => [website(), block('Organization', organizationFields())],
   criteria: (page) => [breadcrumbList(page.trail)],
   'colour-check': (page) => [breadcrumbList(page.trail)],
   about: (page) => [breadcrumbList(page.trail)],
@@ -176,12 +173,11 @@ const own = (route: Route, url: unknown, what: string) =>
   url === absoluteUrl(route.path) ? [] : [`${what} ${String(url)} is not ${absoluteUrl(route.path)}, the page's own route`];
 
 const isOrg = (value: any) => value?.['@type'] === 'Organization' && value.name === SITE_NAME && value.url === absoluteUrl(PATHS.home);
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** What every article block must be: on its own page, dated, by and from the organisation. */
 function article(type: string, b: Record<string, any>, route: Route): string[] {
   const problems = [...own(route, b.url, `${type} url`), ...own(route, b.mainEntityOfPage, `${type} mainEntityOfPage`)];
-  for (const key of ['datePublished', 'dateModified']) if (!DATE.test(String(b[key]))) problems.push(`${type} ${key} "${b[key]}" is not a date`);
+  for (const key of ['datePublished', 'dateModified']) if (!DAY.test(String(b[key]))) problems.push(`${type} ${key} "${b[key]}" is not a date`);
   if (String(b.datePublished) > String(b.dateModified)) problems.push(`${type} datePublished is after dateModified`);
   if (!isOrg(b.author)) problems.push(`${type} author is not the organisation`);
   if (!isOrg(b.publisher)) problems.push(`${type} publisher is not the organisation`);
