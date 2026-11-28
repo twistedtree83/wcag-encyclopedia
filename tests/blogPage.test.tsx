@@ -1,5 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+
+// The page names itself from the post's frontmatter (pageName), so the fixture post's
+// frontmatter answers for its slug; every real post still answers through the real module.
+vi.mock('../src/blog/posts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/blog/posts')>();
+  const { fixturePost } = await import('./fixturePost');
+  const { body: _, ...meta } = fixturePost();
+  return { ...real, postMeta: (slug: string | undefined) => (slug === meta.slug ? meta : real.postMeta(slug)) };
+});
 import { Site } from '../src/site/Site';
 import { PATHS, ROUTES, routeFor } from '../src/site/routes';
 import { FIXTURE_ROUTE, fixturePost } from './fixturePost';

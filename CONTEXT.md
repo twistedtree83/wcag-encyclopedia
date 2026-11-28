@@ -48,16 +48,16 @@ text copied across.
 
 **Gist** (`gist`) — the restatement cut to one short sentence, used only for the page's
 description in search results, and only on records whose restatement opens with a sentence too
-long to share that description with the fail caption. Original prose, like the restatement.
+long to share that description with the fail caption, or one that shares a phrase of four words
+with another criterion's description. Original prose, like the restatement.
 
 **Test procedure** (`procedure`) — the ordered steps a reader follows to check their own
 interface against a criterion. On the page it is headed "How to test". Not the site's own tests.
-A list of plain-text steps.
+A list of plain-text steps. Every criterion record has one, of three steps at least.
 
 **Common question** (`questions`) — a question people ask about a criterion, with a short
 answer. On the page they are headed "Common questions". Every criterion record has at least one.
-Each is a `CommonQuestion`, `{ question, answer }`, both plain text. Both fields are optional on
-the record until S-21 makes them required.
+Each is a `CommonQuestion`, `{ question, answer }`, both plain text and both required.
 
 **Example** — a rendered piece of interface, not a description of one. Every criterion has a
 **fail example** and a **pass example**. On screen these are labelled "Broken" / "Fixed" on
@@ -183,7 +183,8 @@ on its criterion. A post may show a criterion's existing examples and labs, but 
 its own. It is one Markdown file, `src/blog/posts/<slug>.md`: its **frontmatter** (`title`,
 `description`, `published`, `updated?`, `criteria`) and its **post body**, which the build turns
 into a tree of plain nodes (`PostNode`, `src/blog/post.ts`). The **slug** is the file name and
-the post's address, `/blog/<slug>/`, and never changes once published.
+the post's address, `/blog/<slug>/`, and never changes once published: `tests/slugs.test.ts`
+fails if a post file the history ever added is gone.
 
 **Writing standard** — `docs/WRITING.md`, the voice, banned constructions, substance, sources
 and length every post, test procedure and common question is written to. The **writing test**
@@ -211,19 +212,22 @@ to a route's path, it gives the page's **canonical URL**, the one absolute addre
 told to credit (ADR 0006).
 
 **Share card** — the 1200×630 image a page's link shows when shared, named by its `og:image`
-tag: one per criterion page (number, name, level and principle marker) and one site card for
-the fixed pages. Drawn at build time into `dist/share/`.
+tag: one per criterion page (number, name, level and principle marker), one per post (title,
+published date and the criteria it discusses, `postCard` in `src/site/share.ts`), and one site
+card for the fixed pages and the blog index. Drawn at build time into `dist/share/`.
 
 **Crawl files** — `robots.txt` and `sitemap.xml`, written into `dist/` by the prerender step.
 
 **Breadcrumb trail** — a page's path from Home to itself, as **crumbs** (a route path and the
-name it is shown with), from `trailFor` in `src/site/breadcrumbs.ts`. The criterion page draws
-it and the structured data repeats it. Home has none.
+name it is shown with), from `trailFor` in `src/site/breadcrumbs.ts`, the page's own crumb named
+by `pageName` (`src/site/meta.ts`). The criterion page and the post page draw it, and the
+structured data repeats it on every page below Home. Home and the 404 page have none.
 
 **Structured data** — the JSON-LD blocks in a page's head that tell search engines what the
 page is (`src/site/jsonLd.ts`): `WebSite` and `Organization` on Home, a `BreadcrumbList` on
-every other page, and a `TechArticle` about the criterion on each criterion page. The
-organisation is author and publisher; no person is named.
+every other page, a `TechArticle` about the criterion on each criterion page, and a
+`BlogPosting` about the criteria it discusses on each post page. The organisation is author and
+publisher; no person is named.
 
 **404 page** — "Page not found", `NOT_FOUND` in `src/site/routes.ts`: written once to
 `dist/404.html` and served with status 404 for any path that matches no built file. Not a

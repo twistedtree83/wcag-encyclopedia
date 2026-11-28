@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { feedProblems } from '../src/blog/feedCheck';
 import { ROUTES } from '../src/site/routes';
 import { open, whenReady } from './support/open';
-import { POST_EMBEDS } from './support/posts';
+import { LAB_FOLDERS, POSTS, POST_EMBEDS } from './support/posts';
 
 /**
  * The blog (S-07): the index and each post page as built. The axe scan, the sitemap and the
@@ -16,7 +16,6 @@ import { POST_EMBEDS } from './support/posts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ASSETS = join(ROOT, 'dist/assets');
-const POSTS = join(ROOT, 'src/blog/posts');
 const LAB_SPECS = join(ROOT, 'e2e/labs');
 
 /**
@@ -87,27 +86,22 @@ test.describe('the blog', () => {
   });
 
   test('a criterion page shows "Further reading" only when a post discusses it', () => {
-    const discussed = new Set(
-      readdirSync(POSTS)
-        .filter((f) => f.endsWith('.md'))
-        .flatMap((f) => /^criteria:\s*\[([^\]]*)\]/m.exec(readFileSync(join(POSTS, f), 'utf8'))?.[1]?.split(',').map((n) => n.trim()) ?? []),
-    );
+    const discussed = new Set(POSTS.flatMap((post) => post.criteria));
     for (const route of ROUTES.filter((r) => r.page === 'criterion')) {
       const html = readFileSync(join(ROOT, 'dist', route.path, 'index.html'), 'utf8');
       expect(html.includes('id="reading-title"'), route.path).toBe(discussed.has(route.num!));
     }
   });
   // Embeds (S-08). Each embedded lab also gets its criterion page's whole lab case on the post
-  // (labCases in e2e/labs/support.ts); this holds every embedded lab to having one.
+  // (labCases in e2e/labs/support.ts). Its folder's lab spec checks the case exists; this holds
+  // every embedded lab to having a lab spec, so that check runs.
   for (const embed of POST_EMBEDS) {
     const what = embed.tag === 'lab' ? `the ${embed.lab} lab on ${embed.num}` : `the ${embed.num} examples`;
     if (embed.tag === 'lab') {
-      test(`${embed.url} embeds ${what}, which has a lab case on its criterion page`, () => {
-        const cases = readdirSync(LAB_SPECS)
-          .filter((f) => f.endsWith('.lab.spec.ts'))
-          .flatMap((f) => readFileSync(join(LAB_SPECS, f), 'utf8').split(/^\s*name: /m));
-        const has = cases.some((c) => c.includes(`id: '${embed.lab}',`) && c.includes(`url: '/criteria/${embed.num}/',`));
-        expect(has, `no labCases case with id '${embed.lab}' on /criteria/${embed.num}/`).toBe(true);
+      test(`${embed.url} embeds ${what}, whose folder has a lab spec`, () => {
+        const folder = LAB_FOLDERS.get(embed.lab!);
+        expect(folder, `${embed.lab} is not in src/labs/INDEX.md`).toBeDefined();
+        expect(existsSync(join(LAB_SPECS, `${folder}.lab.spec.ts`)), `no e2e/labs/${folder}.lab.spec.ts`).toBe(true);
       });
     }
 
