@@ -2,6 +2,7 @@ import { longDate, type Post } from '../blog/post';
 import { PostBody } from '../blog/PostBody';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { trailFor } from '../site/breadcrumbs';
+import { pageName } from '../site/meta';
 import { useRoute } from '../site/RouteContext';
 
 /**
@@ -13,7 +14,7 @@ export function PostPage({ post }: { post: Post }) {
   const { route } = useRoute();
   return (
     <>
-      <Breadcrumb trail={trailFor(route, post.title)} />
+      <Breadcrumb trail={trailFor(route, pageName(route))} />
       <article className="ph post" aria-labelledby="post-title">
         <h1 id="post-title">{post.title}</h1>
         <p className="post__dates">

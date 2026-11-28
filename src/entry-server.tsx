@@ -15,13 +15,17 @@ import { jsonLdBlocks, jsonLdScripts } from './site/jsonLd';
 import { legacyRedirectScript } from './site/legacyRedirect';
 import { absoluteUrl } from './site/crawl';
 import { shareCard, shareTags } from './site/share';
-import { Site, pageMeta, pageName, recordFor } from './site/Site';
+import { pageMeta, pageName, recordFor } from './site/meta';
+import { Site } from './site/Site';
+import type { PageDates } from './site/pageDates';
 import { FEED_PATH, NOT_FOUND, ROUTES, type Route } from './site/routes';
 
 export { FEED_PATH, NOT_FOUND, ROUTES };
 export { feedProblems } from './blog/feedCheck';
 export { jsonLdProblems } from './site/jsonLd';
-export { canonicalProblems, canonicalTag, openGraphProblems, pageSources, robotsTxt, sitemapProblems, sitemapXml } from './site/crawl';
+export { escapeMarkup } from './site/text';
+export { canonicalProblems, canonicalTag, openGraphProblems, pageHistory, pageSources, robotsTxt, sitemapProblems, sitemapXml } from './site/crawl';
+export { pageDates } from './site/pageDates';
 export { CARD_FONTS, CARD_HEIGHT, CARD_WIDTH, cardContrastProblems, shareCard, toSatori } from './site/share';
 
 /**
@@ -63,11 +67,10 @@ export function blogFeed(fallback: string): string {
 }
 
 /**
- * A route's JSON-LD script elements for `<head>` (src/site/jsonLd.ts). `dates` are the first
- * and last commit to the page's source files, which only the prerender step can read. A post is
- * dated by its frontmatter instead, as its page shows it.
+ * A route's JSON-LD script elements for `<head>` (src/site/jsonLd.ts). `dates` are the page's
+ * `pageDates` (src/site/pageDates.ts), which the prerender step reads from the git history.
  */
-export function structuredData(route: Route, dates: { published: string; modified: string }): string {
+export function structuredData(route: Route, dates: PageDates): string {
   const name = pageName(route);
   const record = route.page === 'criterion' ? recordFor(route) : undefined;
   const post = route.page === 'post' ? postMeta(route.slug) : undefined;
@@ -77,7 +80,7 @@ export function structuredData(route: Route, dates: { published: string; modifie
       trail: trailFor(route, name),
       headline: name,
       description: pageMeta(route).description,
-      ...(post ? { published: post.published, modified: post.updated ?? post.published } : dates),
+      ...dates,
       ...(record ? { criterion: { num: record.num, name: record.name } } : {}),
       ...(post ? { discusses: post.criteria.map((num) => ({ num, name: criterionName(num) })) } : {}),
       ...(record || post ? { image: absoluteUrl(shareCard(route).file) } : {}),

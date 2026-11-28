@@ -2,6 +2,9 @@
  * Site-wide settings that are not routes.
  */
 
+/** The site's name: the brand in titles, the organisation in the structured data, the feed's author. */
+export const SITE_NAME = 'WCAG Encyclopedia';
+
 /**
  * Where readers report a problem with the site. The About page's accessibility statement and
  * the footer link here, as "Report a problem with this site".

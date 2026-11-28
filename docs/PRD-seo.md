@@ -140,7 +140,7 @@ post that exists only in tests.
 
 ### S-08 Showing criterion examples and labs inside a post
 
-A directive in post Markdown (for example `::example{num="1.4.3"}` and `::lab{id="contrast"}`)
+A directive in post Markdown (for example `::example{num="1.4.3"}` and `::lab{id="fade-text" num="1.4.3"}`)
 that renders that criterion's existing fail and pass examples, or that lab, exactly as on its
 criterion page, with a link to the criterion page.
 

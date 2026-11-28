@@ -258,7 +258,7 @@ export const G2_2: readonly CriterionRecord[] = [
     demos: ['autoplay-2-2-2'],
     labs: ['stop-carousel'],
     gist:
-      'Anything that moves or updates on its own for over five seconds needs a way to pause it.',
+      'Anything that moves, scrolls or updates by itself for over five seconds needs a pause control.',
     plain:
       'Anything that moves, blinks, scrolls, or auto-updates for more than five seconds needs a ' +
       'way to pause, stop, or hide it — provided it runs alongside other content. Motion in the ' +

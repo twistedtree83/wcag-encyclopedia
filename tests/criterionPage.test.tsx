@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
+import { postsAbout } from '../src/blog/post';
+import { POSTS } from '../src/blog/posts';
 import { CORPUS, criterion } from '../src/criteria/corpus';
 import { render, ROUTES } from '../src/entry-server';
 import type { CriterionRecord } from '../src/criteria/types';
@@ -117,6 +119,7 @@ describe('the anatomy', () => {
         'How to test',
         'Common questions',
         ...(record.labs?.length ? ['Try it yourself'] : []),
+        ...(postsAbout(record.num, POSTS).length ? ['Further reading'] : []),
         record.guideline === '1.1' || record.guideline === '2.3'
           ? expect.stringMatching(/^More from /)
           : `Also in guideline ${record.guideline}`,
@@ -134,6 +137,7 @@ describe('the anatomy', () => {
         'How to test',
         'Common questions',
         'Try it yourself',
+        ...(postsAbout(num, POSTS).length ? ['Further reading'] : []),
         'Also in guideline 4.1',
       ]);
     }
@@ -175,7 +179,8 @@ describe('the anatomy', () => {
     expect(players('1.4.3')).toBe(0);
     const total = CORPUS.reduce((n, r) => n + players(r.num), 0);
     expect(total).toBe(9);
-  });
+    // Renders every criterion page: well past vitest's 5 s default on a loaded machine.
+  }, 60_000);
 
   it('shows a lab under Try it yourself when the record has one', () => {
     const html = renderPage({ ...criterion('2.4.11')!, labs: ['fixture-lab'] });

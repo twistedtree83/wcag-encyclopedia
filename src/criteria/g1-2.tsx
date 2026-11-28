@@ -385,6 +385,7 @@ export const G1_2: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.2',
     labs: ['live-captions'],
+    gist: 'A live broadcast must carry captions in real time, as it happens.',
     plain:
       'Live video with sound needs live captions. Real time, as it happens — a transcript ' +
       'published afterwards is a different thing and does not satisfy this.',
