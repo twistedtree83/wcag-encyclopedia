@@ -14,7 +14,8 @@
  * with root-absolute asset links and no canonical tag, JSON-LD or share tags.
  * Then it writes the blog's Atom feed, `dist/blog/feed.xml` (src/blog/feed.tsx), checked by
  * `feedProblems`. Then it writes the crawl files, `dist/robots.txt` and `dist/sitemap.xml` (src/site/crawl.ts),
- * with each page's `lastmod` the last commit date of the files it is built from, and removes
+ * with each page's `lastmod` from `pageDates` (a post's frontmatter, or the last commit to what
+ * the page is built from), and removes
  * the template.
  *
  * Plain ESM JavaScript, so it runs on the CI's Node without a TypeScript step.
@@ -41,7 +42,7 @@ const {
   openGraphProblems,
   structuredData,
   jsonLdProblems,
-  pageSources,
+  pageDates,
   robotsTxt,
   sitemapXml,
   sitemapProblems,
@@ -51,6 +52,7 @@ const {
   cardContrastProblems,
   shareCard,
   toSatori,
+  escapeMarkup: escape,
 } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href);
 const raw = await readFile(join(dist, 'site.html'), 'utf8');
 
@@ -69,9 +71,6 @@ const template = raw.replace('<!--@fonts-->', () => preloads);
 for (const marker of ['<!--@legacy-redirect-->', '<!--@canonical-->', '<!--@structured-data-->', '<!--@share-->', '<!--@analytics-->', '<!--@title-->', '<!--@description-->', '<!--@app-->', '<div id="root">']) {
   if (!template.includes(marker)) throw new Error(`prerender: site.html has no ${marker}`);
 }
-
-const escape = (text) =>
-  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 /**
  * One page's HTML. `prefix` is how its asset links start; `canonical` and `jsonLd` are its
@@ -93,14 +92,14 @@ function pageHtml(route, prefix, { canonical, jsonLd }) {
     .replace('<!--@analytics-->', () => beacon);
 }
 
+const TODAY = new Date().toISOString().slice(0, 10);
 let written = 0;
 /** Each page's last-changed date: its sitemap `lastmod` and its JSON-LD `dateModified`. */
 const lastmods = new Map();
 for (const route of ROUTES) {
-  const sources = pageSources(route);
-  const modified = lastCommitDate(sources);
-  lastmods.set(route.path, modified);
-  const jsonLd = structuredData(route, { published: firstCommitDate(sources), modified });
+  const dates = pageDates(route, commitDates, TODAY);
+  lastmods.set(route.path, dates.modified);
+  const jsonLd = structuredData(route, dates);
 
   const depth = route.path.split('/').filter(Boolean).length;
   const page = pageHtml(route, depth ? '../'.repeat(depth) : './', { canonical: canonicalTag(route.path), jsonLd });
@@ -153,23 +152,22 @@ for (const card of cards.values()) {
 }
 
 /**
- * The UTC date of the last commit that touched any of `files`. A file with no commit yet (a
- * new page before its first commit) counts as changed today. CI checks out the full history
+ * The UTC day of every commit in a page's history (`pageHistory` in src/site/crawl.ts): those
+ * that touched its files, or, with `lines`, only those that touched that range of its one file
+ * (`git log -L`, a criterion's own record). `pageDates` takes the first and the last, and counts
+ * a page with none (not committed yet) as changed today. CI checks out the full history
  * (`fetch-depth: 0` in verify.yml); a shallow clone would date every page to its one commit.
  */
-function lastCommitDate(files) {
-  const iso = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...files], { cwd: root, encoding: 'utf8' }).trim();
-  return new Date(iso || Date.now()).toISOString().slice(0, 10);
-}
-
-/**
- * The UTC date of the first commit that touched any of `files`: a page's `datePublished` in
- * its structured data. A guideline file is older than a criterion added to it later, so this
- * dates a criterion page from its guideline file; no commit yet counts as today.
- */
-function firstCommitDate(files) {
-  const all = execFileSync('git', ['log', '--reverse', '--format=%cI', '--', ...files], { cwd: root, encoding: 'utf8' }).trim();
-  return new Date(all.split('\n')[0] || Date.now()).toISOString().slice(0, 10);
+function commitDates({ files, lines }) {
+  const args = lines ? ['log', '-s', '--format=%cI', '-L', `${lines}:${files[0]}`] : ['log', '--format=%cI', '--', ...files];
+  let out = '';
+  try {
+    out = execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    // git -L fails when the record isn't in HEAD yet: a new criterion, dated today.
+    return [];
+  }
+  return out.split('\n').filter(Boolean).map((iso) => new Date(iso).toISOString().slice(0, 10));
 }
 
 // The blog feed (S-09): every post in full. With no posts yet it is dated by the blog index.
