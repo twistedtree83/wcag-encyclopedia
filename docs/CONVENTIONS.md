@@ -269,7 +269,11 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
 - Contrast maths lives in `src/color/contrast.ts`. Ratios are truncated, never rounded:
   `formatScore`, `passesThreshold`. Threshold lists live in `src/labs/shared/thresholds.ts`. Don't
   re-implement either in a lab.
-- Never call a threshold or a criterion a "rule" in code, class names or copy.
+- Never call a threshold or a criterion a "rule" in code, class names or copy. That includes a
+  record's `procedure` and `questions`, even about CSS ("styles on `:focus`", not "`:focus`
+  rules"). Only the full unit run catches it, since `tests/styleRules.test.ts` reads every record.
+- The repo has no Prettier config. Don't run `prettier --write`: it reformats files into a style
+  the repo doesn't use.
 - Slider and colour-input announcements: the visible `<output aria-live="off">` plus one polite
   `.sr` region, set 500 ms after the reader's last change. Changes the reader didn't make, such
   as a URL preload, must not announce.
@@ -445,6 +449,13 @@ one entry per line so parallel work merges cleanly, and check each step:
 - Press input-bar buttons by keyboard (`locator.press('Enter')`, or focus then Enter), not with
   `click()`. A click leaves the real mouse resting on the page, and while the page smooth-scrolls
   under it a stray real `mouseover` reaches the live example and overrides the bar's pointer.
+- The e2e specs run without Vite, so a spec can import only modules that load without it: no
+  JSX that pulls in `PostBody`, the lab registry or `import.meta.glob`. Keep a check the specs
+  share in a plain module of its own (as `src/blog/feedCheck.ts` is). An import that needs Vite
+  doesn't error: Playwright quietly finds no tests in that file.
+- A unit test that renders every route can run past vitest's 5s default on a loaded machine.
+  Give it an explicit timeout, as the every-route tests do. To tell a load timeout from a real
+  failure, re-run with `npx vitest run --testTimeout=60000`.
 - Mark a test `test.slow()` if it runs more than one full-page axe scan. Two scans per test come
   close to the 30s limit under load.
 - A lab announces `ANNOUNCE_DELAY_MS` (500 ms) after the reader's last change. Wait for an
