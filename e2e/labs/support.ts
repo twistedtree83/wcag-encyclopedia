@@ -1,11 +1,14 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { open } from '../support/open';
+import { basename } from 'node:path';
+import { LAB_FOLDERS, POST_EMBEDS } from '../support/posts';
 export { open };
 
 /**
  * The shared lab bar (#41), in the built site. Every lab's `e2e/labs/<lab>.lab.spec.ts` passes
- * its cases to `labCases`, one case per place the lab is shown, and each case gets:
+ * its cases to `labCases`, one case per place the lab is shown (a criterion page's case also runs
+ * on every post that embeds the lab for that criterion, see `inPosts`), and each case gets:
  *
  *   - both verdicts are reachable with the keyboard alone
  *   - axe passes in the failing state as well as the starting one
@@ -24,6 +27,8 @@ export type Drive = (lab: Locator, page: Page) => Promise<void>;
 
 export type LabCase = {
   name: string;
+  /** The lab's id in the registry (src/labs/INDEX.md), so its embeds in posts get the case too. */
+  id: string;
   url: string;
   /** A CSS selector for the lab's root element on that page. */
   lab: string;
@@ -90,9 +95,42 @@ const snapshot = (lab: Locator) =>
     return { text: copy.textContent, values };
   });
 
-/** The shared lab bar for each case: one `describe` per case, named by it. */
+/**
+ * A criterion page's case again on each post that embeds the lab for that criterion (S-08,
+ * `::lab{id num}`): the same drive, verdicts and scans, on the post page. The selector is held
+ * to that lab's slot, since a post may show several labs.
+ */
+function inPosts(c: LabCase): LabCase[] {
+  const num = /^\/criteria\/([\d.]+)\/$/.exec(c.url)?.[1];
+  if (!num) return [];
+  return POST_EMBEDS.filter((e) => e.tag === 'lab' && e.lab === c.id && e.num === num).map((e) => ({
+    ...c,
+    name: `${c.name}, embedded in post ${e.slug}`,
+    url: e.url,
+    lab: c.lab.replace(/^\.lab-slot\b/, `.lab-slot[data-lab="${c.id}"]`),
+  }));
+}
+
+/**
+ * The shared lab bar for each case: one `describe` per case, named by it. Each lab spec also
+ * checks its own labs' embeds: every post embed of a lab in this spec's folder has a
+ * criterion-page case here for that criterion, so `inPosts` runs the whole bar on the post too.
+ * (`e2e/blog.spec.ts` checks every embedded lab's folder has a lab spec.)
+ */
 export function labCases(cases: readonly LabCase[]) {
-  for (const c of cases) {
+  test('every post embed of this folder’s labs has a criterion-page case here', () => {
+    // The spec that called labCases (the test's own location is this file): `labs/<folder>.lab.spec.ts`.
+    const spec = test.info().titlePath[0] ?? '';
+    expect(spec, 'labCases is called from e2e/labs/<folder>.lab.spec.ts').toMatch(/\.lab\.spec\.ts$/);
+    const folder = basename(spec, '.lab.spec.ts');
+    const embeds = POST_EMBEDS.filter((e) => e.tag === 'lab' && LAB_FOLDERS.get(e.lab!) === folder);
+    for (const e of embeds) {
+      const has = cases.some((c) => c.id === e.lab && c.url === `/criteria/${e.num}/`);
+      expect(has, `${e.url} embeds ${e.lab} on ${e.num}: add a labCases case with id '${e.lab}' on /criteria/${e.num}/`).toBe(true);
+    }
+  });
+
+  for (const c of [...cases, ...cases.flatMap(inPosts)]) {
     const { start, end, drive } = plan(c);
     test.describe(c.name, () => {
       test('has one verdict, a Reset button and one polite region', async ({ page }) => {
