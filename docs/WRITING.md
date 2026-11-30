@@ -121,9 +121,10 @@ any subdomain of one:
 
 A new primary source is one line in `SOURCE_DOMAINS`, reviewed with the post that needs it.
 
-When a technique or a failure is the source, read its title and its procedure, not only the
-summary. A condition sometimes sits only there: G183, for one, accepts links marked by colour at
-3:1 only with a further cue on hover and focus. EUR-Lex refuses automated readers, so read an
+Cite the WCAG 2.2 version of a technique or failure (`w3.org/WAI/WCAG22/Techniques/…`), never
+the unmaintained WCAG 2.0 copy under `w3.org/TR/WCAG20-TECHS/`: some changed. The 2.0 G183 asked
+for a cue on hover and focus; the current one asks only for 3:1 against the surrounding text.
+Read a technique's procedure, not only its summary. EUR-Lex refuses automated readers, so read an
 EU act's Official Journal text at `publications.europa.eu/resource/celex/<CELEX number>` and
 cite the EUR-Lex page.
 No statistic without a primary source next to it. No blog, vendor marketing page, overlay
