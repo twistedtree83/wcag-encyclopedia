@@ -6,6 +6,7 @@ import {
   criteriaFor,
   criteriaInPrinciple,
   glossaryLinkProblems,
+  unlinkedTermProblems,
   populatedGuidelines,
   seeAlsoProblems,
 } from '../src/criteria/corpus';
@@ -603,4 +604,47 @@ describe('glossary links', () => {
   it.each(CORPUS.map((c) => [c.num, c] as const))('%s links only real entries, once each, at first use', (_num, record) => {
     expect(glossaryLinkProblems(record)).toEqual([]);
   });
+});
+
+describe('unlinked glossary terms', () => {
+  // A rewritten record (one with a history) links every glossary term its page uses (#123):
+  // WCAG, success criterion, Level A/AA/AAA, screen reader and the other terms whose words
+  // mean nothing else (TERM_WORDS in src/glossary/terms.ts).
+  const { diff: _diff, quickCheck: _quickCheck, ...real } = criterion('1.1.1')!;
+  const base = {
+    ...real,
+    fail: { ...real.fail, caption: 'Broken.' },
+    pass: { ...real.pass, caption: 'Fixed.' },
+    procedure: ['Look at it.'],
+    questions: [],
+    plain: 'A restatement.',
+    impact: 'Who it helps. What fails.',
+    history: '[WCAG](glossary#wcag) 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.1.1, at [Level A](glossary#level).',
+  };
+
+  it('passes a record that links every term it uses', () => {
+    expect(unlinkedTermProblems(base)).toEqual([]);
+  });
+
+  it('fails a term the page uses and never links, naming it', () => {
+    const history = '[WCAG](glossary#wcag) 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.1.1, at Level A.';
+    expect(unlinkedTermProblems({ ...base, history })).toEqual([expect.stringMatching(/level/)]);
+  });
+
+  it('counts a use in prose that carries no link, such as a caption, so the term is linked earlier', () => {
+    const caption = { ...base, fail: { ...base.fail, caption: 'A screen reader hears nothing.' } };
+    expect(unlinkedTermProblems(caption)).toEqual([expect.stringMatching(/screen-reader/)]);
+  });
+
+  it('has nothing to check on a record not yet rewritten', () => {
+    const { history: _, ...old } = { ...base, plain: 'A screen reader reads it.' };
+    expect(unlinkedTermProblems(old)).toEqual([]);
+  });
+
+  it.each(CORPUS.filter((c) => c.history).map((c) => [c.num, c] as const))(
+    '%s links every glossary term its page uses',
+    (_num, record) => {
+      expect(unlinkedTermProblems(record)).toEqual([]);
+    },
+  );
 });

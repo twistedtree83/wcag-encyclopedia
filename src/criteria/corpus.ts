@@ -4,7 +4,7 @@
  */
 
 import { GLOSSARY } from '../glossary/glossary';
-import { termLinks, termPieces } from '../glossary/terms';
+import { TERM_WORDS, termLinks, termPieces, termText } from '../glossary/terms';
 import { principleFor } from './structure';
 import type { CriterionRecord, Principle } from './types';
 import { G1_1 } from './g1-1';
@@ -68,6 +68,40 @@ export function seeAlsoProblems(record: Pick<CriterionRecord, 'num' | 'seeAlso'>
   return problems;
 }
 
+/** The prose a reader meets on a criterion page, in page order. */
+function pageProse(record: CriterionRecord): string[] {
+  return [
+    record.plain,
+    record.impact,
+    record.fail.caption,
+    record.pass.caption,
+    record.quickCheck?.question,
+    record.quickCheck?.answer,
+    record.diff?.note,
+    ...record.procedure,
+    // A question is a heading and carries no link, so a term it uses is linked in its answer.
+    ...record.questions.flatMap((q) => [q.answer, q.question]),
+    record.history,
+  ].filter((t): t is string => t !== undefined);
+}
+
+/**
+ * The glossary terms a rewritten record's page uses and never links, one line each (#123). Only
+ * a record with a history has been rewritten for the newcomer, so only that is checked. A term
+ * counts wherever the page shows it, a caption included, so a term first met in prose that
+ * carries no link is linked earlier, in the restatement or impact. `TERM_WORDS` says which
+ * words mean which entry.
+ */
+export function unlinkedTermProblems(record: CriterionRecord): string[] {
+  if (!record.history) return [];
+  const page = pageProse(record);
+  const linked = new Set(page.flatMap((text) => termLinks(text).map((l) => l.id)));
+  const words = page.map(termText).join('\n');
+  return Object.entries(TERM_WORDS)
+    .filter(([id, pattern]) => pattern.test(words) && !linked.has(id))
+    .map(([id]) => `${record.num}: uses the glossary term ${id} and never links it`);
+}
+
 /**
  * What is wrong with a record's glossary links (`[words](glossary#id)`, `glossary/terms.ts`), one
  * line each. Each must name a glossary entry, link it once on the page, and be the first use of
@@ -91,20 +125,7 @@ export function glossaryLinkProblems(record: CriterionRecord): string[] {
   for (const [field, text] of unlinked)
     if (text && termLinks(text).length > 0) problems.push(`${record.num}: a glossary link in a ${field}, which shows it as plain text`);
 
-  // The prose a reader meets, in page order.
-  const page = [
-    record.plain,
-    record.impact,
-    record.fail.caption,
-    record.pass.caption,
-    record.quickCheck?.question,
-    record.quickCheck?.answer,
-    record.diff?.note,
-    ...record.procedure,
-    // A question is a heading and carries no link, so a term it uses is linked in its answer.
-    ...record.questions.flatMap((q) => [q.answer, q.question]),
-    record.history,
-  ].filter((t): t is string => t !== undefined);
+  const page = pageProse(record);
   const seen = new Set<string>();
   let before = '';
   for (const text of page) {

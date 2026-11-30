@@ -543,9 +543,10 @@ export const G3_3: readonly CriterionRecord[] = [
       'Without them, people guess what a field wants, send the form with answers missing or in the wrong format, and meet errors they had no way to avoid. ' +
       'A visible label also gives people who use [voice control](glossary#voice-control) a name to say, such as “click Email”.',
     history:
-      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 only for each label to be tied to its form field in the code, a request WCAG 2.0 moved to 1.3.1 and 4.1.2. ' +
-      'WCAG 2.0 added 3.3.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), in December 2008, asking for labels or instructions that tell people what to enter. ' +
-      'It reads the same in WCAG 2.1 and 2.2.',
+      '[WCAG](glossary#wcag) 1.0 (1999) asked only for each label to be tied to its form field in the code, a request WCAG 2.0 moved to 1.3.1 and 4.1.2. ' +
+      'WCAG 2.0 (2008) added 3.3.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), asking for labels or instructions that tell people what to enter. ' +
+      'It reads the same in WCAG 2.1 and 2.2. ' +
+      'W3C’s guidance, updated in November 2026, makes clear that a label can appear when the field gets focus, as long as it is there whenever someone needs it.',
     seeAlso: [
       { num: '1.3.1', reason: 'A visible label also has to be tied to its field in the code.' },
       { num: '3.3.1', reason: 'When input goes wrong anyway, the error has to say what and where.' },

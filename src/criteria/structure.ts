@@ -17,7 +17,7 @@ export const PRINCIPLES: readonly Principle[] = [
     num: 2,
     name: 'Operable',
     tagline:
-      'Helps people who use a keyboard, their voice or a switch instead of a mouse, and people who need more time, use every control.',
+      'Makes every control work for people who use a keyboard, their voice or a switch instead of a mouse, and for people who need more time.',
   },
   {
     num: 3,
@@ -29,7 +29,7 @@ export const PRINCIPLES: readonly Principle[] = [
     num: 4,
     name: 'Robust',
     tagline:
-      'Helps people who use a screen reader, software that reads the page aloud, or another assistive tool. Those tools can only pass on what the code says.',
+      'Helps people who use assistive technology, such as a screen reader that reads the page aloud. Those tools can only pass on what the code says.',
   },
 ];
 

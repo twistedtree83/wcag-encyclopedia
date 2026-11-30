@@ -162,19 +162,34 @@ is checked against the criterion's WCAG 2.2 Understanding page, and the review n
   disabilities") and say what happens to them when it fails. The Understanding page's Benefits
   section lists who it helps.
 - **History**: the WCAG version and year that added the criterion, what came before it, and
-  any change in meaning since. One sentence is enough when that is all there is. Never type the
-  Understanding link: the page adds it from `understanding` in `src/criteria/manifest.ts`.
+  any change in meaning since. One sentence is enough when that is all there is. Open with the
+  short form, the version then its year in brackets: "[WCAG](glossary#wcag) 1.0 (1999) asked
+  for …", then "WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) …".
+  Only 1.1.1, the first criterion a newcomer reads, spells it out: "The first Web Content
+  Accessibility Guidelines, WCAG 1.0, asked … in May 1999". The sources are the same for every
+  history: the WCAG 1.0 Recommendation, W3C's comparison of WCAG 1.0 and 2.0, and the WCAG 2.0,
+  2.1 and 2.2 Recommendations. Never type the Understanding link: the page adds it from
+  `understanding` in `src/criteria/manifest.ts`.
 - **See-also reason**: why to read that criterion next, not what it says. Cross guidelines when
   that is more useful (1.4.3 to 1.4.11).
 - **Quick check**: a question a newcomer can answer from the examples, about a case the page
   does not show, ending "Does it pass 1.4.3?". The answer is the reason, in one to three
   sentences; the page adds "Passes" or "Fails" with a glyph, so the answer need not repeat it.
   Mix passes and fails across records, so the answer is not always no.
-- **Glossary links**: link the first use of a glossary term on the page by hand, as
-  `[screen reader](glossary#screen-reader)`: the words the reader sees, then the entry's id from
-  `src/glossary/glossary.ts`. Only the restatement, impact, test procedure steps, answers and
-  history draw links; a term first met in a question is linked in its answer. Still explain the
-  term in the sentence where a newcomer needs it, since a link is not an explanation.
+- **Glossary links**: link the first use on the page of every term that has a glossary entry
+  (WCAG or Web Content Accessibility Guidelines, success criterion, Level A, AA or AAA, screen
+  reader, and so on), by hand, as `[screen reader](glossary#screen-reader)`: the words the reader
+  sees, then the entry's id from `src/glossary/glossary.ts`. Link each entry once, whichever of
+  its words come first: "Level AAA" in an answer links the level entry, so "Level AA" in the
+  history after it does not. `unlinkedTermProblems` (`tests/criteria.test.ts`) fails a
+  rewritten record (one with a history) whose page uses a term and never links it, for the terms
+  whose words mean nothing else (`TERM_WORDS` in `src/glossary/terms.ts`) _(tested)_; for the
+  rest, such as label or principle, judge whether the word means the entry. The same rule holds
+  on Home and every other page, where a term inside a link or a heading, such as a card that is
+  one link, cannot carry a link, so its first use outside one is linked
+  (`tests/homePage.test.tsx`). In a record, only the restatement, impact, test procedure steps,
+  answers and history draw links; a term first met in a question is linked in its answer. Still
+  explain the term in the sentence where a newcomer needs it, since a link is not an explanation.
   `glossaryLinkProblems` (`tests/criteria.test.ts`) fails an unknown id, a second link to the
   same entry, a link that is not the first use of its words, or a mark in a caption, question,
   quick check or see-also reason _(tested)_. The quick check shows as plain text, so a term it

@@ -36,3 +36,27 @@ export function termLinks(prose: string): TermLink[] {
 export function termText(prose: string): string {
   return prose.replace(MARK, '$1');
 }
+
+/**
+ * The words that can only mean a glossary entry, by its id, for checking that a page links every
+ * term it uses (#123). Entries whose words are also everyday words (accessibility, label,
+ * principle, guideline, conformance) are left out: whether "label" means the entry is a judgement.
+ */
+export const TERM_WORDS: Readonly<Record<string, RegExp>> = {
+  wcag: /\bWCAG\b|Web Content Accessibility Guidelines/,
+  'success-criterion': /\bsuccess criteri(?:on|a)\b/i,
+  level: /\bLevels? A{1,3}\b/,
+  'screen-reader': /\bscreen readers?\b/i,
+  'screen-magnifier': /\bscreen magnifi/i,
+  'voice-control': /\bvoice control\b/i,
+  'assistive-technology': /\bassistive technolog/i,
+  'keyboard-focus': /\bkeyboard focus\b/i,
+  'contrast-ratio': /\bcontrast ratios?\b/i,
+  'alt-text': /\balt text\b/i,
+  'accessible-name': /\baccessible names?\b/i,
+  aria: /\bARIA\b/,
+  'heading-structure': /\bheading structure\b/i,
+  reflow: /\breflow/i,
+  'european-accessibility-act': /\bEuropean Accessibility Act\b/,
+  ada: /\bADA\b/,
+};

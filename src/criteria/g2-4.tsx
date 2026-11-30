@@ -766,9 +766,10 @@ export const G2_4: readonly CriterionRecord[] = [
       'Without a visible focus they lose their place after a few presses of Tab, and pressing Enter becomes a guess that might send a form or follow the wrong link. ' +
       'People with attention or short-term memory limitations gain too, because a visible focus shows them where they are when they lose track.',
     history:
-      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 for a sensible tab order, but not for focus you can see. ' +
-      'WCAG 2.0 added 2.4.7 as a new [success criterion](glossary#success-criterion), at Level AA, in December 2008. ' +
-      'WCAG 2.2 left it unchanged in October 2023 and added two neighbours: 2.4.11, which stops the focused control being entirely hidden behind other content, and 2.4.13, at Level AAA, which sets the size and contrast of the indicator.',
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for a sensible tab order, but not for focus you can see. ' +
+      'WCAG 2.0 (2008) added 2.4.7 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level). ' +
+      'WCAG 2.2 (2023) left it unchanged and added three focus criteria: 2.4.11 Focus Not Obscured (Minimum) at Level AA, and 2.4.12 Focus Not Obscured (Enhanced) and 2.4.13 Focus Appearance at Level AAA. ' +
+      'The first two stop the focused control being hidden behind other content, and the third sets the size and contrast of the indicator.',
     seeAlso: [
       { num: '1.4.11', reason: 'A focus ring has to stand out from its background, at 3:1.' },
       { num: '2.4.11', reason: 'A visible focus ring is no help when a sticky header covers it.' },
@@ -856,7 +857,7 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Does 2.4.7 set a minimum size or contrast for the focus indicator?',
         answer:
-          'No. 2.4.7 asks only that the indicator is visible. 1.4.11 Non-text Contrast asks that it stands out from its background, and 2.4.13 Focus Appearance, at [Level AAA](glossary#level), the strictest level, sets its size.',
+          'No. 2.4.7 asks only that the indicator is visible. 1.4.11 Non-text Contrast asks that it stands out from its background, and 2.4.13 Focus Appearance, at AAA, the strictest level, sets its size.',
       },
       {
         question: 'Can I show the focus ring only to keyboard users with :focus-visible?',

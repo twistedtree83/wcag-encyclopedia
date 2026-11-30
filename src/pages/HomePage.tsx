@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
 import { searchFromQuery } from '../catalog/urlQuery';
 import { Filters } from '../components/Filters';
 import { CriteriaResults } from '../components/CriteriaResults';
 import { PairCard } from '../components/PairCard';
+import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
 import { CORPUS, criteriaInPrinciple, criterion } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
-import { termText } from '../glossary/terms';
 import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
 import { PAIRS, type ColourPair } from '../labs/colour-check/pairs';
@@ -26,6 +26,18 @@ const LAB_CRITERION = '1.4.3';
 
 /** The source of the hero's disability figure: WHO, "Disability", fact sheet of 7 March 2023. */
 const WHO_FACT_SHEET = 'https://www.who.int/news-room/fact-sheets/detail/disability-and-health';
+
+/**
+ * The laws card's sources: the US Department of Justice's page on its 2024 rule for state and
+ * local government websites (WCAG 2.1 Level AA; it records the interim final rule of 20 April 2026,
+ * which moved the deadlines back a year and left the standard unchanged), ETSI's folder for
+ * EN 301 549 V4.1.1 (published 2 September 2026, with a WCAG 2.2 baseline), and W3C's answer on
+ * 4.1.1 Parsing, the one criterion 2.2 removed, which the 2.0 and 2.1 errata treat as always met
+ * for HTML: the reason a page meeting 2.2 also meets 2.1.
+ */
+const US_RULE = 'https://www.ada.gov/resources/2024-03-08-web-rule/';
+const EN_301_549 = 'https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/';
+const BACKWARDS_COMPATIBLE = 'https://www.w3.org/WAI/standards-guidelines/wcag/faq/#parsing411';
 
 /** What each learning-path step teaches, one line each, keyed by criterion number. */
 const PATH_LINES: Readonly<Record<string, string>> = {
@@ -87,12 +99,10 @@ function Hero() {
           Build websites <em>everyone</em> can use
         </h1>
         <p className="lede">
-          Web accessibility means building websites that disabled people can use too: people who
-          are blind and listen to a page read aloud, who use a keyboard instead of a mouse, or who
-          need text bigger and clearer. The <a href={WHO_FACT_SHEET}>World Health Organization</a>{' '}
-          estimates that about one in six people worldwide, 1.3 billion in all, have a significant
-          disability. The Web Content Accessibility Guidelines (WCAG) are the standard that says
-          what an accessible page has to do.{' '}
+          <Terms text="[Web accessibility](glossary#accessibility) means building websites that disabled people can use too: people who are blind and listen to a page read aloud, who use a keyboard instead of a mouse, who read captions instead of listening, or who need text bigger and clearer." />{' '}
+          The <a href={WHO_FACT_SHEET}>World Health Organization</a> estimates that about one in
+          six people worldwide, 1.3 billion in all, have a significant disability.{' '}
+          <Terms text="The [Web Content Accessibility Guidelines](glossary#wcag) (WCAG) are the standard that says what an accessible page has to do." />{' '}
           {`This site explains the ${TOTAL} checks most websites are asked to meet, each in plain language and shown broken and then fixed.`}
         </p>
         <div className="cta">
@@ -110,14 +120,22 @@ function Hero() {
 
 function WhatIsWcag() {
   const example = record('1.1.1', 'What is WCAG?');
-  const cards = [
+  const cards: { title: string; body: ReactNode }[] = [
     {
       title: 'A success criterion is one check',
-      body: `WCAG’s requirements are success criteria, the testable checks a web page has to pass. Each has a number and a name, such as ${example.num} ${example.name}, and a page either passes it or fails it.`,
+      body: (
+        <Terms
+          text={`WCAG’s requirements are [success criteria](glossary#success-criterion), the testable checks a web page has to pass. Each has a number and a name, such as ${example.num} ${example.name}, and a page either passes it or fails it.`}
+        />
+      ),
     },
     {
       title: 'Levels A, AA and AAA',
-      body: `Every criterion has a level. Level A is the minimum, Level AA adds more, and Level AAA is the strictest. WCAG 2.2 has ${LEVEL_A} at Level A and ${LEVEL_AA} at Level AA, and this site covers all ${TOTAL}.`,
+      body: (
+        <Terms
+          text={`Every criterion has a [level](glossary#level). Level A is the minimum, Level AA adds more, and Level AAA is the strictest. WCAG 2.2 has ${LEVEL_A} at Level A and ${LEVEL_AA} at Level AA, and this site covers all ${TOTAL}.`}
+        />
+      ),
     },
     {
       title: 'AA is the usual target',
@@ -125,7 +143,15 @@ function WhatIsWcag() {
     },
     {
       title: 'Laws point to WCAG',
-      body: 'Accessibility laws rarely write their own checks; they point to WCAG. The 2024 US rule for state and local government websites names WCAG 2.1 Level AA, and the European standard EN 301 549 uses the same criteria for web pages. A page that meets 2.2 at Level AA also meets 2.1.',
+      body: (
+        <>
+          Accessibility laws rarely write their own checks; they point to WCAG.{' '}
+          <a href={US_RULE}>The 2024 US rule for state and local government websites</a> names WCAG
+          2.1 Level AA. Europe’s standard, EN 301 549, used WCAG 2.1 Level AA until its{' '}
+          <a href={EN_301_549}>2026 edition</a> moved to 2.2.{' '}
+          <a href={BACKWARDS_COMPATIBLE}>A page that meets 2.2 at Level AA also meets 2.1.</a>
+        </>
+      ),
     },
   ];
   return (
@@ -194,8 +220,7 @@ function Principles() {
         <div>
           <h2 id="principles-title">Four principles</h2>
           <p>
-            WCAG sorts its criteria under four principles, the four things a page has to be for
-            everyone to use it. Each card says who its principle helps. Each principle has a
+            <Terms text="WCAG sorts its criteria under four [principles](glossary#principle), the four things a page has to be for everyone to use it." /> Each card says who its principle helps. Each principle has a
             colour and a number here, so the grouping survives greyscale.
           </p>
         </div>
@@ -244,7 +269,9 @@ function Lab() {
         <div className="info">
           <p className="k">{`${lab.num} · Level ${lab.level} · ${principle.name}`}</p>
           <h3>{lab.name}</h3>
-          <p>{termText(lab.plain)}</p>
+          <p>
+            <Terms text={lab.plain} />
+          </p>
         </div>
         <FadeLab />
       </div>
