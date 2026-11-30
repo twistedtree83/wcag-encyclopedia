@@ -29,6 +29,9 @@ const record = (
   plain: more.plain ?? 'x',
   fail: { render: () => null, caption: more.failCaption ?? 'c' },
   pass: { render: () => null, caption: 'pass caption only' },
+  impact: 'x',
+  history: 'x',
+  seeAlso: [],
   procedure: [],
   questions: [],
 });

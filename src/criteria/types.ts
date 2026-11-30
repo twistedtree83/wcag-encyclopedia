@@ -160,22 +160,20 @@ export type CriterionRecord = {
   /**
    * Why it matters (CONTEXT.md "Impact"): the people the criterion helps, named concretely, and
    * what happens to them when it fails. Two to four sentences, plain text, checked against the
-   * criterion's WCAG 2.2 Understanding page. Rendered under the restatement. Optional until the
-   * record rewrites (#98 phase 3) land, then required.
+   * criterion's WCAG 2.2 Understanding page. Rendered under the restatement.
    */
-  readonly impact?: string;
+  readonly impact: string;
   /**
    * Where it came from (CONTEXT.md "History"): the WCAG version and year that added it, what came
    * before, any change since. One to four sentences with a year. The page follows it with a link
    * to the Understanding page (`understandingUrl` in the manifest), so never type that link here.
    */
-  readonly history?: string;
+  readonly history: string;
   /**
-   * See also (CONTEXT.md): two or three other criteria in the corpus, each with a reason. Where
-   * a record has it, it replaces the computed "Also in this guideline" cards
-   * (`seeAlsoProblems` in the corpus module checks it).
+   * See also (CONTEXT.md): two or three other criteria in the corpus, each with a reason, shown
+   * as cards at the foot of the page (`seeAlsoProblems` in the corpus module checks it).
    */
-  readonly seeAlso?: readonly SeeAlso[];
+  readonly seeAlso: readonly SeeAlso[];
   /**
    * The quick check, headed "Does this pass?" and rendered after "Broken, then fixed". Optional
    * until every record has one (#98 phase 5), then required.

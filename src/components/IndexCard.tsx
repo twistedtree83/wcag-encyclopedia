@@ -7,7 +7,7 @@ import { LevelTag, Marker, NewTag } from './Tags';
 
 /**
  * One criterion as a card in a grid (design guide 8.8); the whole card links to its page.
- * Render inside `<ul className="grid">`. Shared by the criterion page ("See also" or "Also in"),
+ * Render inside `<ul className="grid">`. Shared by the criterion page ("See also"),
  * the All criteria index and Home. Given a `reason` (a see-also entry), the card says why to
  * read the criterion in place of when it fails. The reason is `Prose` (ADR 0009): the client
  * build has none.

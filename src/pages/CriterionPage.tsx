@@ -16,7 +16,7 @@ import { QuickCheck } from '../components/QuickCheck';
 import { Terms } from '../components/Terms';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
 import { understandingUrl } from '../criteria/manifest';
-import { neighbours, pathStep, related, seeAlso } from '../site/criterionNav';
+import { neighbours, pathStep, seeAlso } from '../site/criterionNav';
 import { trailFor } from '../site/breadcrumbs';
 import { pageName } from '../site/meta';
 import { useRoute } from '../site/RouteContext';
@@ -25,11 +25,10 @@ import { criterionPath, postPath } from '../site/routes';
 /**
  * A criterion page, in the PRD's order: breadcrumb, head and facts, Why it matters, Broken then
  * fixed, Does this pass? (the quick check), the diff, the demos, How to test, Common questions,
- * Where it came from, the labs, "Further reading", "See also" (or the computed "Also in"), the
- * learning-path step, and the pager. The impact, quick check, history, diff, demo and lab
- * sections appear only when the record has one, "Further reading" only when a post in `posts`
- * (`POSTS`, every post's frontmatter) discusses the criterion, and the learning-path step only
- * on a criterion on the path. Everything except the demos' and labs' controls is readable in
+ * Where it came from, the labs, "Further reading", "See also", the learning-path step, and the
+ * pager. The quick check, diff, demo and lab sections appear only when the record has one,
+ * "Further reading" only when a post in `posts` (`POSTS`, every post's frontmatter) discusses
+ * the criterion, and the learning-path step only on a criterion on the path. Everything except the demos' and labs' controls is readable in
  * the static HTML, before any script runs. Prose the client build leaves out (ADR 0009) sits in
  * `Prose`, which keeps the server's HTML when the page hydrates.
  */
@@ -49,8 +48,6 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
     return lab;
   });
   const reading = postsAbout(record.num, posts);
-  const curated = seeAlso(record);
-  const also = related(record);
   const { prev, next } = neighbours(record.num);
   const onPath = pathStep(record.num);
   const route = { path: criterionPath(record.num), page: 'criterion', num: record.num } as const;
@@ -75,18 +72,16 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         <Facts record={record} principle={principle} />
       </section>
 
-      {record.impact ? (
-        <section className="band" aria-labelledby="impact-title">
-          <div className="bh">
-            <div>
-              <h2 id="impact-title">Why it matters</h2>
-            </div>
+      <section className="band" aria-labelledby="impact-title">
+        <div className="bh">
+          <div>
+            <h2 id="impact-title">Why it matters</h2>
           </div>
-          <Prose as="p" id="impact" className="impact">
-            <Terms text={record.impact} />
-          </Prose>
-        </section>
-      ) : null}
+        </div>
+        <Prose as="p" id="impact" className="impact">
+          <Terms text={record.impact} />
+        </Prose>
+      </section>
 
       <section className="band" aria-labelledby="examples-title">
         <div className="bh">
@@ -181,24 +176,22 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         </Prose>
       </section>
 
-      {record.history ? (
-        <section className="band" aria-labelledby="history-title">
-          <div className="bh">
-            <div>
-              <h2 id="history-title">Where it came from</h2>
-            </div>
+      <section className="band" aria-labelledby="history-title">
+        <div className="bh">
+          <div>
+            <h2 id="history-title">Where it came from</h2>
           </div>
-          <div className="history">
-            <Prose as="p" id="history">
-              <Terms text={record.history} />
-            </Prose>
-            <p>
-              W3C explains {record.num} in full on its{' '}
-              <a href={understandingUrl(record.num)}>Understanding {record.name} page</a>.
-            </p>
-          </div>
-        </section>
-      ) : null}
+        </div>
+        <div className="history">
+          <Prose as="p" id="history">
+            <Terms text={record.history} />
+          </Prose>
+          <p>
+            W3C explains {record.num} in full on its{' '}
+            <a href={understandingUrl(record.num)}>Understanding {record.name} page</a>.
+          </p>
+        </div>
+      </section>
 
       {labs.length > 0 ? (
         <section className="band" aria-labelledby="lab-title">
@@ -242,39 +235,19 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         </section>
       ) : null}
 
-      {curated ? (
-        <section className="band" aria-labelledby="also-title">
-          <div className="bh">
-            <div>
-              <h2 id="also-title">See also</h2>
-              <p>Where to go after {record.num}, and why.</p>
-            </div>
+      <section className="band" aria-labelledby="also-title">
+        <div className="bh">
+          <div>
+            <h2 id="also-title">See also</h2>
+            <p>Where to go after {record.num}, and why.</p>
           </div>
-          <ul className="grid">
-            {curated.map(({ record: r, reason }) => (
-              <IndexCard key={r.num} record={r} reason={reason} />
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <section className="band" aria-labelledby="also-title">
-          <div className="bh">
-            <div>
-              <h2 id="also-title">{also.heading}</h2>
-              <p>
-                {also.byGuideline
-                  ? 'Criteria in the same guideline often fail together.'
-                  : 'This guideline has no other Level A or AA criteria, so here are more under the same principle.'}
-              </p>
-            </div>
-          </div>
-          <ul className="grid">
-            {also.records.map((r) => (
-              <IndexCard key={r.num} record={r} />
-            ))}
-          </ul>
-        </section>
-      )}
+        </div>
+        <ul className="grid">
+          {seeAlso(record).map(({ record: r, reason }) => (
+            <IndexCard key={r.num} record={r} reason={reason} />
+          ))}
+        </ul>
+      </section>
 
       {onPath ? <PathStep {...onPath} /> : null}
       <Pager {...(prev ? { prev } : {})} {...(next ? { next } : {})} />

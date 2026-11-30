@@ -179,6 +179,14 @@ describe('every authored criterion record', () => {
     },
   );
 
+  // Every record was rewritten for the newcomer (#98): each says who it helps, where it came
+  // from and what to read next.
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s has an impact, a history and see also', (_num, record) => {
+    expect(record.impact.trim()).not.toBe('');
+    expect(record.history.trim()).not.toBe('');
+    expect(seeAlsoProblems(record)).toEqual([]);
+  });
+
   it('numbers every record uniquely', () => {
     const nums = CORPUS.map((c) => c.num);
     expect(nums.length).toBe(new Set(nums).size);
@@ -528,30 +536,6 @@ describe('principles with quick checks', () => {
   });
 });
 
-// The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
-// every record the three new fields until #114 makes them required everywhere.
-// One guideline per line, so rewrites merging at once add lines rather than clash.
-const REWRITTEN_GUIDELINES: readonly string[] = [
-  '1.3', // #105
-  '2.2', // #108
-  '2.3', // #108
-  '2.4', // #109
-  '3.1', // #111
-  '3.2', // #112
-  '3.3', // #113
-  '4.1', // #111
-];
-
-describe('guidelines rewritten for the newcomer', () => {
-  it.each(
-    CORPUS.filter((c) => REWRITTEN_GUIDELINES.includes(c.guideline)).map((c) => [c.num, c] as const),
-  )('%s has an impact, a history and see also', (_num, record) => {
-    expect(record.impact).toBeTruthy();
-    expect(record.history).toBeTruthy();
-    expect(record.seeAlso?.length ?? 0).toBeGreaterThanOrEqual(2);
-  });
-});
-
 describe('see also', () => {
   // Two or three criteria a record names as related, each with a reason (CONTEXT.md, #100).
   const base = criterion('1.1.1')!;
@@ -582,9 +566,9 @@ describe('see also', () => {
     expect(seeAlsoProblems(withSeeAlso(['1.4.5', '1.4.5']))).toEqual([expect.stringMatching(/twice/)]);
   });
 
-  it('has nothing to check on a record without it', () => {
+  it('fails a record without it', () => {
     const { seeAlso: _, ...without } = withSeeAlso(['1.4.5', '4.1.2']);
-    expect(seeAlsoProblems(without)).toEqual([]);
+    expect(seeAlsoProblems(without)).toEqual([expect.stringMatching(/no see also/)]);
   });
 
   it.each(CORPUS.map((c) => [c.num, c] as const))('%s names only other criteria in the corpus', (_num, record) => {
@@ -678,28 +662,10 @@ describe('unlinked glossary terms', () => {
     expect(unlinkedTermProblems(caption)).toEqual([expect.stringMatching(/screen-reader/)]);
   });
 
-  it('has nothing to check on a record not yet rewritten', () => {
-    const { history: _, ...old } = { ...base, plain: 'A screen reader reads it.' };
-    expect(unlinkedTermProblems(old)).toEqual([]);
-  });
-
-  it.each(CORPUS.filter((c) => c.history).map((c) => [c.num, c] as const))(
+  it.each(CORPUS.map((c) => [c.num, c] as const))(
     '%s links every glossary term its page uses',
     (_num, record) => {
       expect(unlinkedTermProblems(record)).toEqual([]);
-    },
-  );
-});
-
-describe('guideline 2.5, rewritten for the newcomer (#110)', () => {
-  // Until #114 makes the fields required, this pins the 2.5 rewrite: each record says who it
-  // helps, where it came from and what to read next.
-  it.each(criteriaFor('2.5').map((c) => [c.num, c] as const))(
-    '%s has an impact, a history and see-also',
-    (_num, record) => {
-      expect(record.impact).toBeTruthy();
-      expect(record.history).toBeTruthy();
-      expect(record.seeAlso?.length).toBeGreaterThanOrEqual(2);
     },
   );
 });
