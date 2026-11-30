@@ -165,7 +165,9 @@ test.describe('layout, per the design guide', () => {
     const tops = await page
       .locator('ul.grid > li')
       .evaluateAll((lis) => lis.map((li) => Math.round(li.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(2); // six cards, three per row
+    // Three per row: 1.4.3's see-also has three cards, so one full row (#103).
+    expect(tops.length).toBe(3);
+    expect(new Set(tops).size).toBe(1);
   });
 
   test('at 390px everything stacks in one column with no sideways scroll', async ({ page }) => {
