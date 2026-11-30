@@ -85,9 +85,22 @@ export const G4_1: readonly CriterionRecord[] = [
     gist:
       'Every control must expose its name, its role and its current state, and update them as they change.',
     plain:
-      'Every control has to expose three things programmatically: what it is called, what kind ' +
-      'of thing it is, and what state it is in — and it has to update as that state changes. ' +
-      'This is the criterion that custom components fail.',
+      'Every control on a page, such as a button, checkbox or menu, has to tell [assistive technology](glossary#assistive-technology), the software disabled people use to work a computer, three things in its code: its name, what kind of control it is (its role), and its state, such as on or off. ' +
+      'When the state changes, the code has to change with it. ' +
+      'Native HTML controls do this by themselves, so the failures are nearly always controls built from div and span elements.',
+    impact:
+      'People who are blind use a [screen reader](glossary#screen-reader), which reads the page aloud, and it can tell them about a control only what the control’s code exposes. ' +
+      'A custom toggle with no name, role or state is announced as nothing they can use, so they cannot tell it is there, what it does or whether it is on. ' +
+      'Other assistive technology also reads a control’s role and state from the code to operate it for the person.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for scripts and applets, the custom controls of the time, to work with assistive technology. ' +
+      'WCAG 2.0 (2008) made that [success criterion](glossary#success-criterion) 4.1.2, at [Level A](glossary#level), and spelled out what every control must expose: its name, its role and its state. ' +
+      'It reads the same in WCAG 2.1 and 2.2, where 4.1.1 Parsing, the criterion before it, was removed as obsolete.',
+    seeAlso: [
+      { num: '2.5.3', reason: 'The name in the code must contain the words people see on the label.' },
+      { num: '4.1.3', reason: 'A change a control makes elsewhere on the page needs announcing too.' },
+      { num: '2.1.1', reason: 'A custom control must also work from the keyboard, not only a mouse.' },
+    ],
     fail: {
       caption: 'A custom toggle that exposes nothing.',
       live: { Example: BrokenToggle, keys: TOGGLE_KEYS, instruments: ['announcement-log'] },
@@ -160,7 +173,7 @@ export const G4_1: readonly CriterionRecord[] = [
       {
         question: 'Do native HTML controls pass 4.1.2 on their own?',
         answer:
-          'Yes, once they have a name. A native button, link, checkbox or select exposes its role and state and keeps them up to date by itself. Most failures are custom controls, or native ones whose role ARIA has overridden.',
+          'Yes, once they have a name. A native button, link, checkbox or select exposes its role and state and keeps them up to date by itself. Most failures are custom controls, or native ones whose role has been overridden with [ARIA](glossary#aria), the attributes that tell assistive technology what a control is.',
       },
       {
         question: 'Is aria-label enough to pass 4.1.2?',
@@ -170,7 +183,7 @@ export const G4_1: readonly CriterionRecord[] = [
       {
         question: 'Does 4.1.2 check that the name matches the visible label?',
         answer:
-          'No. 4.1.2 asks only that the control has a name. 2.5.3 Label in Name asks that the name contains the words of the visible label, so a person using voice control can say what they see.',
+          'No. 4.1.2 asks only that the control has a name. 2.5.3 Label in Name asks that the name contains the words of the visible label, so a person using [voice control](glossary#voice-control), software worked by speaking, can say what they see.',
       },
     ],
   },
@@ -184,11 +197,23 @@ export const G4_1: readonly CriterionRecord[] = [
     demos: ['live-4-1-3'],
     labs: ['status-message'],
     gist:
-      'Important changes that don’t move focus, such as a result count or a saved message, must be announced.',
+      'A message that appears without moving focus, such as a result count, must be read out.',
     plain:
-      'When something important changes without moving focus (a result count, a saved ' +
-      'confirmation, an error appearing), it has to be announced. Moving focus to it would be a ' +
-      'change of context; this is how you tell people without interrupting them.',
+      'When a page shows a short message without moving [keyboard focus](glossary#keyboard-focus) to it, such as "3 results", "Saved" or "Added to basket", its code must mark it so that a [screen reader](glossary#screen-reader), software that reads the page aloud, says it. ' +
+      'In HTML that means a container with role="status", or role="alert" for a warning that cannot wait, already on the page before the message arrives. ' +
+      'Moving focus to each message instead would pull people away from what they were doing.',
+    impact:
+      'People who are blind or have low vision and use a screen reader hear what is at their focus, so a message that appears somewhere else on screen passes them by. ' +
+      'When "Added to basket" is not announced, they press the button, hear nothing, and cannot tell whether it worked. ' +
+      'A marked message also lets [assistive technology](glossary#assistive-technology) for people with cognitive disabilities delay or hold back messages that would interrupt them.',
+    history:
+      '[WCAG](glossary#wcag) 2.1 (2018) added 4.1.3 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level). ' +
+      'Nothing in WCAG 1.0 or 2.0 asked for a message that does not take focus to be announced. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '3.3.1', reason: 'An error message also has to say what went wrong and where.' },
+      { num: '4.1.2', reason: 'The control that set off the message needs a name, role and state too.' },
+    ],
     fail: {
       caption: 'The basket updates silently.',
       live: { Example: SilentBasket, keys: BASKET_KEYS, instruments: ['announcement-log'] },
@@ -241,7 +266,7 @@ export const G4_1: readonly CriterionRecord[] = [
     procedure: [
       'List every message that appears without focus moving to it: a result count after filtering, a confirmation that something was saved or added, a progress update, an error summary shown after a form is sent.',
       'Open the accessibility inspector in your browser (in Chrome, Edge or Firefox DevTools) and select the element that holds each message. Check that it, or a container around it, has role="status", role="alert", role="log" or an aria-live attribute.',
-      'Reload the page and check, before you trigger the message, that its container is already there. A live region added to the page together with its text is often not announced.',
+      'Reload the page and check, before you trigger the message, that its container is already there. A live region (a container whose changes a screen reader reads out) added to the page together with its text is often not announced.',
       'Turn on a screen reader (NVDA on Windows, VoiceOver on a Mac), trigger each message and listen. It has to be read out while focus stays where you left it.',
       'Check which messages interrupt. Routine updates belong in role="status", which waits until the screen reader finishes speaking; only errors and warnings that cannot wait belong in role="alert".',
     ],
