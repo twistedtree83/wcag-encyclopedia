@@ -85,18 +85,18 @@ test('the breadcrumb leads home and to the criteria, and marks the current page'
   await expect(crumbs.locator('[aria-current="page"]')).toHaveText('1.4.3 Contrast (Minimum)');
 });
 
-test('an index card leads to its criterion page', async ({ page }) => {
+test('a see-also card leads to its criterion page', async ({ page }) => {
   await open(page, '4.1.2');
   const cards = page.locator('ul.grid > li');
-  await expect(cards).toHaveCount(1);
-  await cards.getByRole('link').click();
+  await expect(cards).toHaveCount(3);
+  await cards.getByRole('link', { name: /^4\.1\.3/ }).click();
   await expect(page).toHaveURL(/\/criteria\/4\.1\.3\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Status Messages');
 });
 
 test('the card names its principle to screen readers', async ({ page }) => {
   await open(page, '4.1.3');
-  await expect(page.locator('ul.grid').getByRole('link')).toHaveAccessibleName(
+  await expect(page.locator('ul.grid').getByRole('link', { name: /^4\.1\.2/ })).toHaveAccessibleName(
     /^4\.1\.2\s?, Robust .*Name, Role, Value/,
   );
 });

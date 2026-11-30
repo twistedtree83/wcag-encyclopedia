@@ -37,12 +37,11 @@ data-integrity test asserts the exact set.
 **Criterion record** — the typed data for one criterion. The unit of authoring. Shape:
 
 ```
-{ num, name, level, guideline, since, plain, gist?, impact?, history?, seeAlso?, quickCheck?, fail, pass, procedure, questions, diff?, demo?, labs? }
+{ num, name, level, guideline, since, plain, gist?, impact, history, seeAlso, quickCheck?, fail, pass, procedure, questions, diff?, demo?, labs? }
 ```
 
-`impact`, `history` and `seeAlso` (`{ num, reason }` × 2–3) are optional while the records are
-rewritten for the newcomer (spec #98), and required once every record has them. The link that
-ends "Where it came from" is built from `understanding` in `src/criteria/manifest.ts`.
+`impact`, `history` and `seeAlso` (`{ num, reason }` × 2–3) are required on every record. The
+link that ends "Where it came from" is built from `understanding` in `src/criteria/manifest.ts`.
 `quickCheck` (`{ question, answer, verdict: 'pass' | 'fail' }`) is optional until every record
 has one (spec #98 phase 5); the six learning-path criteria have theirs.
 
@@ -67,7 +66,7 @@ from" and ends with a link to the criterion's W3C Understanding page. One senten
 when that is all there is.
 
 **See also** — the two or three criteria a record names as related, each with a one-sentence
-reason to read it next. Replaces the computed "Also in this guideline" list.
+reason to read it next, shown as index cards at the foot of the criterion page.
 
 **Quick check** — one "Does this pass?" question on a criterion page, built on its fail or pass
 example, whose written answer is announced when the reader chooses. Never scored or remembered.
@@ -204,7 +203,8 @@ entry** (a term and one or two plain sentences) each. A page links a term's firs
 entry, marked by hand in a criterion record's prose as `[words](glossary#id)`. Not this file, which is the project's vocabulary, not the reader's.
 
 **Index card** — the short linked summary of a criterion (number, name, level, the "fails when"
-line) used in the index and in "Also in this guideline" lists. It leads to the criterion page.
+line) used in the index, on Home and in a criterion page's see-also. With a see-also reason
+it says why to read the criterion in place of the "fails when" line. It leads to the criterion page.
 
 **Post** — a dated article in the blog on a subject no single criterion page covers: a topic
 that spans criteria, a change between WCAG versions, the law, or a way of testing. It links to

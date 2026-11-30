@@ -115,21 +115,17 @@ describe('the anatomy', () => {
   for (const record of CORPUS) {
     it(`${record.num} shows its sections in order, the optional ones only when it has them`, () => {
       const expected = [
-        ...(record.impact ? ['Why it matters'] : []),
+        'Why it matters',
         'Broken, then fixed',
         ...(record.quickCheck ? ['Does this pass?'] : []),
         ...(record.diff ? ['What changed in the code'] : []),
         ...(record.demos?.length ? ['Watch it happen'] : []),
         'How to test',
         'Common questions',
-        ...(record.history ? ['Where it came from'] : []),
+        'Where it came from',
         ...(record.labs?.length ? ['Try it yourself'] : []),
         ...(postsAbout(record.num, POSTS).length ? ['Further reading'] : []),
-        record.seeAlso
-          ? 'See also'
-          : record.guideline === '1.1' || record.guideline === '2.3'
-            ? expect.stringMatching(/^More from /)
-            : `Also in guideline ${record.guideline}`,
+        'See also',
       ];
       expect(h2s(page(record.num))).toEqual(expected);
     });
@@ -196,21 +192,6 @@ describe('the anatomy', () => {
     expect(h2s(`<main>${html}</main>`)).toContain('Try it yourself');
     expect(html).toContain('Try it: a fixture lab');
     expect(html).toContain('Fixture lab body');
-  });
-
-  it('shows up to six index cards linking to their criterion pages', () => {
-    // A record without "See also" (#100) gets the computed list, so 1.4.3 is read without it.
-    const { seeAlso: _, ...withoutSeeAlso } = criterion('1.4.3')!;
-    const html = renderPage(withoutSeeAlso);
-    const cards = [...html.matchAll(/<li><a class="surf" href="([^"]+)"/g)].map((m) => m[1]);
-    expect(cards).toEqual([
-      '../1.4.1/',
-      '../1.4.2/',
-      '../1.4.4/',
-      '../1.4.5/',
-      '../1.4.10/',
-      '../1.4.11/',
-    ]);
   });
 
   it('pages to the previous and next criterion, and only one way at the ends', () => {
@@ -295,7 +276,7 @@ describe('why it matters, where it came from, and see also (#100)', () => {
     expect(history.indexOf(fixture.history)).toBeLessThan(history.indexOf('w3.org/WAI/WCAG22/Understanding/'));
   });
 
-  it('replaces the computed list with each see-also criterion as a card with its reason', () => {
+  it('shows each see-also criterion as a card with its reason, and no computed list', () => {
     const doc = html();
     expect(h2s(doc).at(-1)).toBe('See also');
     expect(doc).not.toContain('Also in guideline');
@@ -303,14 +284,6 @@ describe('why it matters, where it came from, and see also (#100)', () => {
     expect(cards.map((m) => m[1])).toEqual(['../2.4.7/', '../1.4.10/']);
     expect(cards[0]![0]).toContain(fixture.seeAlso[0]!.reason);
     expect(cards[1]![0]).toContain(fixture.seeAlso[1]!.reason);
-  });
-
-  it('leaves out all three on a record without them, keeping the computed list', () => {
-    const { impact: _i, history: _h, seeAlso: _s, ...old } = fixture;
-    const doc = decode(main(`<main>${renderPage(old)}</main>`));
-    expect(h2s(doc)).not.toContain('Why it matters');
-    expect(h2s(doc)).not.toContain('Where it came from');
-    expect(h2s(doc).at(-1)).toBe('Also in guideline 2.4');
   });
 
   it('renders 1.1.1 with all three, linking its Understanding page', () => {
@@ -323,8 +296,8 @@ describe('why it matters, where it came from, and see also (#100)', () => {
     expect(section(doc, 'history-title')).toContain(
       'href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"',
     );
-    for (const { reason } of record.seeAlso ?? []) expect(section(doc, 'also-title')).toContain(reason);
-    expect(record.seeAlso?.length).toBeGreaterThanOrEqual(2);
+    for (const { reason } of record.seeAlso) expect(section(doc, 'also-title')).toContain(reason);
+    expect(record.seeAlso.length).toBeGreaterThanOrEqual(2);
   });
 });
 

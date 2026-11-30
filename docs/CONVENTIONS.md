@@ -231,7 +231,7 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   file, not a route, so it is not in the sitemap. With no posts it is dated by the blog index.
 - **Further reading.** `CriterionPage` takes `posts` (`POSTS` from `Site`) and lists
   `postsAbout(num, posts)` (`src/blog/post.ts`): the newest three whose `criteria` include the
-  criterion, between the labs and "Also in". No posts about it, no section.
+  criterion, between the labs and "See also". No posts about it, no section.
 - **Routes without Vite.** `src/blog/slugs.ts` lists the slugs with `import.meta.glob`, and falls
   back to reading the folder when the e2e specs import `ROUTES` without Vite. The two must agree.
   It is the one list of posts: the e2e specs read each post through `POST_SLUGS` too.
@@ -283,6 +283,10 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   (`tests/criteria.test.ts`) fails a record with fewer than three steps or no question, or
   with a step or question repeated in the record (each is the React key).
   `tests/writing.test.ts` holds every string to `docs/WRITING.md`.
+- `impact`, `history` and `seeAlso` are required on every record, rendered as "Why it matters",
+  "Where it came from" and "See also" (`docs/WRITING.md` "Criterion records"). The
+  data-integrity test fails a record missing one, and `seeAlsoProblems`
+  (`src/criteria/corpus.ts`) fails a see-also that is not two or three other corpus criteria.
 - Contrast maths lives in `src/color/contrast.ts`. Ratios are truncated, never rounded:
   `formatScore`, `passesThreshold`. Threshold lists live in `src/labs/shared/thresholds.ts`. Don't
   re-implement either in a lab.

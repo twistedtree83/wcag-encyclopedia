@@ -6,7 +6,7 @@
 import { GLOSSARY } from '../glossary/glossary';
 import { TERM_WORDS, termLinks, termPieces, termText } from '../glossary/terms';
 import { principleFor } from './structure';
-import type { CriterionRecord, Principle } from './types';
+import type { CriterionRecord, Principle, SeeAlso } from './types';
 import { G1_1 } from './g1-1';
 import { G1_2 } from './g1-2';
 import { G1_3 } from './g1-3';
@@ -50,11 +50,11 @@ export function criteriaInPrinciple(principle: Principle['num']): readonly Crite
 
 /**
  * What is wrong with a record's "See also", one line each: two or three entries, each another
- * criterion in the corpus, none named twice. A record without it has nothing to check.
+ * criterion in the corpus, none named twice. A record without it fails: every record has one.
  */
-export function seeAlsoProblems(record: Pick<CriterionRecord, 'num' | 'seeAlso'>): string[] {
+export function seeAlsoProblems(record: { readonly num: string; readonly seeAlso?: readonly SeeAlso[] }): string[] {
   const entries = record.seeAlso;
-  if (!entries) return [];
+  if (!entries) return [`${record.num}: has no see also`];
   const problems: string[] = [];
   if (entries.length < 2 || entries.length > 3)
     problems.push(`${record.num}: see also has ${entries.length} entries, not 2 or 3`);
@@ -86,14 +86,12 @@ function pageProse(record: CriterionRecord): string[] {
 }
 
 /**
- * The glossary terms a rewritten record's page uses and never links, one line each (#123). Only
- * a record with a history has been rewritten for the newcomer, so only that is checked. A term
+ * The glossary terms a record's page uses and never links, one line each (#123). A term
  * counts wherever the page shows it, a caption included, so a term first met in prose that
  * carries no link is linked earlier, in the restatement or impact. `TERM_WORDS` says which
  * words mean which entry.
  */
 export function unlinkedTermProblems(record: CriterionRecord): string[] {
-  if (!record.history) return [];
   const page = pageProse(record);
   const linked = new Set(page.flatMap((text) => termLinks(text).map((l) => l.id)));
   const words = page.map(termText).join('\n');
@@ -120,7 +118,7 @@ export function glossaryLinkProblems(record: CriterionRecord): string[] {
     ['quick check answer', record.quickCheck?.answer],
     ['diff note', record.diff?.note],
     ...record.questions.map((q) => ['question', q.question] as [string, string]),
-    ...(record.seeAlso ?? []).map((s) => ['see-also reason', s.reason] as [string, string]),
+    ...record.seeAlso.map((s) => ['see-also reason', s.reason] as [string, string]),
   ];
   for (const [field, text] of unlinked)
     if (text && termLinks(text).length > 0) problems.push(`${record.num}: a glossary link in a ${field}, which shows it as plain text`);

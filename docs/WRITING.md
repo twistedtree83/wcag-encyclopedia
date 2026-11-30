@@ -182,7 +182,7 @@ is checked against the criterion's WCAG 2.2 Understanding page, and the review n
   sees, then the entry's id from `src/glossary/glossary.ts`. Link each entry once, whichever of
   its words come first: "Level AAA" in an answer links the level entry, so "Level AA" in the
   history after it does not. `unlinkedTermProblems` (`tests/criteria.test.ts`) fails a
-  rewritten record (one with a history) whose page uses a term and never links it, for the terms
+  record whose page uses a term and never links it, for the terms
   whose words mean nothing else (`TERM_WORDS` in `src/glossary/terms.ts`) _(tested)_; for the
   rest, such as label or principle, judge whether the word means the entry. The same rule holds
   on Home and every other page, where a term inside a link or a heading, such as a card that is

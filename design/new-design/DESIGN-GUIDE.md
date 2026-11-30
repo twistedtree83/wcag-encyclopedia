@@ -457,7 +457,7 @@ Six link cards in rotating sun, sky and rose. Each has the number in Figtree 800
 - **Facts card:** principle, guideline, level, "In WCAG since" (2.0, 2.1 or 2.2) and number.
 - **Broken, then fixed:** two stages. Each has a label, the criterion's fail or pass caption as a large quote, and a note marking where the live demo mounts. Rose and sky inner edges in dark; neutral edges in light.
 - **Try it with your own colours:** the colour check, shown only on contrast-related criteria (1.4.1, 1.4.3, 1.4.11).
-- **Also in guideline X.Y:** up to six index cards from the same guideline, or from the same principle if the guideline has no others.
+- **See also:** two or three index cards the record names, each saying why to read that criterion next in place of its "fails when" line.
 - **Pager:** previous and next criteria in number order.
 
 ### 8.15 Footer
