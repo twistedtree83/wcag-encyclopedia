@@ -117,7 +117,7 @@ describe('the anatomy', () => {
       const expected = [
         'Why it matters',
         'Broken, then fixed',
-        ...(record.quickCheck ? ['Does this pass?'] : []),
+        'Does this pass?',
         ...(record.diff ? ['What changed in the code'] : []),
         ...(record.demos?.length ? ['Watch it happen'] : []),
         'How to test',
@@ -347,18 +347,13 @@ describe('the quick check (#116)', () => {
     expect(pass).not.toContain('Fails');
   });
 
-  it('leaves the section out on a record without one', () => {
-    const { quickCheck: _q, ...old } = fixture;
-    expect(h2s(html(old))).not.toContain('Does this pass?');
-  });
-
   it('renders 1.4.3’s near the examples, with the answer in the built page', () => {
     const record = criterion('1.4.3')!;
     const doc = decode(main(page('1.4.3')));
     const heads = h2s(doc);
     expect(heads[heads.indexOf('Broken, then fixed') + 1]).toBe('Does this pass?');
-    expect(section(doc)).toContain(record.quickCheck!.question);
-    expect(section(doc)).toContain(record.quickCheck!.answer);
+    expect(section(doc)).toContain(record.quickCheck.question);
+    expect(section(doc)).toContain(record.quickCheck.answer);
   });
 });
 

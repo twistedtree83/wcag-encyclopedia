@@ -26,7 +26,7 @@ import { criterionPath, postPath } from '../site/routes';
  * A criterion page, in the PRD's order: breadcrumb, head and facts, Why it matters, Broken then
  * fixed, Does this pass? (the quick check), the diff, the demos, How to test, Common questions,
  * Where it came from, the labs, "Further reading", "See also", the learning-path step, and the
- * pager. The quick check, diff, demo and lab sections appear only when the record has one,
+ * pager. The diff, demo and lab sections appear only when the record has one,
  * "Further reading" only when a post in `posts` (`POSTS`, every post's frontmatter) discusses
  * the criterion, and the learning-path step only on a criterion on the path. Everything except the demos' and labs' controls is readable in
  * the static HTML, before any script runs. Prose the client build leaves out (ADR 0009) sits in
@@ -96,17 +96,15 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         <ExamplePair fail={record.fail} pass={record.pass} />
       </section>
 
-      {record.quickCheck ? (
-        <section className="band" aria-labelledby="quick-check-title">
-          <div className="bh">
-            <div>
-              <h2 id="quick-check-title">Does this pass?</h2>
-              <p>Decide for yourself, then check your answer.</p>
-            </div>
+      <section className="band" aria-labelledby="quick-check-title">
+        <div className="bh">
+          <div>
+            <h2 id="quick-check-title">Does this pass?</h2>
+            <p>Decide for yourself, then check your answer.</p>
           </div>
-          <QuickCheck num={record.num} check={record.quickCheck} />
-        </section>
-      ) : null}
+        </div>
+        <QuickCheck num={record.num} check={record.quickCheck} />
+      </section>
 
       {record.diff ? (
         <section className="band" aria-labelledby="diff-title">

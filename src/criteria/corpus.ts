@@ -75,8 +75,8 @@ function pageProse(record: CriterionRecord): string[] {
     record.impact,
     record.fail.caption,
     record.pass.caption,
-    record.quickCheck?.question,
-    record.quickCheck?.answer,
+    record.quickCheck.question,
+    record.quickCheck.answer,
     record.diff?.note,
     ...record.procedure,
     // A question is a heading and carries no link, so a term it uses is linked in its answer.
@@ -114,8 +114,8 @@ export function glossaryLinkProblems(record: CriterionRecord): string[] {
   const unlinked: [string, string | undefined][] = [
     ['fail caption', record.fail.caption],
     ['pass caption', record.pass.caption],
-    ['quick check question', record.quickCheck?.question],
-    ['quick check answer', record.quickCheck?.answer],
+    ['quick check question', record.quickCheck.question],
+    ['quick check answer', record.quickCheck.answer],
     ['diff note', record.diff?.note],
     ...record.questions.map((q) => ['question', q.question] as [string, string]),
     ...record.seeAlso.map((s) => ['see-also reason', s.reason] as [string, string]),
