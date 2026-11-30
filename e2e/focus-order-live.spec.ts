@@ -119,10 +119,15 @@ test.describe('2.4.3', () => {
     await press(stage, 'Press Tab');
     await expect(now(stage)).toHaveText('Focus is on stop 2 of 6: Boots, link.');
     // Boots is under the dialog: focus is on something the reader cannot see.
-    const boots = (await stage.locator('.fd-page__list a').first().boundingBox())!;
-    const dialog = (await stage.locator('.fd-dialog').boundingBox())!;
-    expect(boots.y).toBeGreaterThanOrEqual(dialog.y);
-    expect(boots.y + boots.height).toBeLessThanOrEqual(dialog.y + dialog.height);
+    // Both boxes are read in one frame: two separate boundingBox() calls could straddle a
+    // smooth scroll and see the page at two different positions.
+    const covered = await stage.evaluate((el) => {
+      const boots = el.querySelector('.fd-page__list a')!.getBoundingClientRect();
+      const dialog = el.querySelector('.fd-dialog')!.getBoundingClientRect();
+      return { top: boots.top - dialog.top, bottom: dialog.bottom - boots.bottom };
+    });
+    expect(covered.top).toBeGreaterThanOrEqual(0);
+    expect(covered.bottom).toBeGreaterThanOrEqual(0);
     await expectSimulated(stage);
   });
 

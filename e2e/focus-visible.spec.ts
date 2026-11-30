@@ -147,8 +147,11 @@ test('the lab verdict follows thickness, gap and colour, by keyboard', async ({ 
   await page.keyboard.press('ArrowDown');
   await expect(l.getByRole('radio', { name: 'Mid grey' })).toBeChecked();
   await expect(verdict(l)).toHaveText('2.4.7 passes');
+  // An announcement comes ANNOUNCE_DELAY_MS after the last change, so it waits on its own
+  // budget (CONVENTIONS, "Running e2e"), as `heard` does for the lab bar.
   await expect(live(l)).toHaveText(
     '3 pixel mid grey ring, touching the button. 3.03 to 1 against the page, 4.82 to 1 against the button. Visible.',
+    { timeout: 15_000 },
   );
 
   // The mock draws exactly what was chosen.

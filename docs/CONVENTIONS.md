@@ -420,7 +420,8 @@ one entry per line so parallel work merges cleanly, and check each step:
   `E2E_PORT=4505 npm run verify`.
 - `E2E_WORKERS` sets Playwright's workers (default 6, sized for one suite on a 10-core machine).
   When several checkouts run the suite at once, set `E2E_WORKERS=2` in each, or tests fail on
-  the 30s timeout. Locally a failed test is retried once
+  the 30s timeout. Run at most three `npm run verify` at once on one machine: past that, a 12-minute
+  suite takes hours and fails on timeouts that say nothing about the code. Locally a failed test is retried once
   (never on CI), and `test:a11y` ends by printing every test that passed only on retry and the
   15 slowest (`scripts/flaky.mjs`, reading `test-results/results.json`). Treat a flaky test as a
   bug to fix, not a pass.
@@ -453,8 +454,9 @@ one entry per line so parallel work merges cleanly, and check each step:
   JSX that pulls in `PostBody`, the lab registry or `import.meta.glob`. Keep a check the specs
   share in a plain module of its own (as `src/blog/feedCheck.ts` is). An import that needs Vite
   doesn't error: Playwright quietly finds no tests in that file.
-- A unit test that renders every route can run past vitest's 5s default on a loaded machine.
-  Give it an explicit timeout, as the every-route tests do. To tell a load timeout from a real
+- Unit tests time out at 30s (`testTimeout` in `vite.config.ts`), not vitest's 5s default,
+  because tests that render every route ran past 5s on a loaded machine and stopped `verify` at
+  the unit stage. A slower test sets its own timeout. To tell a load timeout from a real
   failure, re-run with `npx vitest run --testTimeout=60000`.
 - Mark a test `test.slow()` if it runs more than one full-page axe scan. Two scans per test come
   close to the 30s limit under load.
