@@ -121,10 +121,12 @@ any subdomain of one:
 
 A new primary source is one line in `SOURCE_DOMAINS`, reviewed with the post that needs it.
 
-Cite the WCAG 2.2 version of a technique or failure (`w3.org/WAI/WCAG22/Techniques/…`), never
-the unmaintained WCAG 2.0 copy under `w3.org/TR/WCAG20-TECHS/`: some changed. The 2.0 G183 asked
-for a cue on hover and focus; the current one asks only for 3:1 against the surrounding text.
-Read a technique's procedure, not only its summary. EUR-Lex refuses automated readers, so read an
+Cite the WCAG 2.2 Understanding pages and techniques (`w3.org/WAI/WCAG22/…`). The 2.0 and 2.1
+copies are no longer maintained and some changed: the 2.0 G183 asked for a cue on hover and
+focus, the current one asks only for 3:1 against the surrounding text. `tests/w3cSources.test.ts`
+fails a post, record or page that links to an old copy _(tested)_. A review that corrects a fact
+names the 2.2 page it read, and checks it there rather than from memory. Read a technique's
+procedure, not only its summary. EUR-Lex refuses automated readers, so read an
 EU act's Official Journal text at `publications.europa.eu/resource/celex/<CELEX number>` and
 cite the EUR-Lex page.
 No statistic without a primary source next to it. No blog, vendor marketing page, overlay

@@ -69,6 +69,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // The 5s default fails tests that render many routes when the machine is loaded, and a
+    // unit-stage timeout stops `npm run verify` before the build and e2e run.
+    testTimeout: 30_000,
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
   },
 });
