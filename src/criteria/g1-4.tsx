@@ -307,8 +307,22 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     labs: ['colour-check', 'use-of-colour'],
     plain:
-      'Colour can carry meaning, but never on its own. If removing all colour from the screen ' +
-      'would lose information, add a shape, a label, an underline, or an icon.',
+      'Colour can carry meaning, but never on its own. ' +
+      'Whatever a colour tells people, such as which words are links or which field has an error, must also show another way: a text label, an icon, an underline or a change of shape. ' +
+      'Picture the page in greyscale: anything you can no longer tell apart fails.',
+    impact:
+      'People with a colour vision deficiency cannot tell certain colours apart, so a red error and a green success can look the same to them. ' +
+      'People with partial sight and some older people see colour less well, and a monochrome screen or a black-and-white print-out shows none at all. ' +
+      'When colour is the only signal, these readers miss the link, the error or the line on the chart that the colour was meant to point out.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its highest priority, that all information given with colour also be available without it. ' +
+      'WCAG 2.0 (2008) made that [success criterion](glossary#success-criterion) 1.4.1, at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.4.3', reason: 'Once colour is not the only cue, the text still needs contrast to be read.' },
+      { num: '1.4.11', reason: 'Icons and borders that stand in for colour need 3:1 contrast to be seen.' },
+      { num: '3.3.1', reason: 'An error shown in red also needs words saying what went wrong.' },
+    ],
     fail: {
       caption: 'Hue is the only signal.',
       live: {
@@ -359,9 +373,9 @@ export const G1_4: readonly CriterionRecord[] = [
     },
     procedure: [
       'Find everything on the page that uses colour to say something: links in text, required or invalid form fields, chart lines and segments, status labels, selected tabs, calendar days.',
-      'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia) and look at each item again.',
+      'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia, which shows the page with no colour at all) and look at each item again.',
       'Check each one still says the same thing without colour, through an icon, a text label, an underline, a pattern or a change of shape.',
-      'For links inside a paragraph with no underline, measure the link colour against the text colour around it with the DevTools colour picker or the free Colour Contrast Analyser. Below 3:1, the link needs an underline or another cue that is not colour.',
+      'For links inside a paragraph with no underline, measure the [contrast ratio](glossary#contrast-ratio), how far apart two colours are in lightness, between the link colour and the text around it. Use the DevTools colour picker or the free Colour Contrast Analyser. Below 3:1, the link needs an underline or another cue that is not colour.',
       'Read any instruction that names a colour, such as "fields in red are required", and check the same information is given another way.',
     ],
     questions: [
@@ -392,8 +406,23 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['colour-check', 'non-text-contrast'],
     gist: 'Field edges, checkboxes and focus rings need 3:1 contrast.',
     plain:
-      'The parts of a control that tell you it is a control (the input’s edge, the checkbox ' +
-      'box, the focus ring, the chart key) need 3:1 against whatever sits behind them.',
+      'The parts of controls and graphics that people need to see must stand out from the colours next to them, with a [contrast ratio](glossary#contrast-ratio) of at least 3:1, a measure of how far apart two colours are in lightness. ' +
+      'That covers the edge of a text field, the box of a checkbox, the outline that shows which control has [keyboard focus](glossary#keyboard-focus), and the lines of a chart. ' +
+      'Text has its own, higher minimum in 1.4.3.',
+    impact:
+      'People with low vision often cannot make out a control or a graphic that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
+      'A faint field border or checkbox can be missed altogether, so they cannot find where to type or what to tick. ' +
+      'A 3:1 difference in lightness makes these parts easier to pick out for people who do not see the full range of colours.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for enough contrast in images, with no number to measure. ' +
+      'WCAG 2.0 (2008) set a number for text only, in 1.4.3. ' +
+      'WCAG 2.1 (2018) added 1.4.11 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), with a 3:1 minimum for controls and the graphics people need. ' +
+      'It reads the same in WCAG 2.2, which added 2.4.13 Focus Appearance at Level AAA for the size and contrast of the focus outline.',
+    seeAlso: [
+      { num: '1.4.3', reason: 'Text needs its own, higher contrast: 4.5:1 for body text.' },
+      { num: '2.4.7', reason: 'The focus outline has to be there at all before its contrast counts.' },
+      { num: '1.4.1', reason: 'A state shown by a change of colour alone fails, whatever its contrast.' },
+    ],
     fail: {
       caption: 'The field and checkbox edges vanish; only the placeholder hints anything is editable.',
       live: {
@@ -494,8 +523,21 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['reflow'],
     gist: 'At 320 CSS pixels wide, a page scrolls one way only.',
     plain:
-      'At 320 CSS pixels wide, content must not require scrolling in two directions. Same ' +
-      'content, one column, no horizontal scrollbar.',
+      'When someone zooms a page to 400%, it must [reflow](glossary#reflow): rearrange itself into one column, so they read by scrolling up and down and never sideways as well. ' +
+      'It is tested at 320 CSS pixels wide, the width of a 1280-pixel browser window zoomed to 400%. ' +
+      'Data tables, maps and other content that needs two dimensions to make sense may still scroll sideways.',
+    impact:
+      'People with low vision zoom in until text is big enough to read. ' +
+      'If the page does not reflow, each line of text runs off the side of the screen, and they have to scroll sideways and back again to read every line.',
+    history:
+      '[WCAG](glossary#wcag) 2.0 (2008) asked only at [Level AAA](glossary#level), in 1.4.8 Visual Presentation, that text enlarged to 200% could be read without scrolling sideways. ' +
+      'WCAG 2.1 (2018) added 1.4.10 as a new [success criterion](glossary#success-criterion) at Level AA, at 400% zoom. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '1.4.4', reason: 'Before reflow, text must grow to 200% without being cut off.' },
+      { num: '1.4.12', reason: 'Wider text spacing breaks the same fixed widths that stop reflow.' },
+      { num: '1.3.4', reason: 'A page must also work whichever way round a phone is held.' },
+    ],
     fail: {
       caption: 'Fixed-width columns make the page scroll sideways as well as down at 320px wide.',
       live: { Example: FixedCatalogue, ...REFLOW_LIVE },
@@ -584,9 +626,21 @@ export const G1_4: readonly CriterionRecord[] = [
     gist:
       'Sound that plays on its own for more than three seconds needs a control on the page to stop it.',
     plain:
-      'If sound plays automatically for more than three seconds, there has to be a way to stop ' +
-      'it — a control on the page, not just the operating system volume. Screen reader users ' +
-      'cannot hear their own screen reader over it.',
+      'If a page plays sound by itself for more than three seconds, it must offer a control to pause or stop the sound, or to turn its volume down separately from the computer’s volume. ' +
+      'The control has to be on the page, because the computer’s own volume turns everything down at once. ' +
+      'The simplest way to pass is not to play sound automatically at all.',
+    impact:
+      'People who use a [screen reader](glossary#screen-reader), software that reads the page aloud, can find it hard to hear its speech over sound the page plays, and harder still if they are hard of hearing. ' +
+      'Turning the computer’s volume down silences the screen reader too, so they cannot hear their way to the control that would stop the sound. ' +
+      'People who find it hard to focus on text while audio plays are helped as well.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for sound that plays by itself. ' +
+      'WCAG 2.0 (2008) added 1.4.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.2.2', reason: 'Moving and blinking content needs a way to pause it, as sound does.' },
+      { num: '2.1.1', reason: 'The stop control must work from the keyboard, as screen readers use it.' },
+    ],
     fail: {
       caption: 'Autoplaying audio with no control on the page.',
       live: { Example: AutoplayTrack, ...AUDIO_LIVE },
@@ -751,10 +805,23 @@ export const G1_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.4',
     labs: ['resize-text'],
+    gist: 'Text must stay whole and usable when the browser enlarges it to 200%.',
     plain:
-      'Text has to survive being enlarged to 200% without losing content or function. That ' +
-      'means no fixed pixel heights around text, and no boxes that clip when their contents ' +
-      'grow.',
+      'People must be able to enlarge text to 200%, twice its size, with the browser alone and still read all of it and use every control. ' +
+      'No text may be cut off, overlap other text or hide behind it. ' +
+      'Most failures are boxes held at a fixed size that clip their own text when it grows.',
+    impact:
+      'People with low vision enlarge text so that they can read it. ' +
+      'When a page breaks as the text grows, words are cut off or hidden behind other content, and buttons and fields can stop working, so part of the page is lost to them.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for relative rather than fixed units in markup and style sheets. ' +
+      'WCAG 2.0 (2008) replaced that with a result to test, text that grows to 200% without loss, as [success criterion](glossary#success-criterion) 1.4.4 at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.4.10', reason: 'Zooming on to 400% must not force sideways scrolling.' },
+      { num: '1.4.12', reason: 'Wider text spacing breaks the same fixed-size boxes that enlarging does.' },
+      { num: '1.4.5', reason: 'Pictures of text blur when enlarged, so use real text.' },
+    ],
     fail: {
       caption: 'A fixed-height box clips its own text when enlarged.',
       live: { Example: LockedNotice, ...RESIZE_LIVE },
@@ -818,7 +885,7 @@ export const G1_4: readonly CriterionRecord[] = [
       {
         question: 'Does horizontal scrolling at 200% fail 1.4.4?',
         answer:
-          'No, not by itself. 1.4.4 fails when text or controls are lost. 1.4.10 Reflow is the criterion that limits scrolling in two directions, at 320 CSS pixels wide.',
+          'No, not by itself. 1.4.4 fails when text or controls are lost. 1.4.10 [Reflow](glossary#reflow) is the criterion that limits scrolling in two directions, at 320 CSS pixels wide.',
       },
       {
         question: 'Do captions and images of text have to resize?',
@@ -836,9 +903,22 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     labs: ['images-of-text'],
     plain:
-      'Use real text, not a picture of text. Pictures of text do not reflow, do not respond to ' +
-      'a reader’s font or colour settings, blur when enlarged, and cannot be selected, ' +
-      'searched, or translated. Logos are exempt.',
+      'Show text as real text, not as a picture of text, whenever HTML and CSS can give the same look. ' +
+      'Readers can enlarge, recolour and respace real text to suit their eyes, and a picture of text ignores all of that. ' +
+      'Logos are exempt, and so is text whose exact look is the point, such as a font sample.',
+    impact:
+      'People with low vision change the font, size and colours of text so that they can read it, and a picture of text keeps its own and blurs when enlarged. ' +
+      'People with visual tracking problems may need more space between lines or a different alignment, and people with cognitive disabilities that affect reading restyle text to suit them. ' +
+      'None of that works on a picture, so the words stay out of their reach.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked authors to use markup rather than images to convey information wherever a suitable markup language existed. ' +
+      'WCAG 2.0 (2008) narrowed that to text, as [success criterion](glossary#success-criterion) 1.4.5 at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.1.1', reason: 'A picture of text that has to stay needs alt text with the same words.' },
+      { num: '1.4.4', reason: 'Real text is what lets people enlarge a page to 200% without blur.' },
+      { num: '1.4.12', reason: 'Real text takes a reader’s own spacing, and a picture cannot.' },
+    ],
     fail: {
       caption: 'A headline exported as an image.',
       live: { Example: ImageHeadline, ...IMAGES_LIVE },
@@ -879,7 +959,7 @@ export const G1_4: readonly CriterionRecord[] = [
       {
         question: 'Does alt text make an image of text pass 1.4.5?',
         answer:
-          'No. Alt text meets 1.1.1 Non-text Content, but 1.4.5 asks for real text wherever real text can give the same look.',
+          'No. [Alt text](glossary#alt-text) meets 1.1.1 Non-text Content, but 1.4.5 asks for real text wherever real text can give the same look.',
       },
       {
         question: 'Is a logo an image of text?',
@@ -903,9 +983,21 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['text-spacing'],
     gist: 'Text must survive a reader loosening its line, paragraph, letter and word spacing.',
     plain:
-      'A reader must be able to increase line height to 1.5×, paragraph spacing to 2×, letter ' +
-      'spacing to 0.12em, and word spacing to 0.16em without losing content. People with ' +
-      'dyslexia and low vision use exactly these overrides.',
+      'Some readers widen the spacing between lines, paragraphs, letters and words to make text easier to read, and the page must not lose any text or controls when they do. ' +
+      'Test with line height at 1.5 times the font size, space after paragraphs at 2 times, letter spacing at 0.12 times and word spacing at 0.16 times. ' +
+      'Your own design can use any spacing, as long as nothing breaks under these.',
+    impact:
+      'People with low vision may need more space between lines, words and letters to read text at all, and people with dyslexia may widen it to read faster. ' +
+      'When boxes are sized to fit the text exactly as designed, the wider text spills out of them or is cut off, so words and button labels go missing.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) said nothing about spacing, and WCAG 2.0 (2008) asked for wider line and paragraph spacing only at [Level AAA](glossary#level), in 1.4.8 Visual Presentation. ' +
+      'WCAG 2.1 (2018) added 1.4.12 as a new [success criterion](glossary#success-criterion) at Level AA, asking that pages survive the spacing a reader sets. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '1.4.4', reason: 'Enlarged text breaks the same fixed-size boxes that spacing does.' },
+      { num: '1.4.10', reason: 'A zoomed page must also fit one column without sideways scrolling.' },
+      { num: '1.4.5', reason: 'A picture of text cannot take a reader’s spacing at all.' },
+    ],
     fail: {
       caption: 'Loosened spacing pushes text out of a rigid container.',
       live: { Example: LockedNotice, ...SPACING_LIVE },
@@ -971,9 +1063,21 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     gist: 'A tooltip shown on hover or focus must stay put until the reader dismisses it.',
     plain:
-      'Anything that appears on hover or focus (a tooltip, a popover, a dropdown) has to be ' +
-      'dismissable without moving the pointer, stay visible while the pointer travels into it, ' +
-      'and remain until it is dismissed or stops being relevant.',
+      'When something such as a tooltip or a submenu appears because the pointer rests on an element, or the element gets [keyboard focus](glossary#keyboard-focus), three things must hold. ' +
+      'People can close it without moving the pointer or focus, usually with Escape, and can move the pointer onto it without it vanishing. ' +
+      'It stays until they move away, close it, or it stops being relevant.',
+    impact:
+      'People who use a [screen magnifier](glossary#screen-magnifier), software that enlarges part of the screen, can find a tooltip covering what they were reading, and need to move the pointer onto it to read it at their size. ' +
+      'People who enlarge the mouse pointer can find it hides the tooltip, and people with low vision or cognitive disabilities need time to read it before it goes. ' +
+      'People who find a mouse hard to aim set off pop-ups by accident and need a way to close them without moving.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for content that appears on hover or focus. ' +
+      'WCAG 2.1 (2018) added 1.4.13 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '2.1.1', reason: 'Whatever shows on hover must also be reachable from the keyboard.' },
+      { num: '3.2.1', reason: 'Focus may show a tooltip, but never set off a bigger change.' },
+    ],
     labs: ['tame-tooltip'],
     fail: {
       caption: 'The tooltip vanishes before it can be read or reached.',
