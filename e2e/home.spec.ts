@@ -142,10 +142,11 @@ test('the fade lab works on Home', async ({ page }) => {
 
 test('the contrast thresholds are on the colour check page, not Home', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('heading', { name: 'Three contrast thresholds' })).toHaveCount(0);
+  await expect(page.locator('.thresholds')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/contrast rules/i);
   await open(page, '/colour-check/');
-  await expect(page.getByRole('heading', { name: 'Three contrast thresholds' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What the numbers mean' })).toBeVisible();
+  await expect(page.locator('.thresholds li')).toHaveCount(3);
 });
 
 test('New in 2.2 links each of the six new criteria to its page', async ({ page }) => {

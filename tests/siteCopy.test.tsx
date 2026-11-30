@@ -16,9 +16,9 @@ const footer = (html: string) => text(html.slice(html.indexOf('<footer')));
 describe('what a success criterion is', () => {
   it('is said plainly on All criteria, before the one-sentence summaries', () => {
     const said = lede(page('criteria/'));
-    expect(said).toMatch(/^These are the WCAG 2\.2 success criteria at Levels A and AA:/);
-    expect(said).toContain(DEFINITION);
-    expect(said.indexOf(DEFINITION)).toBeLessThan(said.indexOf('Each one in a sentence'));
+    expect(said).toMatch(/^WCAG, the Web Content Accessibility Guidelines, is the standard/);
+    expect(said).toContain(`success criteria, ${DEFINITION}`);
+    expect(said.indexOf(DEFINITION)).toBeLessThan(said.indexOf('Each card says in a sentence'));
   });
 
   it('is said the same way on Home, under What is WCAG?, and in the footer', () => {

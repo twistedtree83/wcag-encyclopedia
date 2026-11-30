@@ -302,14 +302,11 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 
 ![Hero](screenshots/components/hero-dark.png)
 
-- Left column:
-  - eyebrow
-  - h1 ("Every WCAG criterion, *shown.*", at most 11 characters wide per line), with an eyebrow and lede that say this is an encyclopedia of WCAG 2.2
-  - lede
-  - primary and secondary buttons
-  - stats row: 55 criteria / 31 at Level A / 24 at Level AA / 6 new in 2.2
-- Right column: the colour check card.
-- Stacked option (`data-hero="stacked"`): the checker goes full width under the text, with the preview on the right of the card.
+- Eyebrow "Web accessibility, explained".
+- h1 "Build websites *everyone* can use".
+- Lede: what web accessibility is, the WHO figure (about one in six people worldwide) linked to its fact sheet, and what WCAG is, with its first uses linked to the glossary.
+- Primary button "Start here", secondary button "Browse all 55 criteria".
+- No colour check and no stats row: the first screen explains, and nothing on it measures (§9.1). The screenshot shows the earlier hero.
 - Dashed loop lines sit behind, never crossing text.
 
 ### 8.4 Colour check (the signature component)
@@ -419,13 +416,13 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
   - three pass/fail boxes
 - Moving the slider really does fade the exhibit text. That is the lesson, and it's under the user's control.
 
-### 8.11 Contrast rules, and "what the numbers mean" cards
+### 8.11 What the numbers mean: the contrast threshold cards
 
 ![Contrast rules](screenshots/components/contrast-rules-dark.png)
 
 ![Learn cards](screenshots/components/learn-cards-dark.png)
 
-Three cards: Text 4.5:1, Enhanced text 7:1, Controls and graphics 3:1. Each has its criterion and level, the ratio at `--num`, a bar showing the ratio out of 21, and one sentence. The bars are decorative and the numbers carry the meaning.
+One section on the colour check page, headed "What the numbers mean": the 1 : 1 to 21 : 1 scale in its intro, then three cards: Text 4.5:1 (with large text's 3:1), Enhanced text 7:1, Controls and graphics 3:1. Each has its criterion and level, the ratio at `--num`, a bar showing the ratio out of 21, and a sentence or two. The bars are decorative and the numbers carry the meaning. The earlier separate "what the numbers mean" cards (second screenshot) repeated them and are gone.
 
 ### 8.12 New in 2.2
 
@@ -505,12 +502,11 @@ Every count comes from the corpus. The three contrast thresholds are on the colo
 
 Sections, in order:
 
-1. Page head with eyebrow, h1 "Colour check. *Will people read it?*" and the preset chips
+1. Page head with eyebrow, h1 "Colour check. *Will people read it?*", a lede that says what contrast and a contrast ratio are and which criteria set the minimum, and the preset chips
 2. The wide checker
 3. Done well, done badly
-4. What the numbers mean
-5. Three contrast thresholds: 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its ratio
-6. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
+4. What the numbers mean: the scale, then the three contrast thresholds, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its ratio (§8.11)
+5. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
 
 URL parameters `?fg=` and `?bg=` preload a pair.
 
@@ -520,7 +516,7 @@ URL parameters `?fg=` and `?bg=` preload a pair.
 
 ### 9.3 All criteria (`criteria.html`)
 
-- Page head with h1 "All 55 criteria", plus a "How they split by principle" chart on the right with a marker, name, count and bar for each principle.
+- Page head with eyebrow "The index", h1 "All 55 criteria" and a lede that says what WCAG, a success criterion and a level are before the cards, plus a "How they split by principle" chart on the right with a line on what a principle is and a marker, name, count and bar for each principle.
 - Then the full filterable index.
 - URL parameters: `?p=1` to `?p=4` for a principle, `?q=` for a search, and `?new` for criteria new in 2.2.
 
