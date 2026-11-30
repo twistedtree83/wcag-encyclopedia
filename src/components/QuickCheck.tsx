@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import type { QuickCheck as Check } from '../criteria/types';
 import { FailIcon, PassIcon } from './Icons';
+import { Prose } from './Prose';
 
 /**
  * The quick check (CONTEXT.md), under "Does this pass?": the question, a button, and the answer
@@ -10,7 +11,8 @@ import { FailIcon, PassIcon } from './Icons';
  * reads in full with no control that does nothing. After hydration the answer region empties
  * and the button shows; revealing fills the region, which is a polite live region in the DOM
  * from the start, so the answer is announced. Nothing is scored, stored or put in the URL: a
- * reload starts it closed.
+ * reload starts it closed. The question and answer are `Prose` (ADR 0009): the client build has
+ * neither, and the answer it reveals is the HTML the server wrote, kept from before hydration.
  */
 export function QuickCheck({ num, check }: { num: string; check: Check }) {
   const id = useId();
@@ -21,7 +23,9 @@ export function QuickCheck({ num, check }: { num: string; check: Check }) {
 
   return (
     <div className="quick">
-      <p className="quick__q">{check.question}</p>
+      <Prose as="p" id="quick-check-question" className="quick__q">
+        {check.question}
+      </Prose>
       <button
         type="button"
         className="btn o sm"
@@ -39,7 +43,9 @@ export function QuickCheck({ num, check }: { num: string; check: Check }) {
               {passes ? <PassIcon /> : <FailIcon />}
               {`${passes ? 'Passes' : 'Fails'} ${num}`}
             </p>
-            <p>{check.answer}</p>
+            <Prose as="p" id="quick-check-answer">
+              {check.answer}
+            </Prose>
           </>
         ) : null}
       </div>

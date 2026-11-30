@@ -26,6 +26,7 @@ import './styles/examples.css';
 import { StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import type { Post } from './blog/post';
+import { keepServerProse } from './components/Prose';
 import { Site } from './site/Site';
 import { routeFor } from './site/routes';
 
@@ -36,6 +37,8 @@ async function hydrate() {
   const route = root ? routeFor(root.dataset.route ?? '') : undefined;
   if (!root || !route) throw new Error('entry-client: #root has no known data-route');
   const post = route.page === 'post' ? await POSTS[`./blog/posts/${route.slug}.md`]?.() : undefined;
+  // Record prose is in the page, not the bundle (ADR 0009): keep it before React takes over.
+  keepServerProse(root);
 
   hydrateRoot(
     root,

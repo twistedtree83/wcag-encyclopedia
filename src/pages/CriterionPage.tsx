@@ -11,6 +11,7 @@ import { IndexCard } from '../components/IndexCard';
 import { MarkupDiff } from '../components/MarkupDiff';
 import { Pager } from '../components/Pager';
 import { PathStep } from '../components/PathStep';
+import { Prose } from '../components/Prose';
 import { QuickCheck } from '../components/QuickCheck';
 import { Terms } from '../components/Terms';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
@@ -29,7 +30,8 @@ import { criterionPath, postPath } from '../site/routes';
  * sections appear only when the record has one, "Further reading" only when a post in `posts`
  * (`POSTS`, every post's frontmatter) discusses the criterion, and the learning-path step only
  * on a criterion on the path. Everything except the demos' and labs' controls is readable in
- * the static HTML, before any script runs.
+ * the static HTML, before any script runs. Prose the client build leaves out (ADR 0009) sits in
+ * `Prose`, which keeps the server's HTML when the page hydrates.
  */
 export function CriterionPage({ record, posts = [] }: { record: CriterionRecord; posts?: readonly PostMeta[] }) {
   const { href } = useRoute();
@@ -80,9 +82,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
               <h2 id="impact-title">Why it matters</h2>
             </div>
           </div>
-          <p className="impact">
+          <Prose as="p" id="impact" className="impact">
             <Terms text={record.impact} />
-          </p>
+          </Prose>
         </section>
       ) : null}
 
@@ -152,13 +154,13 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
             <p>Check your own interface against {record.num}, one step at a time.</p>
           </div>
         </div>
-        <ol className="procedure">
+        <Prose as="ol" id="procedure" className="procedure">
           {record.procedure.map((step) => (
             <li key={step}>
               <Terms text={step} />
             </li>
           ))}
-        </ol>
+        </Prose>
       </section>
 
       <section className="band" aria-labelledby="questions-title">
@@ -167,7 +169,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
             <h2 id="questions-title">Common questions</h2>
           </div>
         </div>
-        <div className="questions">
+        <Prose as="div" id="questions" className="questions">
           {record.questions.map(({ question, answer }) => (
             <div className="questions__item" key={question}>
               <h3>{question}</h3>
@@ -176,7 +178,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
               </p>
             </div>
           ))}
-        </div>
+        </Prose>
       </section>
 
       {record.history ? (
@@ -187,9 +189,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
             </div>
           </div>
           <div className="history">
-            <p>
+            <Prose as="p" id="history">
               <Terms text={record.history} />
-            </p>
+            </Prose>
             <p>
               W3C explains {record.num} in full on its{' '}
               <a href={understandingUrl(record.num)}>Understanding {record.name} page</a>.
