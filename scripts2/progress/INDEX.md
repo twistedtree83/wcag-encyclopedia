@@ -105,3 +105,22 @@ Graph: `scripts2/prd-labs.json` · Parent: #40 · Integration branch: `labs`
 - [x] **S-19** #87 — Test procedures and common questions: Operable (S-17)
 - [x] **S-20** #88 — Test procedures and common questions: Understandable (S-17)
 - [x] **S-21** #89 — Make test procedures and common questions required (S-18, S-19, S-20)
+
+## Posts for the newcomer
+
+Graph: `scripts2/prd-posts.json` · Parent: #124 · One branch and pull request per task
+
+- [ ] **P-00** #99 — Glossary page (spec 98's ticket, built there, not here)
+- [ ] **P-01** #127 — Glossary link rule in the writing test (P-00)
+- [ ] **P-02** #129 — Revise for the newcomer: How to test a page in 15 minutes (P-01)
+- [ ] **P-03** #130 — Revise for the newcomer: What's new in WCAG 2.2 (P-02)
+- [ ] **P-04** #131 — Revise for the newcomer: The European Accessibility Act and WCAG (P-02)
+- [ ] **P-05** #132 — Revise for the newcomer: Accessible forms (P-02)
+- [ ] **P-06** #133 — Revise for the newcomer: Colour contrast beyond text (P-02)
+- [ ] **P-07** #134 — Revise for the newcomer: Keyboard accessibility (P-02)
+- [ ] **P-08** #135 — Post: Accessible modal dialogs (P-02, P-03, P-04, P-05, P-06, P-07)
+- [ ] **P-09** #136 — Post: Accessibility checks before design handoff (P-02, P-03, P-04, P-05, P-06, P-07)
+- [ ] **P-10** #138 — Post: Your first screen reader test (P-02, P-03, P-04, P-05, P-06, P-07)
+- [ ] **P-11** #140 — Post: Video and audio: captions, transcripts and description (P-02, P-03, P-04, P-05, P-06, P-07)
+- [ ] **P-12** #141 — Post: Zoom, reflow and small screens (P-02, P-03, P-04, P-05, P-06, P-07)
+- [ ] **P-13** #143 — Post: ADA Title II and WCAG (P-08, P-09, P-10, P-11, P-12)

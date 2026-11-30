@@ -1,0 +1,199 @@
+{
+  "name": "WCAG Encyclopedia — posts for the newcomer",
+  "repoUrl": "https://github.com/twistedtree83/wcag-encyclopedia",
+  "branchName": "main",
+  "branching": "One branch and one pull request per task, as the first six posts had (post/<id>-<slug>). Every task but P-01 is afk:false: the owner's review of its pull request is the gate (ADR 0007).",
+  "prdIssue": 124,
+  "verifyCommand": "npm run verify",
+  "bibles": [
+    "CONTEXT.md",
+    "docs/WRITING.md",
+    "docs/CONVENTIONS.md",
+    "docs/adr/0007-posts-are-markdown-gated-by-a-writing-test.md",
+    "docs/adr/0008-write-for-the-newcomer.md"
+  ],
+  "tasks": [
+    {
+      "id": "P-00",
+      "issue": 99,
+      "title": "Glossary page (spec 98's ticket, built there, not here)",
+      "depends": [],
+      "importance": 0,
+      "afk": false,
+      "passes": false,
+      "note": "An outside blocker, listed so P-01 cannot start before the glossary data exists. Never implement it from this graph: when issue 99 is closed, set passes to true."
+    },
+    {
+      "id": "P-01",
+      "issue": 127,
+      "title": "Glossary link rule in the writing test",
+      "depends": [
+        "P-00"
+      ],
+      "importance": 1,
+      "afk": true,
+      "passes": false
+    },
+    {
+      "id": "P-02",
+      "issue": 129,
+      "title": "Revise for the newcomer: How to test a page in 15 minutes",
+      "depends": [
+        "P-01"
+      ],
+      "importance": 2,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-03",
+      "issue": 130,
+      "title": "Revise for the newcomer: What's new in WCAG 2.2",
+      "depends": [
+        "P-02"
+      ],
+      "importance": 3,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-04",
+      "issue": 131,
+      "title": "Revise for the newcomer: The European Accessibility Act and WCAG",
+      "depends": [
+        "P-02"
+      ],
+      "importance": 3,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-05",
+      "issue": 132,
+      "title": "Revise for the newcomer: Accessible forms",
+      "depends": [
+        "P-02"
+      ],
+      "importance": 3,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-06",
+      "issue": 133,
+      "title": "Revise for the newcomer: Colour contrast beyond text",
+      "depends": [
+        "P-02"
+      ],
+      "importance": 3,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-07",
+      "issue": 134,
+      "title": "Revise for the newcomer: Keyboard accessibility",
+      "depends": [
+        "P-02"
+      ],
+      "importance": 3,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-08",
+      "issue": 135,
+      "title": "Post: Accessible modal dialogs",
+      "depends": [
+        "P-02",
+        "P-03",
+        "P-04",
+        "P-05",
+        "P-06",
+        "P-07"
+      ],
+      "importance": 4,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-09",
+      "issue": 136,
+      "title": "Post: Accessibility checks before design handoff",
+      "depends": [
+        "P-02",
+        "P-03",
+        "P-04",
+        "P-05",
+        "P-06",
+        "P-07"
+      ],
+      "importance": 4,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-10",
+      "issue": 138,
+      "title": "Post: Your first screen reader test",
+      "depends": [
+        "P-02",
+        "P-03",
+        "P-04",
+        "P-05",
+        "P-06",
+        "P-07"
+      ],
+      "importance": 4,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-11",
+      "issue": 140,
+      "title": "Post: Video and audio: captions, transcripts and description",
+      "depends": [
+        "P-02",
+        "P-03",
+        "P-04",
+        "P-05",
+        "P-06",
+        "P-07"
+      ],
+      "importance": 4,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-12",
+      "issue": 141,
+      "title": "Post: Zoom, reflow and small screens",
+      "depends": [
+        "P-02",
+        "P-03",
+        "P-04",
+        "P-05",
+        "P-06",
+        "P-07"
+      ],
+      "importance": 4,
+      "afk": false,
+      "passes": false
+    },
+    {
+      "id": "P-13",
+      "issue": 143,
+      "title": "Post: ADA Title II and WCAG",
+      "depends": [
+        "P-08",
+        "P-09",
+        "P-10",
+        "P-11",
+        "P-12"
+      ],
+      "importance": 5,
+      "afk": false,
+      "passes": false
+    }
+  ]
+}
