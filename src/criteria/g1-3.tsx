@@ -336,6 +336,14 @@ export const G1_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A page of common questions uses CSS grid to place each answer under its question. In the HTML, all five questions come first, then all five answers. Does it pass 1.3.2?',
+      answer:
+        'On screen each answer sits under its question, but a screen reader follows the HTML and reads all five questions, then all five answers, with nothing to pair them. ' +
+        'Put each answer straight after its question in the code.',
+      verdict: 'fail',
+    },
     procedure: [
       'Read the page and note where order carries meaning: the steps of a set of instructions, a question and its answer, a price and what it is for.',
       'Turn styles off (in Firefox, View > Page Style > No Style) and read the page from top to bottom. Check each sequence you noted still reads in an order that makes sense.',
@@ -427,6 +435,14 @@ export const G1_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A form ends with the line "When you are done, press the green Submit button below." The button below it is green and its text reads "Submit". Does it pass 1.3.3?',
+      answer:
+        'The instruction names the button by its text, "Submit", so someone who cannot see its colour or where it sits can still find it. ' +
+        'Colour and position are allowed as extra help, as long as they are not the only way to find it.',
+      verdict: 'pass',
+    },
     procedure: [
       'Find every instruction on the page: form help, error messages, onboarding hints, tutorial text.',
       'Mark each instruction that relies on how something looks, where it sits or how it sounds: "the round button", "the menu on the left", "the large box", "when you hear the beep".',
@@ -515,6 +531,14 @@ export const G1_3: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A banking app turns freely with the phone, except on the step that photographs a cheque, where the camera view stays sideways. Does it pass 1.3.4?',
+      answer:
+        'A cheque is wider than it is tall, so landscape is essential while the camera is open; W3C gives a bank cheque as an example of just such a case. ' +
+        'Every other step still works either way up, so nobody is shut out of the rest of the app.',
+      verdict: 'pass',
     },
     procedure: [
       'Open the page on a phone or tablet with rotation lock off, or use the device toolbar in Chrome or Firefox DevTools, which has a rotate button.',
@@ -626,6 +650,15 @@ export const G1_3: readonly CriterionRecord[] = [
       note:
         'The input type matters too: type="email" gets the right keyboard on a phone and the ' +
         'right validation everywhere.',
+    },
+    quickCheck: {
+      question:
+        'A checkout’s email field has autocomplete="e-mail". When you test it, your browser still fills in your email address. Does it pass 1.3.5?',
+      answer:
+        'The value on W3C’s list is "email", with no hyphen, so the code does not state what the field is for. ' +
+        'Browsers often guess from the field’s name, which is why it filled in, but other tools rely on the attribute. ' +
+        'Change it to autocomplete="email".',
+      verdict: 'fail',
     },
     procedure: [
       'List every form field that asks for information about the person filling it in: name, email, phone, address, date of birth, card details, username.',

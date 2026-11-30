@@ -230,6 +230,14 @@ export const G1_2: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A podcast player has a link right beside it, "Read the transcript", which opens a page with every word of the episode, each line headed by the speaker’s name and with the laughter noted. Does it pass 1.2.1?',
+      answer:
+        'The transcript does not have to sit on the same page; a link next to the player is easy to find. ' +
+        'It gives every word, says who says it and notes the sounds that matter, so someone who cannot hear the episode gets all of it.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every prerecorded audio-only file (a podcast, a recorded talk with no picture) and every prerecorded video with no sound track (a silent animation, a screen recording with no narration).',
       'For each audio-only file, find its transcript. It should be on the same page, or linked from right beside the player.',
@@ -305,6 +313,15 @@ export const G1_2: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A training video has corrected captions for every word spoken. Halfway through, a fire alarm goes off and the presenter stops mid-sentence, but the captions show nothing until she speaks again. Does it pass 1.2.2?',
+      answer:
+        'Captions carry the sounds that matter as well as speech, and the alarm is why she stopped. ' +
+        'Someone watching with the captions sees her break off and never learns why. ' +
+        'Add a caption such as [fire alarm].',
+      verdict: 'fail',
     },
     procedure: [
       'List every prerecorded video with a sound track on the page, including ones embedded from YouTube or Vimeo.',
@@ -391,6 +408,14 @@ export const G1_2: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A cooking video shows the chef chopping and stirring without saying what she is doing. Beneath it, a text version gives everything she says, in order, and describes each action, such as "She dices the onion into small cubes." Does it pass 1.2.3?',
+      answer:
+        '1.2.3 accepts a text version in place of audio description, as long as it gives the dialogue and the action together, in order. ' +
+        'It would not be enough for the stricter 1.2.5, which asks for narration.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every prerecorded video with sound on the page.',
       'Watch each video once, then play it again with the screen covered. Note everything you missed: actions, scene changes, text on screen, who is in the room.',
@@ -464,6 +489,14 @@ export const G1_2: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A live webinar shows captions for the presenter as she speaks. When people in the audience ask questions over their microphones, no captions appear for them. Does it pass 1.2.4?',
+      answer:
+        'Live captions have to cover all the speech in the broadcast, not only the main speaker. ' +
+        'If you test by watching the presenter, it looks fine; wait for the questions, where a deaf viewer gets nothing.',
+      verdict: 'fail',
     },
     procedure: [
       'List every live video stream with sound on the site, such as a webinar, a broadcast event or a live news feed.',
@@ -553,6 +586,14 @@ export const G1_2: readonly CriterionRecord[] = [
       note:
         'Captions and descriptions are different track kinds carrying different information. ' +
         'Shipping one does not satisfy the criterion that asks for the other.',
+    },
+    quickCheck: {
+      question:
+        'A video tour of a flat plays only music while the camera moves from room to room. A link beside the player, "Watch with audio description", opens a second version in which a narrator says what each room holds. Does it pass 1.2.5?',
+      answer:
+        'A separate version of the video with audio description counts, as long as people can find it next to the original. ' +
+        'The narration says what the camera shows, so someone who cannot see the picture still gets the tour.',
+      verdict: 'pass',
     },
     procedure: [
       'List every prerecorded video with sound on the page.',

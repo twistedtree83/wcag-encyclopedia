@@ -510,6 +510,23 @@ describe('the learning path', () => {
   });
 });
 
+// Quick checks on all 55 go one principle at a time (#117-#119) until #120 makes them required.
+// One principle per line, so tickets merging at once add lines rather than clash.
+const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
+  '1', // #117
+  '3', // #119
+  '4', // #119
+];
+
+describe('principles with quick checks', () => {
+  it.each(
+    CORPUS.filter((c) => QUICK_CHECKED_PRINCIPLES.includes(c.num.split('.')[0]!)).map((c) => [c.num, c] as const),
+  )('%s has a quick check that asks about its own criterion', (num, record) => {
+    expect(record.quickCheck?.question).toMatch(new RegExp(`Does it pass ${num.replace(/\./g, '\\.')}\\?$`));
+    expect(record.quickCheck?.answer).toBeTruthy();
+  });
+});
+
 // The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
 // every record the three new fields until #114 makes them required everywhere.
 // One guideline per line, so rewrites merging at once add lines rather than clash.
@@ -523,21 +540,6 @@ const REWRITTEN_GUIDELINES: readonly string[] = [
   '3.3', // #113
   '4.1', // #111
 ];
-
-// Quick checks go principle by principle (#117-#119) until every record has one.
-// One principle per line, so tickets merging at once add lines rather than clash.
-const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
-  '3', // #119
-  '4', // #119
-];
-
-describe('principles given quick checks', () => {
-  it.each(
-    CORPUS.filter((c) => QUICK_CHECKED_PRINCIPLES.includes(c.num.split('.')[0]!)).map((c) => [c.num, c] as const),
-  )('%s has a quick check', (_num, record) => {
-    expect(record.quickCheck).toBeTruthy();
-  });
-});
 
 describe('guidelines rewritten for the newcomer', () => {
   it.each(
