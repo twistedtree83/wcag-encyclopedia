@@ -5,6 +5,7 @@ import { POSTS } from '../src/blog/posts';
 import { CORPUS, criterion } from '../src/criteria/corpus';
 import { render, ROUTES } from '../src/entry-server';
 import type { CriterionRecord } from '../src/criteria/types';
+import { termText } from '../src/glossary/terms';
 import { CriterionPage } from '../src/pages/CriterionPage';
 import { RouteProvider } from '../src/site/RouteContext';
 import { criterionPath } from '../src/site/routes';
@@ -65,7 +66,8 @@ describe('every criterion page', () => {
       () => {
         const html = decode(page(record.num));
         expect(html).toMatch(new RegExp(`<h1[^>]*>${escapeRe(record.name)}</h1>`));
-        expect(html).toContain(record.plain);
+        // A glossary link (#103) shows as its words, inside a link.
+        expect(html.replace(/<\/?a\b[^>]*>/g, '')).toContain(termText(record.plain));
         expect(html).toContain(record.fail.caption);
         expect(html).toContain(record.pass.caption);
       },
@@ -194,7 +196,9 @@ describe('the anatomy', () => {
   });
 
   it('shows up to six index cards linking to their criterion pages', () => {
-    const html = page('1.4.3');
+    // A record without "See also" (#100) gets the computed list, so 1.4.3 is read without it.
+    const { seeAlso: _, ...withoutSeeAlso } = criterion('1.4.3')!;
+    const html = renderPage(withoutSeeAlso);
     const cards = [...html.matchAll(/<li><a class="surf" href="([^"]+)"/g)].map((m) => m[1]);
     expect(cards).toEqual([
       '../1.4.1/',
@@ -318,6 +322,31 @@ describe('why it matters, where it came from, and see also (#100)', () => {
     );
     for (const { reason } of record.seeAlso ?? []) expect(section(doc, 'also-title')).toContain(reason);
     expect(record.seeAlso?.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('glossary links in criterion prose (#103)', () => {
+  const fixture: CriterionRecord = {
+    ...criterion('2.4.11')!,
+    plain: 'A [screen reader](glossary#screen-reader) reads the page aloud.',
+    impact: 'People who move [keyboard focus](glossary#keyboard-focus) lose track. They see nothing move.',
+    procedure: ['Turn on [voice control](glossary#voice-control) and say a name.', 'Step two.', 'Step three.'],
+    questions: [{ question: 'Does it?', answer: 'Yes. Its [accessible name](glossary#accessible-name) counts.' }],
+    history: 'WCAG 2.2 added it in 2023, after [WCAG](glossary#wcag) 2.1.',
+  };
+  const doc = () => decode(main(`<main>${renderPage(fixture)}</main>`));
+
+  it('links each marked term to its glossary entry, relative to the page', () => {
+    const html = doc();
+    expect(html).toContain('<a href="../../glossary/#screen-reader">screen reader</a>');
+    expect(html).toContain('<a href="../../glossary/#keyboard-focus">keyboard focus</a>');
+    expect(html).toContain('<a href="../../glossary/#voice-control">voice control</a>');
+    expect(html).toContain('<a href="../../glossary/#accessible-name">accessible name</a>');
+    expect(html).toContain('<a href="../../glossary/#wcag">WCAG</a>');
+  });
+
+  it('shows none of the markup to the reader', () => {
+    expect(doc()).not.toContain('](glossary#');
   });
 });
 

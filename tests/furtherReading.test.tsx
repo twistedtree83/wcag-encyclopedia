@@ -68,12 +68,14 @@ describe('Further reading on a criterion page', () => {
 
   it('comes after the labs and before the related criteria', () => {
     expect(h2s(page('1.4.3', posts))).toEqual([
+      'Why it matters',
       'Broken, then fixed',
       'How to test',
       'Common questions',
+      'Where it came from',
       'Try it yourself',
       'Further reading',
-      'Also in guideline 1.4',
+      'See also',
     ]);
   });
 

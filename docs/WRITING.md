@@ -163,6 +163,14 @@ is checked against the criterion's WCAG 2.2 Understanding page, and the review n
   Understanding link: the page adds it from `understanding` in `src/criteria/manifest.ts`.
 - **See-also reason**: why to read that criterion next, not what it says. Cross guidelines when
   that is more useful (1.4.3 to 1.4.11).
+- **Glossary links**: link the first use of a glossary term on the page by hand, as
+  `[screen reader](glossary#screen-reader)`: the words the reader sees, then the entry's id from
+  `src/glossary/glossary.ts`. Only the restatement, impact, test procedure steps, answers and
+  history draw links; a term first met in a question is linked in its answer. Still explain the
+  term in the sentence where a newcomer needs it, since a link is not an explanation.
+  `glossaryLinkProblems` (`tests/criteria.test.ts`) fails an unknown id, a second link to the
+  same entry, a link that is not the first use of its words, or a mark in a caption, question
+  or see-also reason _(tested)_.
 
 The test counts a sentence as ending at a full stop, question mark or exclamation mark followed
 by a space, so "1.4.3", "4.5:1" and a closing quotation mark end nothing. Each limit is an entry

@@ -171,9 +171,25 @@ export const G2_1: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.1',
     labs: ['keyboard-control'],
+    gist: 'Everything a page does with a mouse must also work from a keyboard alone.',
     plain:
-      'Everything the interface can do must be doable from a keyboard. Not "most things", and ' +
-      'not "there is an alternative path" — every control, every menu, every drag.',
+      'Everything a page lets you do with a mouse must also work from a keyboard alone: every link, button, menu, form field and drag. ' +
+      'Many people cannot use a mouse, and use the keyboard, or software that acts like one, instead. ' +
+      'The one exception is a task that depends on the exact path of a hand movement, such as freehand drawing.',
+    impact:
+      'People who are blind cannot use a mouse, which needs eye and hand to work together, so they use the keyboard, often with a [screen reader](glossary#screen-reader) reading the page aloud. ' +
+      'People with low vision can lose track of the pointer on screen, and some people with hand tremors find a mouse so hard to use that they rely on the keyboard. ' +
+      '[Voice control](glossary#voice-control), on-screen keyboards and switches worked by breath, called sip-and-puff, all operate a page by sending it keystrokes. ' +
+      'A control the keyboard cannot reach, such as a menu that opens only on mouse hover, is out of reach for all of them.',
+    history:
+      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 for scripts and interface elements to work with any input device, not only a mouse. ' +
+      'WCAG 2.0 made that [success criterion](glossary#success-criterion) 2.1.1, at [Level A](glossary#level), in December 2008, and named the keyboard as the device everything must work from. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.4.7', reason: 'Reaching every control is half the job; people also need to see where focus is.' },
+      { num: '2.1.2', reason: 'Focus that can move into a widget must also be able to move out.' },
+      { num: '2.4.3', reason: 'Tab has to move through the page in an order that makes sense.' },
+    ],
     fail: {
       caption: 'A div pretending to be a button.',
       live: {
@@ -226,7 +242,7 @@ export const G2_1: readonly CriterionRecord[] = [
     },
     procedure: [
       'Put the mouse aside and click once in the browser address bar, so the page starts with no element focused.',
-      'Press Tab to move through the page. Check that every link, button, field and custom control receives focus at some point.',
+      'Press Tab to move [keyboard focus](glossary#keyboard-focus), the marker showing which control the keyboard will act on, through the page. Check that every link, button, field and custom control receives focus at some point.',
       'Activate each control from the keyboard: Enter for links and buttons, Space for buttons and checkboxes, arrow keys inside menus, tabs, radio groups and sliders. Check that it does what a click does.',
       'Find every function that a pointer reaches through hover, drag or right-click, such as a hover menu, a tooltip or a sortable list. Check that the same function can be reached from the keyboard.',
       'Check that no function needs a key held down or pressed in quick succession. A keystroke may take as long as the person needs.',

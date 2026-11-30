@@ -1,6 +1,7 @@
 import { parsePost } from '../src/blog/parse';
 import type { Post, PostNode } from '../src/blog/post';
 import { EXPECTED } from '../src/criteria/manifest';
+import { termText } from '../src/glossary/terms';
 
 /**
  * The writing test's rules (S-10, ADR 0007), as data. `docs/WRITING.md` is the standard and
@@ -452,19 +453,31 @@ export const FIELD_RULES: readonly FieldRule[] = [
 export function recordProblems(record: object): Problem[] {
   return [
     ...recordProse(record).flatMap((text) => proseProblems(text)),
-    ...FIELD_RULES.flatMap((rule) => rule.find(record as RecordFields).map((detail) => ({ rule: rule.id, detail }))),
+    ...FIELD_RULES.flatMap((rule) => rule.find(asRead(record as RecordFields)).map((detail) => ({ rule: rule.id, detail }))),
   ];
+}
+
+/** The fields the limits measure, as the reader reads them: glossary links as their words. */
+function asRead(record: RecordFields): RecordFields {
+  const { plain, impact, history } = record;
+  return {
+    ...record,
+    ...(plain === undefined ? {} : { plain: termText(plain) }),
+    ...(impact === undefined ? {} : { impact: termText(impact) }),
+    ...(history === undefined ? {} : { history: termText(history) }),
+  };
 }
 
 /**
  * The prose of a criterion record (CONTEXT.md), in page order: the restatement, impact, history,
  * every string in its `procedure` and `questions` whatever shape they take, and the see-also
- * reasons. A React element is read through its children only.
+ * reasons. A React element is read through its children only, and a glossary link
+ * (`[words](glossary#id)`) as its words.
  */
 export function recordProse(record: object): string[] {
   const out: string[] = [];
   const walk = (value: unknown): void => {
-    if (typeof value === 'string') out.push(value);
+    if (typeof value === 'string') out.push(termText(value));
     else if (Array.isArray(value)) value.forEach(walk);
     else if (value && typeof value === 'object') {
       if ('$$typeof' in value) walk((value as { props?: { children?: unknown } }).props?.children);

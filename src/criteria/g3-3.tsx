@@ -533,11 +533,24 @@ export const G3_3: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '3.3',
     labs: ['form-labels'],
-    gist: 'Fields need labels, and any required format must be stated before the reader types.',
+    gist: 'Form fields need labels, and any format they expect must be stated up front.',
     plain:
-      'Fields need labels, and any format requirement has to be stated before the reader types ' +
-      'rather than after they get it wrong. A placeholder is not a label: it disappears the ' +
-      'moment focus arrives, exactly when it is needed.',
+      'Every form field needs a [label](glossary#label) or instructions that tell everyone what to enter, not only people who hear the page through a [screen reader](glossary#screen-reader). ' +
+      'Any format the field expects, such as a date as DD/MM/YYYY, must be given when the reader reaches the field, not only in an error after they get it wrong. ' +
+      'Placeholder text inside the field is not enough on its own, because it disappears as soon as they start typing.',
+    impact:
+      'Clear labels and instructions help everyone fill in a form, and people with cognitive, language and learning disabilities most of all. ' +
+      'Without them, people guess what a field wants, send the form with answers missing or in the wrong format, and meet errors they had no way to avoid. ' +
+      'A visible label also gives people who use [voice control](glossary#voice-control) a name to say, such as “click Email”.',
+    history:
+      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 only for each label to be tied to its form field in the code, a request WCAG 2.0 moved to 1.3.1 and 4.1.2. ' +
+      'WCAG 2.0 added 3.3.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), in December 2008, asking for labels or instructions that tell people what to enter. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.3.1', reason: 'A visible label also has to be tied to its field in the code.' },
+      { num: '3.3.1', reason: 'When input goes wrong anyway, the error has to say what and where.' },
+      { num: '2.5.3', reason: 'Voice control users say the visible label, so the code name must match it.' },
+    ],
     fail: {
       caption: 'Placeholders standing in for labels.',
       live: { Example: PlaceholderFields, keys: LABEL_KEYS, instruments: ['announcement-log'] },
@@ -580,7 +593,7 @@ export const G3_3: readonly CriterionRecord[] = [
     },
     procedure: [
       'List every text field, checkbox, radio group and select menu on the page.',
-      'Check that each one has a visible label or instruction that is still there while you type. A placeholder that disappears does not count on its own.',
+      'Check that each one has a label or instruction shown on screen that stays available while you type. A placeholder that disappears does not count on its own.',
       'Look for fields that only accept certain input, such as a date format, a minimum password length or a required answer. Check that what they accept is stated before the field, not only in an error after you get it wrong.',
       'Check that each group of radio buttons or checkboxes has a label for the group, such as a question above the options, as well as a label for each option.',
     ],
@@ -593,7 +606,7 @@ export const G3_3: readonly CriterionRecord[] = [
       {
         question: 'Is aria-label enough to pass 3.3.2?',
         answer:
-          'No. aria-label gives a screen reader a name, but 3.3.2 is about labels everyone can see. A field can pass 4.1.2 Name, Role, Value and still fail 3.3.2.',
+          'No. The [ARIA](glossary#aria) attribute aria-label gives a screen reader a name, but 3.3.2 asks for labels or instructions presented to everyone, and most readers never hear that name. A field can pass 4.1.2 Name, Role, Value and still fail 3.3.2.',
       },
       {
         question: 'Does every field need instructions under 3.3.2?',

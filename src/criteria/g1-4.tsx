@@ -650,11 +650,24 @@ export const G1_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.4',
     labs: ['colour-check', 'fade-text'],
+    gist: 'Text needs a contrast ratio of at least 4.5:1 against its background, or 3:1 when large.',
     plain:
-      'Body text needs at least 4.5:1 against its background. Text at 24px, or 18.66px and ' +
-      'bold, needs 3:1. Measure it rather than judging by eye — a screen at full brightness in ' +
-      'a dim room is the most forgiving possible viewing condition, and it is the one you are ' +
-      'designing in.',
+      'Text has to stand out from its background: body text needs a [contrast ratio](glossary#contrast-ratio), a measure of how far apart two colours are in lightness, of at least 4.5:1. ' +
+      'Large text, at least 24px, or about 18.5px when bold, needs 3:1. ' +
+      'Measure each pair with a tool rather than judging by eye, because text that looks clear on your screen can be hard to read on someone else’s.',
+    impact:
+      'People with low vision often cannot read text that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
+      'The 4.5:1 minimum is set for eyesight of about 20/40, a loss of sharpness typical at around age 80, so that people can read the text without software that boosts contrast. ' +
+      'Because the ratio measures lightness, not hue, it also works for the few people who see no colour at all.',
+    history:
+      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked for enough contrast between text and its background in May 1999, but gave no number to measure and made it the lowest priority for text. ' +
+      'WCAG 2.0 made it [success criterion](glossary#success-criterion) 1.4.3 in December 2008, with the first number to measure: 4.5:1, at [Level AA](glossary#level). ' +
+      'WCAG 2.1 left it unchanged in June 2018 and added 1.4.11 for icons, field borders and focus rings, and it reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '1.4.11', reason: 'Icons, field borders and focus rings need contrast too, at 3:1.' },
+      { num: '1.4.1', reason: 'Strong contrast still fails if colour alone carries the meaning.' },
+      { num: '1.4.4', reason: 'Text that is easy to read must stay readable when someone enlarges it.' },
+    ],
     fail: {
       caption: 'Hierarchy built by fading text out.',
       live: {

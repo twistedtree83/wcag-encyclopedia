@@ -5,6 +5,7 @@ import {
   criterion,
   criteriaFor,
   criteriaInPrinciple,
+  glossaryLinkProblems,
   populatedGuidelines,
   seeAlsoProblems,
 } from '../src/criteria/corpus';
@@ -540,5 +541,52 @@ describe('see also', () => {
 
   it.each(CORPUS.map((c) => [c.num, c] as const))('%s names only other criteria in the corpus', (_num, record) => {
     expect(seeAlsoProblems(record)).toEqual([]);
+  });
+});
+
+describe('glossary links', () => {
+  // A record links the first use of a glossary term on its page by hand,
+  // `[words](glossary#id)` (#103). Each must land on a real entry, once, at its first use,
+  // in prose the page draws links in.
+  const base = { ...criterion('1.1.1')!, plain: 'A restatement.', impact: 'Who it helps. What fails.' };
+  const sr = '[screen reader](glossary#screen-reader)';
+
+  it('passes a term linked at its first use', () => {
+    expect(glossaryLinkProblems({ ...base, plain: `A ${sr} reads it.`, history: 'Since 2008.' })).toEqual([]);
+  });
+
+  it('passes a term a question uses, linked in its answer, since a question carries no link', () => {
+    const vc = '[voice control](glossary#voice-control)';
+    const questions = [{ question: 'Does voice control reach it?', answer: `Yes. People using ${vc} say its name.` }];
+    expect(glossaryLinkProblems({ ...base, questions })).toEqual([]);
+  });
+
+  it('fails a link to an id the glossary does not have', () => {
+    expect(glossaryLinkProblems({ ...base, plain: 'A [widget](glossary#widget).' })).toEqual([
+      expect.stringMatching(/widget/),
+    ]);
+  });
+
+  it('fails the same entry linked twice on a page', () => {
+    expect(glossaryLinkProblems({ ...base, plain: `A ${sr}.`, impact: `Then a ${sr}. Again.` })).toEqual([
+      expect.stringMatching(/twice/),
+    ]);
+  });
+
+  it('fails a link that is not the first use of its words on the page', () => {
+    expect(
+      glossaryLinkProblems({ ...base, plain: 'A screen reader reads it.', impact: `A ${sr} again. Then more.` }),
+    ).toEqual([expect.stringMatching(/first use/)]);
+  });
+
+  it('fails a mark in prose the page shows as plain text, such as a caption or a question', () => {
+    const caption = { ...base, fail: { ...base.fail, caption: `A ${sr} hears nothing.` } };
+    expect(glossaryLinkProblems(caption)).toEqual([expect.stringMatching(/caption/)]);
+    const question = { ...base, questions: [{ question: `Does a ${sr} read it?`, answer: 'Yes.' }] };
+    expect(glossaryLinkProblems(question)).toEqual([expect.stringMatching(/question/)]);
+  });
+
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s links only real entries, once each, at first use', (_num, record) => {
+    expect(glossaryLinkProblems(record)).toEqual([]);
   });
 });

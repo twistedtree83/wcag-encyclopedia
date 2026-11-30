@@ -1,3 +1,4 @@
+import { termText } from '../glossary/terms';
 import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
 import { searchFromQuery } from '../catalog/urlQuery';
@@ -221,7 +222,7 @@ function Lab() {
         <div className="info">
           <p className="k">{`${record.num} · Level ${record.level} · ${principle.name}`}</p>
           <h3>{record.name}</h3>
-          <p>{record.plain}</p>
+          <p>{termText(record.plain)}</p>
         </div>
         <FadeLab />
       </div>
