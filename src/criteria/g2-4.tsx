@@ -351,6 +351,15 @@ export const G2_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A site has no skip link. The header and menu repeat on every page, and the content below them is marked up in a main element. Does it pass 2.4.1?',
+      answer:
+        'A main element is a landmark, and a screen reader can jump straight to it, past the repeated blocks, so it is one of the ways to pass. ' +
+        'A tester pressing Tab from the address bar will still go through every menu link, because the browser has no key of its own for landmarks. ' +
+        'Add a skip link as well, so keyboard users get the same jump.',
+      verdict: 'pass',
+    },
     procedure: [
       'Open two or three pages of the site and note the blocks that repeat on each: the header, the main navigation, a search bar, a sidebar.',
       'Load a page, click in the address bar and press Tab once. Check whether a skip link appears and becomes visible when it receives focus.',
@@ -434,6 +443,14 @@ export const G2_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'Each page of a shop has its own h1, such as "Delivery" or "Basket", but the title element on every page reads "Acme shop". Does it pass 2.4.2?',
+      answer:
+        '2.4.2 is about the title element, the text in the browser tab, and the same title on every page does not say which page you are on. ' +
+        'The h1 does not count for it. Put the page’s own words first: "Delivery | Acme shop".',
+      verdict: 'fail',
     },
     procedure: [
       'Open the page and read the title in the browser tab. Hover over the tab if it is cut off.',
@@ -526,6 +543,14 @@ export const G2_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'An "Account" button opens a menu that appears just below it, but the menu’s links come at the end of the page’s code. After you open it, Tab goes through the rest of the page before it reaches the menu. Does it pass 2.4.3?',
+      answer:
+        'The menu shows next to its button, but focus reaches it only after everything else on the page, so a keyboard user cannot find it. ' +
+        'Put the menu’s code straight after the button, or move focus into the menu when it opens.',
+      verdict: 'fail',
     },
     procedure: [
       'Click in the address bar and press Tab through the whole page. Note the order in which each control receives focus.',
@@ -640,6 +665,14 @@ export const G2_4: readonly CriterionRecord[] = [
         'Hiding the context in aria-label is a second-best fix: it desynchronises what is seen ' +
         'from what is announced, and voice-control users say what they see.',
     },
+    quickCheck: {
+      question:
+        'A news page lists its stories, each in its own list item: the headline, then a link reading "Read more". A screen reader’s list of links shows "Read more" five times. Does it pass 2.4.4?',
+      answer:
+        '2.4.4 lets the context explain a link, and each "Read more" shares a list item with the headline it belongs to, which a screen reader can read out with it. ' +
+        'The links list a tester sees is less useful, which is why the stricter 2.4.9 Link Purpose (Link Only) asks for link text that is clear alone.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every link on the page. A screen reader’s links list does this for you: Insert+F7 in NVDA, or the Links menu of the VoiceOver rotor on a Mac.',
       'Read each link text on its own and note any that does not say where it goes, such as "Read more", "Click here" or "Details".',
@@ -721,6 +754,14 @@ export const G2_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A help centre’s articles are reached through its menu. Its search box finds products only, so searching for an article’s title returns nothing. Does it pass 2.4.5?',
+      answer:
+        'A search box counts as a way to reach a page only when it finds that page, and this one finds no article, so the menu is the only way in. ' +
+        'Make the search cover the articles, or add a site map or an index of them.',
+      verdict: 'fail',
     },
     procedure: [
       'Pick a page deep inside the site, not the home page, and list the ways it can be reached: the main navigation, a search box, a site map, a table of contents, links from related pages.',
@@ -806,6 +847,14 @@ export const G2_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A contact form labels its two fields "Field 1" and "Field 2". Placeholder text inside them says "Email" and "Phone", and disappears as you type. Does it pass 2.4.6?',
+      answer:
+        'The labels say nothing about what to enter, and the placeholder that does vanishes as soon as someone starts typing. ' +
+        'Put "Email" and "Phone" in the labels themselves.',
+      verdict: 'fail',
     },
     procedure: [
       'List the headings on the page. A screen reader’s headings list does this for you: Insert+F7 in NVDA, or the Headings menu of the VoiceOver rotor on a Mac.',
@@ -1029,6 +1078,14 @@ export const G2_4: readonly CriterionRecord[] = [
       note:
         'One declaration fixes anchor jumps, tab traversal, and programmatic scrolling all at ' +
         'once, because they all honour scroll padding.',
+    },
+    quickCheck: {
+      question:
+        'You Tab to a button and the sticky header covers its top half. The bottom half, with part of its focus outline, shows below the header. Does it pass 2.4.11?',
+      answer:
+        '2.4.11 fails a focused control only when it is hidden entirely, and half of this one is in view. ' +
+        'It is still worth fixing: 2.4.12 Focus Not Obscured (Enhanced) asks that none of it is covered, and scroll-padding-top fixes both.',
+      verdict: 'pass',
     },
     procedure: [
       'List everything the page keeps on screen while it scrolls: sticky headers and footers, cookie banners, chat buttons, toolbars.',

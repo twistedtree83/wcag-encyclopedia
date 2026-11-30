@@ -510,6 +510,21 @@ describe('the learning path', () => {
   });
 });
 
+// The quick checks go one principle at a time (#117-#119) until every record has one.
+// One principle per line, so tickets merging at once add lines rather than clash.
+const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
+  '2', // #118
+];
+
+describe('principles with a quick check on every criterion', () => {
+  it.each(CORPUS.filter((c) => QUICK_CHECKED_PRINCIPLES.includes(c.num.split('.')[0]!)).map((c) => [c.num, c] as const))(
+    '%s has a quick check',
+    (_num, record) => {
+      expect(record.quickCheck).toBeTruthy();
+    },
+  );
+});
+
 // The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
 // every record the three new fields until #114 makes them required everywhere.
 // One guideline per line, so rewrites merging at once add lines rather than clash.

@@ -129,6 +129,14 @@ export const G2_3: readonly CriterionRecord[] = [
         'If a flash is unavoidable, the safe envelope is under three per second, in a small ' +
         'area, and never saturated red.',
     },
+    quickCheck: {
+      question:
+        'A video shows two camera flashes in one second: the whole frame turns white and back to dark, twice. Nothing else in the video flashes. Does it pass 2.3.1?',
+      answer:
+        'A flash is one change to bright and back again, and 2.3.1 allows up to three in any one second, however large or bright they are. ' +
+        'Two pass. Step through the busiest second frame by frame to count them, rather than judging by eye.',
+      verdict: 'pass',
+    },
     procedure: [
       'List everything on the page that can flash: videos, animated images, adverts, games, and effects in the interface such as a flashing alert.',
       'Play each one and count the flashes in any one second. Three or fewer in every second passes, whatever their size and colour.',

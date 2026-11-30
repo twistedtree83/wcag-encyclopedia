@@ -236,6 +236,15 @@ export const G2_2: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A bank signs you out after 15 minutes without activity. A minute before, a dialog says "You will be signed out in 60 seconds" and offers a "Stay signed in" button, which works as often as you press it. Does it pass 2.2.1?',
+      answer:
+        'The warning comes 60 seconds before the end, more than the 20 seconds needed, and one button press extends the time with no limit on how often. ' +
+        'A limit set for security still counts, and this one meets it. ' +
+        'A tester who lets the minute run out is signed out, which is allowed, because they were warned and could have asked for more time.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every time limit the page sets: a session that signs the person out, a form that expires, a quiz with a clock, a message that disappears after a few seconds, a page that redirects on its own.',
       'For each one, start the activity and wait without touching anything. Time how long it takes to expire, with a stopwatch or the clock in the corner of the screen.',
@@ -342,6 +351,14 @@ export const G2_2: readonly CriterionRecord[] = [
       note:
         'The reader’s stated preference decides whether it starts; the button decides whether ' +
         'it continues. Neither alone is sufficient.',
+    },
+    quickCheck: {
+      question:
+        'A home page carousel moves to its next slide every six seconds, beside the rest of the page, and stops by itself after the third slide, 18 seconds in. It has no pause button. Does it pass 2.2.2?',
+      answer:
+        'Stopping on its own is not a way for the reader to pause it, and for 18 seconds it pulls the eye and takes slides away from anyone still reading. ' +
+        'Add a pause button that the keyboard reaches before the carousel, or do not advance it on its own at all.',
+      verdict: 'fail',
     },
     procedure: [
       'Load the page and watch it for 10 seconds without touching anything. Note everything that moves, blinks, scrolls or updates on its own: carousels, tickers, animated backgrounds, videos without sound, live scores, feeds.',
