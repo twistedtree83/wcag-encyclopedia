@@ -6,8 +6,9 @@ import {
   criteriaFor,
   criteriaInPrinciple,
   populatedGuidelines,
+  seeAlsoProblems,
 } from '../src/criteria/corpus';
-import { EXPECTED, EXPECTED_TOTAL, expectedFor } from '../src/criteria/manifest';
+import { EXPECTED, EXPECTED_TOTAL, expectedFor, understandingUrl } from '../src/criteria/manifest';
 import { GUIDELINES, PRINCIPLES, guidelineFor } from '../src/criteria/structure';
 import {
   flagshipCriteria,
@@ -59,6 +60,30 @@ describe('the WCAG 2.2 manifest', () => {
     for (const entry of EXPECTED) {
       expect(guidelineFor(entry.guideline), entry.num).toBeDefined();
     }
+  });
+});
+
+describe('the Understanding pages', () => {
+  // The link that ends "Where it came from" is data, never typed into prose (#100).
+  it('gives each criterion its WCAG 2.2 Understanding page', () => {
+    expect(understandingUrl('1.1.1')).toBe('https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html');
+    expect(understandingUrl('1.4.3')).toBe('https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html');
+    expect(understandingUrl('3.3.4')).toBe(
+      'https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html',
+    );
+    expect(understandingUrl('2.4.11')).toBe(
+      'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html',
+    );
+  });
+
+  it('has a distinct page for all 55', () => {
+    const urls = EXPECTED.map((e) => understandingUrl(e.num));
+    expect(new Set(urls).size).toBe(EXPECTED_TOTAL);
+    for (const url of urls) expect(url).toMatch(/^https:\/\/www\.w3\.org\/WAI\/WCAG22\/Understanding\/[a-z-]+\.html$/);
+  });
+
+  it('throws on a number outside the corpus', () => {
+    expect(() => understandingUrl('9.9.9')).toThrow(/9\.9\.9/);
   });
 });
 
@@ -464,4 +489,44 @@ describe('live-example references', () => {
       }
     },
   );
+});
+
+describe('see also', () => {
+  // Two or three criteria a record names as related, each with a reason (CONTEXT.md, #100).
+  const base = criterion('1.1.1')!;
+  const reason = 'A reason to read it next.';
+  const withSeeAlso = (nums: string[]) => ({ ...base, seeAlso: nums.map((num) => ({ num, reason })) });
+
+  it('passes two or three criteria from the corpus', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.2']))).toEqual([]);
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.2', '2.5.3']))).toEqual([]);
+  });
+
+  it('fails a criterion outside the corpus', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.1']))).toEqual([expect.stringMatching(/4\.1\.1/)]);
+  });
+
+  it('fails the record naming itself', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '1.1.1']))).toEqual([expect.stringMatching(/itself/)]);
+  });
+
+  it('fails fewer than two entries or more than three', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5']))).toEqual([expect.stringMatching(/2 or 3/)]);
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.2', '2.5.3', '1.2.1']))).toEqual([
+      expect.stringMatching(/2 or 3/),
+    ]);
+  });
+
+  it('fails the same criterion named twice', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '1.4.5']))).toEqual([expect.stringMatching(/twice/)]);
+  });
+
+  it('has nothing to check on a record without it', () => {
+    const { seeAlso: _, ...without } = withSeeAlso(['1.4.5', '4.1.2']);
+    expect(seeAlsoProblems(without)).toEqual([]);
+  });
+
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s names only other criteria in the corpus', (_num, record) => {
+    expect(seeAlsoProblems(record)).toEqual([]);
+  });
 });

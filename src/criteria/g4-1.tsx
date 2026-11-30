@@ -186,8 +186,8 @@ export const G4_1: readonly CriterionRecord[] = [
     gist:
       'Important changes that don’t move focus, such as a result count or a saved message, must be announced.',
     plain:
-      'When something important changes without moving focus — a result count, a saved ' +
-      'confirmation, an error appearing — it has to be announced. Moving focus to it would be a ' +
+      'When something important changes without moving focus (a result count, a saved ' +
+      'confirmation, an error appearing), it has to be announced. Moving focus to it would be a ' +
       'change of context; this is how you tell people without interrupting them.',
     fail: {
       caption: 'The basket updates silently.',

@@ -1,5 +1,6 @@
 /**
- * How a criterion page links onward: the pager and the "Also in" index cards.
+ * How a criterion page links onward: the pager, and either the record's "See also" cards or the
+ * computed "Also in" index cards.
  * Both read the corpus, which is already in number order (1.4.10 after 1.4.5, not after 1.4.1).
  */
 
@@ -17,6 +18,21 @@ export function neighbours(num: string): { prev?: CriterionRecord; next?: Criter
   const prev = CORPUS[i - 1];
   const next = CORPUS[i + 1];
   return { ...(prev ? { prev } : {}), ...(next ? { next } : {}) };
+}
+
+/**
+ * The record's own "See also" (CONTEXT.md), each criterion resolved with its reason, or
+ * undefined when the record has none and the page falls back to `related`. Throws on a number
+ * outside the corpus, which `seeAlsoProblems` already fails in the data-integrity test.
+ */
+export function seeAlso(
+  record: CriterionRecord,
+): readonly { readonly record: CriterionRecord; readonly reason: string }[] | undefined {
+  return record.seeAlso?.map(({ num, reason }) => {
+    const target = CORPUS.find((c) => c.num === num);
+    if (!target) throw new Error(`${record.num}: see also names ${num}, which is not in the corpus`);
+    return { record: target, reason };
+  });
 }
 
 /**
