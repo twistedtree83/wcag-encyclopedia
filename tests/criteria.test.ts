@@ -524,6 +524,21 @@ const REWRITTEN_GUIDELINES: readonly string[] = [
   '4.1', // #111
 ];
 
+// Quick checks go principle by principle (#117-#119) until every record has one.
+// One principle per line, so tickets merging at once add lines rather than clash.
+const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
+  '3', // #119
+  '4', // #119
+];
+
+describe('principles given quick checks', () => {
+  it.each(
+    CORPUS.filter((c) => QUICK_CHECKED_PRINCIPLES.includes(c.num.split('.')[0]!)).map((c) => [c.num, c] as const),
+  )('%s has a quick check', (_num, record) => {
+    expect(record.quickCheck).toBeTruthy();
+  });
+});
+
 describe('guidelines rewritten for the newcomer', () => {
   it.each(
     CORPUS.filter((c) => REWRITTEN_GUIDELINES.includes(c.guideline)).map((c) => [c.num, c] as const),

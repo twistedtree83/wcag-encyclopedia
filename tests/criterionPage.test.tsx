@@ -140,6 +140,7 @@ describe('the anatomy', () => {
       expect(h2s(page(num))).toEqual([
         'Why it matters',
         'Broken, then fixed',
+        'Does this pass?',
         'What changed in the code',
         'Watch it happen',
         'How to test',

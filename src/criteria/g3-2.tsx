@@ -267,6 +267,14 @@ export const G3_2: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A date field opens a calendar below it when it receives focus. Focus stays in the field, typing a date still works, and Escape closes the calendar. Does it pass 3.2.1?',
+      answer:
+        'The calendar changes what is on screen, but focus, the page and the window stay where they were, so the context has not changed. ' +
+        'A tester may find the calendar in the way as they tab past, but that alone does not fail 3.2.1.',
+      verdict: 'pass',
+    },
     procedure: [
       'Put the mouse aside, reload the page and press Tab to move through every link, button, form field and other control in turn.',
       'Watch what happens as each one receives focus. Nothing may submit a form, load another page, or open a new window or dialog.',
@@ -351,6 +359,15 @@ export const G3_2: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A product list has a "Sort by" select. Choosing an option loads the page again in the new order, and nothing before the select says it will. Does it pass 3.2.2?',
+      answer:
+        'Loading a page is a change of context, and choosing an option sets it off without warning. ' +
+        'With a mouse it can feel natural, but on Windows a keyboard user arrowing through the closed select reloads the page on the first option they pass. ' +
+        'Sort the list in place, or add a Sort button.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every form control that changes a setting: select menus, radio buttons, checkboxes, switches and text fields.',
       'Change each one with the keyboard: the arrow keys in a select menu or a radio group, Space on a checkbox, typing in a text field.',
@@ -434,6 +451,15 @@ export const G3_2: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A shop’s menu reads Home, Products, Support, Account. On each page, the link to that page moves to the front, so the Support page lists Support, Home, Products, Account. Does it pass 3.2.3?',
+      answer:
+        'The same four links repeat, but their order changes from page to page, which is what 3.2.3 forbids. ' +
+        'Someone counting Tab presses to Support finds it in a new place each time. ' +
+        'Keep one order, and mark the current page with aria-current="page" and a visible style.',
+      verdict: 'fail',
     },
     procedure: [
       'Pick three or more pages of the site that share navigation, such as the home page, a section page and a page deep inside that section.',
@@ -520,6 +546,15 @@ export const G3_2: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'On product pages, a button reads "Save for later" and adds the item to your saved list. In the basket, a button that adds the item to the same list reads "Add to wishlist". Does it pass 3.2.4?',
+      answer:
+        'Both buttons give the same result, so they are one function with two names. ' +
+        'A screen reader user hears two different controls and has to try both to learn that they match. ' +
+        'Use one name, such as "Save for later", on every page.',
+      verdict: 'fail',
+    },
     procedure: [
       'List the functions that appear on more than one page, such as search, sign in, the basket, print and share.',
       'Visit several pages and note the visible label or icon each function has on each page.',
@@ -604,6 +639,15 @@ export const G3_2: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'Every page has a Contact us link last in its header. The checkout page alone also shows a chat button at the bottom right. Does it pass 3.2.6?',
+      answer:
+        'The contact link, the help offered on every page, keeps its place. ' +
+        'The chat is on one page only, so there is no other page for it to match, and 3.2.6 does not ask for help on every page. ' +
+        'If the chat later appears on more pages, it has to come in the same place on each.',
+      verdict: 'pass',
     },
     procedure: [
       'List the help the site offers: contact details such as a phone number or email address, a contact form, a help page, and a chat widget or chatbot.',

@@ -514,6 +514,14 @@ export const G3_3: readonly CriterionRecord[] = [
         'aria-invalid states that something is wrong; aria-describedby says what. Neither is ' +
         'sufficient on its own.',
     },
+    quickCheck: {
+      question:
+        'A sign-up form is sent with Email left empty. The field gets a red border, and the text "Enter your email address" appears just below it. Does it pass 3.3.1?',
+      answer:
+        'The message is text, sits by the field it is about and says what is missing, so the red border is not doing the work alone. ' +
+        'A screen reader may say nothing until you reach the message; tying it to the field with aria-describedby is worth doing, but the text alone meets 3.3.1.',
+      verdict: 'pass',
+    },
     procedure: [
       'Find every form on the page and submit each one with every field left empty.',
       'Check that each required field you left empty is named in a text message, and that the message says what is missing.',
@@ -699,6 +707,14 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A postcode field rejects "sw1a1aa" with "Postcode not recognised". The form accepts "SW1A 1AA", in capitals with a space. Does it pass 3.3.3?',
+      answer:
+        'The form knows the format it wants but does not say it, so the reader has to guess why a real postcode failed. ' +
+        'Say "Enter the postcode in capitals with a space, such as SW1A 1AA", or better, accept it either way.',
+      verdict: 'fail',
+    },
     procedure: [
       'Submit each form with an invalid value in each field, such as 31/02/2025 in a date field or an email address with no @.',
       'Read each error message. Where the form knows what a valid value looks like, check that the message says how to fix it, such as "Enter the date as DD/MM/YYYY".',
@@ -786,6 +802,14 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'The last step of a checkout lists the items, the delivery address and the total, each with a Change link, above a "Pay £42" button. Once paid, the order cannot be cancelled. Does it pass 3.3.4?',
+      answer:
+        'People can check everything and change it before the payment is final, and a review step is one of the three ways to pass. ' +
+        '3.3.4 does not also ask for an undo.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every step that creates a legal commitment or a payment, changes or deletes data the user controls, or sends test answers: a checkout, a signed agreement, closing an account, deleting a file, submitting an exam.',
       'Go through each one with test data and stop before the final submit.',
@@ -870,6 +894,15 @@ export const G3_3: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A returns form asks for your order number on step 1. Step 3 asks for it again, in an empty field, to print on the returns label. Does it pass 3.3.7?',
+      answer:
+        'The site already has the order number from step 1, and none of the exceptions apply, so it has to fill it in or offer it. ' +
+        'A tester whose browser offers the number from autofill may think it is fine, but autofill does not count. ' +
+        'Fill the field with the number from step 1.',
+      verdict: 'fail',
     },
     procedure: [
       'Go through each process on the site that takes more than one step, such as a checkout, a sign-up or an application form, from start to finish.',
@@ -970,6 +1003,15 @@ export const G3_3: readonly CriterionRecord[] = [
       note:
         'Deleting this line is a net security gain too — blocking paste pushes people towards ' +
         'passwords short enough to type from memory.',
+    },
+    quickCheck: {
+      question:
+        'A bank’s sign-in asks for the 2nd, 5th and 8th characters of your password, each in a box of its own. There is no other way to sign in. Does it pass 3.3.8?',
+      answer:
+        'A password manager cannot fill the boxes, and a pasted password does not fit them, so people have to recall the password and count through it in their head. ' +
+        'That is a memory test with no help. ' +
+        'Ask for the whole password with paste allowed, or offer another way in, such as a passkey.',
+      verdict: 'fail',
     },
     procedure: [
       'Find every way to sign in, including any extra step such as a one-time code, a security question or a CAPTCHA (a puzzle that checks you are a person), and any request to sign in again before a sensitive action.',

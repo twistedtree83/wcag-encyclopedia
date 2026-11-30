@@ -114,6 +114,14 @@ export const G3_1: readonly CriterionRecord[] = [
       ],
       note: 'The cheapest criterion in the standard, and among the most often missed.',
     },
+    quickCheck: {
+      question:
+        'An English page has <html lang="en">. One paragraph quotes a Spanish proverb, with no lang attribute of its own. Does it pass 3.1.1?',
+      answer:
+        'The html element names English, the language most of the page is in, and that is all 3.1.1 asks. ' +
+        'A screen reader will still read the proverb in an English voice, but that fails 3.1.2 Language of Parts, not this one.',
+      verdict: 'pass',
+    },
     procedure: [
       'Open the page, right-click and choose View Page Source. Find the opening html element and check that it has a lang attribute.',
       'Check that the value is a real language code for the language of the page, such as en for English or fr for French. An empty value, or a word such as english, does not count.',
@@ -195,6 +203,15 @@ export const G3_1: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'An English page has <html lang="en">. A German quotation sits in a blockquote with lang="en", because the template puts that on every blockquote. Does it pass 3.1.2?',
+      answer:
+        'The quotation has a lang attribute, but it names the wrong language, so a screen reader reads the German with English pronunciation. ' +
+        'An automated checker will not catch it, because "en" is a valid code. ' +
+        'Set lang="de" on that blockquote.',
+      verdict: 'fail',
     },
     procedure: [
       'Read the page and list every passage, phrase or single word in a language other than the one the html element declares.',
