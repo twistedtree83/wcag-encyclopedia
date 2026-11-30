@@ -162,6 +162,14 @@ export const G4_1: readonly CriterionRecord[] = [
         'The state changes are the part hand-rolled components forget. A native control cannot ' +
         'fall out of sync with itself.',
     },
+    quickCheck: {
+      question:
+        'A "Show filters" control is a summary element with that text, inside a details element. Pressing it opens and closes the list of filters below, and no script is involved. Does it pass 4.1.2?',
+      answer:
+        'The summary takes its name from its text, and the browser gives it a role and an open or closed state, and updates that state each time it changes. ' +
+        'Screen readers word it differently, such as "button, collapsed" or "disclosure triangle", but each one gives the name, the role and the state.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every control on the page that is not a native HTML control: anything built from div or span elements that acts as a button, toggle, tab, menu or slider.',
       'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and select each control. Check that it has a name, and that the name says what the control does.',
@@ -262,6 +270,14 @@ export const G4_1: readonly CriterionRecord[] = [
       note:
         'Announce sparingly. A live region that fires on every keystroke is as unusable as one ' +
         'that never fires at all — which is why this page’s scroll position indicator is not one.',
+    },
+    quickCheck: {
+      question:
+        'After a search, a paragraph reading "12 results" changes its text. The paragraph has role="status" and was in the page from the start, and focus stays in the search box. Does it pass 4.1.3?',
+      answer:
+        'The message is in a status region that was there before its text changed, so a screen reader reads it without focus moving. ' +
+        'It may wait until the screen reader finishes what it is saying, which is how role="status" is meant to work.',
+      verdict: 'pass',
     },
     procedure: [
       'List every message that appears without focus moving to it: a result count after filtering, a confirmation that something was saved or added, a progress update, an error summary shown after a form is sent.',
