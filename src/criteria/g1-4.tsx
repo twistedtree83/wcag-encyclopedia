@@ -371,6 +371,14 @@ export const G1_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A line chart shows this year’s sales in red and last year’s in green. Both lines are solid and the same thickness, and a legend of coloured squares says which is which. Does it pass 1.4.1?',
+      answer:
+        'Colour is the only thing that tells the two lines apart, and red and green are the pair most often confused. ' +
+        'Make one line dashed, or put a label at the end of each line.',
+      verdict: 'fail',
+    },
     procedure: [
       'Find everything on the page that uses colour to say something: links in text, required or invalid form fields, chart lines and segments, status labels, selected tabs, calendar days.',
       'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia, which shows the page with no colour at all) and look at each item again.',
@@ -487,6 +495,14 @@ export const G1_4: readonly CriterionRecord[] = [
         'Lines are marked - and + as well as tinted, so the diff reads without colour. One ' +
         'declaration fixes every control that shares the class.',
     },
+    quickCheck: {
+      question:
+        'A search button shows only a magnifying glass icon, drawn in light grey #c4c4c4 on white. Does it pass 1.4.11?',
+      answer:
+        'The icon is the only thing that says what the button does, so it needs 3:1 against the white around it. ' +
+        'This grey measures about 1.7:1, so many people with low vision cannot make it out.',
+      verdict: 'fail',
+    },
     procedure: [
       'List each control whose edge people need to see to find it: text inputs, checkboxes, radio buttons, switches, and buttons with only an icon.',
       'Measure each edge against the background next to it with the DevTools colour picker or the free Colour Contrast Analyser. It needs at least 3:1.',
@@ -591,6 +607,15 @@ export const G1_4: readonly CriterionRecord[] = [
         'A fixed track cannot reflow. Letting each track shrink to the width available, and ' +
         'letting auto-fit decide the count, is what turns three columns into one.',
     },
+    quickCheck: {
+      question:
+        'At 320 CSS pixels wide, a page reflows into one column and never scrolls sideways. To fit, it hides its navigation links, and no menu button takes their place. Does it pass 1.4.10?',
+      answer:
+        'Reflow has to keep every link and control; it may move them, not drop them. ' +
+        'Someone zoomed to 400% can no longer reach the rest of the site. ' +
+        'Moving the links behind a menu button would pass.',
+      verdict: 'fail',
+    },
     procedure: [
       'Set the browser window to 1280px wide and zoom to 400%, or set the device toolbar in DevTools to 320px wide. Both give a viewport 320 CSS pixels wide.',
       'Scroll through the page. Check you only need to scroll up and down, never sideways, to read the text.',
@@ -670,6 +695,14 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A home page plays a background video as soon as it loads. The video has no sound track. Does it pass 1.4.2?',
+      answer:
+        '1.4.2 is about sound, and this video makes none, so there is nothing to stop. ' +
+        'Moving content has its own criterion: 2.2.2 asks for a way to pause anything that moves for more than five seconds.',
+      verdict: 'pass',
     },
     procedure: [
       'Load each page with the sound on and wait. Note any audio that starts without you pressing anything, including background music and videos that play by themselves.',
@@ -869,6 +902,14 @@ export const G1_4: readonly CriterionRecord[] = [
       ],
       note: 'Each box was locked at the size its text had as designed. Take the lock off and the box grows with its text: almost every resize failure is a fixed size or clipped overflow.',
     },
+    quickCheck: {
+      question:
+        'A heading’s size is set with font-size: 5vw, a share of the window’s width. When you zoom the browser to 200%, the body text doubles but the heading stays the same size. Does it pass 1.4.4?',
+      answer:
+        'Zooming does not make the window any wider, so a size set only from its width never grows, and W3C lists this as a failure. ' +
+        'Mix in a unit that zoom enlarges, such as font-size: calc(1rem + 3vw).',
+      verdict: 'fail',
+    },
     procedure: [
       'Set the browser window to about 1280px wide and zoom in (Ctrl and + on Windows, Cmd and + on a Mac) until the zoom level shows 200%.',
       'Read the whole page at 200%. Check no text is cut off, hidden behind other content or overlapping it.',
@@ -947,6 +988,14 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A bar chart is a PNG image, with its title and axis labels drawn into the picture. Does it pass 1.4.5?',
+      answer:
+        'Text that is part of a picture with a lot else in it, such as the bars of a chart, does not count as an image of text. ' +
+        'The chart still needs a text alternative that gives its data, but that is 1.1.1.',
+      verdict: 'pass',
     },
     procedure: [
       'Find every image on the page that shows text: banners, buttons drawn as images, headings set in a special font, quotes, screenshots.',
@@ -1028,6 +1077,14 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'With the test spacing applied, the text in a card wraps onto an extra line. The card grows taller and pushes the content below it down the page, and nothing is cut off or overlaps. Does it pass 1.4.12?',
+      answer:
+        '1.4.12 fails only when text or controls are lost, and here every word can still be read. ' +
+        'A layout that grows or moves to fit the wider text is doing what the criterion asks.',
+      verdict: 'pass',
     },
     procedure: [
       'Get a free way to override text spacing, such as a text spacing bookmarklet or a user style in the Stylus extension, set to line height 1.5 times the font size, paragraph spacing 2 times, letter spacing 0.12 times and word spacing 0.16 times.',
@@ -1122,6 +1179,15 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A help icon shows a tooltip when you hover over it. You can move the pointer onto the tooltip and it stays, and Escape closes it. If you keep still, it disappears by itself after three seconds. Does it pass 1.4.13?',
+      answer:
+        'Two of the three conditions hold, but the tooltip has to stay until the reader moves away or closes it. ' +
+        'Three seconds is too short for someone reading it slowly at a large size. ' +
+        'Remove the timer.',
+      verdict: 'fail',
     },
     procedure: [
       'Find everything that appears when you hover over or focus something: tooltips, preview cards, submenus, hints beside form fields.',

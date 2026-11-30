@@ -510,6 +510,21 @@ describe('the learning path', () => {
   });
 });
 
+// Quick checks on all 55 go one principle at a time (#117-#119) until #120 makes them required.
+// One principle per line, so tickets merging at once add lines rather than clash.
+const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
+  '1', // #117
+];
+
+describe('principles with quick checks', () => {
+  it.each(
+    CORPUS.filter((c) => QUICK_CHECKED_PRINCIPLES.includes(c.num.split('.')[0]!)).map((c) => [c.num, c] as const),
+  )('%s has a quick check that asks about its own criterion', (num, record) => {
+    expect(record.quickCheck?.question).toMatch(new RegExp(`Does it pass ${num.replace(/\./g, '\\.')}\\?$`));
+    expect(record.quickCheck?.answer).toBeTruthy();
+  });
+});
+
 // The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
 // every record the three new fields until #114 makes them required everywhere.
 // One guideline per line, so rewrites merging at once add lines rather than clash.
