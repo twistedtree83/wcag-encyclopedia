@@ -361,14 +361,14 @@ export const G1_4: readonly CriterionRecord[] = [
       'Find everything on the page that uses colour to say something: links in text, required or invalid form fields, chart lines and segments, status labels, selected tabs, calendar days.',
       'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia) and look at each item again.',
       'Check each one still says the same thing without colour, through an icon, a text label, an underline, a pattern or a change of shape.',
-      'For links inside a paragraph with no underline, measure the link colour against the text colour around it with the DevTools colour picker or the free Colour Contrast Analyser. At 3:1 or more, the link still needs an underline or another cue on hover and focus; below 3:1, it needs one all the time.',
+      'For links inside a paragraph with no underline, measure the link colour against the text colour around it with the DevTools colour picker or the free Colour Contrast Analyser. Below 3:1, the link needs an underline or another cue that is not colour.',
       'Read any instruction that names a colour, such as "fields in red are required", and check the same information is given another way.',
     ],
     questions: [
       {
         question: 'Do links in body text have to be underlined to pass 1.4.1?',
         answer:
-          'No. An underline is the simplest other cue, but W3C also accepts links that differ from the text around them by colour, when the link colour has a contrast ratio of at least 3:1 with that text and the link gains an underline or another cue on hover and focus.',
+          'No. An underline is the simplest other cue, but W3C also accepts links that differ from the text around them by colour, when the link colour has a contrast ratio of at least 3:1 with that text.',
       },
       {
         question: 'Can I use red to show an error?',
