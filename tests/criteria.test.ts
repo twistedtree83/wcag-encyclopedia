@@ -648,3 +648,16 @@ describe('unlinked glossary terms', () => {
     },
   );
 });
+
+describe('guideline 2.5, rewritten for the newcomer (#110)', () => {
+  // Until #114 makes the fields required, this pins the 2.5 rewrite: each record says who it
+  // helps, where it came from and what to read next.
+  it.each(criteriaFor('2.5').map((c) => [c.num, c] as const))(
+    '%s has an impact, a history and see-also',
+    (_num, record) => {
+      expect(record.impact).toBeTruthy();
+      expect(record.history).toBeTruthy();
+      expect(record.seeAlso?.length).toBeGreaterThanOrEqual(2);
+    },
+  );
+});
