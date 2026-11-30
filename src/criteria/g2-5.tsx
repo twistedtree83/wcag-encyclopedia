@@ -406,6 +406,14 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A photo carousel moves to the next photo when you swipe left. It has no buttons, but the left and right arrow keys move it too. Does it pass 2.5.1?',
+      answer:
+        'The arrow keys help keyboard users, but someone using one finger or a head pointer may have no keyboard to hand. ' +
+        'Add next and previous buttons that work with a single tap or click.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every function the page operates with a gesture: a swipe through a carousel, a pinch to zoom a map, a two-finger rotate, a shape traced on a pattern lock.',
       'Leave out the gestures the browser or the operating system provides, such as pinch to zoom the whole page. Only gestures the page itself handles count.',
@@ -489,6 +497,15 @@ export const G2_5: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A "Send" button’s code listens for pointerdown, but only to make the button look pressed. The message is sent by its click handler. Does it pass 2.5.2?',
+      answer:
+        '2.5.2 is about what runs on the press, and here the press only changes how the button looks. ' +
+        'The message goes when the click fires, on release, so sliding off the button before letting go still sends nothing. ' +
+        'A tester who finds pointerdown in the code has to check what it does before calling it a failure.',
+      verdict: 'pass',
     },
     procedure: [
       'Press down on each button, link and control with the mouse, and hold the button down. Check that nothing happens yet.',
@@ -582,6 +599,14 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A link shows the words "Read more", and its aria-label is "Annual report 2025". Does it pass 2.5.3?',
+      answer:
+        'The name in the code drops the words on screen, so saying "click Read more" finds nothing, even though a screen reader reads out a clear name. ' +
+        'Use "Read more about the annual report 2025", which keeps the visible words at the start, or put the report’s name in the visible text.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every control on the page that shows text on screen: buttons, links, and form fields with a label beside them.',
       'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and read the accessible name of each one.',
@@ -668,6 +693,14 @@ export const G2_5: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A notes app undoes your last change when you shake the phone. It also has an Undo button on screen, but no setting stops shaking from undoing. Does it pass 2.5.4?',
+      answer:
+        'The button covers people who cannot shake the phone, but someone with a tremor can still undo their work by accident. ' +
+        '2.5.4 asks for both, so add a setting that turns the shake off.',
+      verdict: 'fail',
     },
     procedure: [
       'List every function the page runs from device motion or from gestures picked up by a camera: shake to undo, tilt to scroll, wave to go to the next page.',
@@ -756,6 +789,14 @@ export const G2_5: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A price slider’s thumb can be dragged, and clicking anywhere on its track moves the thumb to that point. Does it pass 2.5.7?',
+      answer:
+        'A single click on the track sets any value the drag can, so nobody has to hold and move the pointer. ' +
+        'Whether the arrow keys move it is a separate question, for 2.1.1 Keyboard.',
+      verdict: 'pass',
     },
     procedure: [
       'List every function the page operates by dragging: sliders, sortable lists, kanban cards, map panning, file drop zones, image croppers.',
@@ -856,6 +897,14 @@ export const G2_5: readonly CriterionRecord[] = [
       note:
         '24px is the floor, not the goal. Platform guidance asks for 44–48px, which is what ' +
         'this page uses for its own controls.',
+    },
+    quickCheck: {
+      question:
+        'A toolbar has three icon buttons, each 20 by 20 CSS pixels, in a row with 8 pixels between them and nothing else nearby. Does it pass 2.5.8?',
+      answer:
+        'They are under 24 pixels, but their centres are 28 pixels apart, so a circle 24 pixels across on each one touches no other button or circle. ' +
+        'A tool that measures only width and height will flag them, so check the spacing as well before calling them a failure.',
+      verdict: 'pass',
     },
     procedure: [
       'List every target on the page that a pointer can activate: buttons, links outside sentences, icons, checkboxes, the close button of a dialog.',

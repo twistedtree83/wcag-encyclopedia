@@ -514,6 +514,7 @@ describe('the learning path', () => {
 // One principle per line, so tickets merging at once add lines rather than clash.
 const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
   '1', // #117
+  '2', // #118
   '3', // #119
   '4', // #119
 ];

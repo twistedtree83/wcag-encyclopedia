@@ -347,6 +347,14 @@ export const G2_1: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A cookie dialog keeps focus inside it: Tab and Shift+Tab cycle between its "Accept" and "Reject" buttons, and pressing Enter on either one closes it and puts focus back on the page. Escape does nothing. Does it pass 2.1.2?',
+      answer:
+        'Holding focus inside a dialog is fine while the keyboard can still close it, and Tab and Enter, keys everyone uses, do that here. ' +
+        'Escape is the usual way out, so a tester who tries it first may think they are stuck, but 2.1.2 does not require it.',
+      verdict: 'pass',
+    },
     procedure: [
       'Start at the top of the page and press Tab repeatedly. Check that focus moves forward through every part of the page and on to the browser address bar.',
       'Press Shift+Tab from the end of the page. Check that focus moves back through every part of the page.',
@@ -440,6 +448,15 @@ export const G2_1: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A webmail page deletes the open message when you press the D key, wherever focus is on the page. Its help page lists the shortcut, but no setting turns it off or changes it. Does it pass 2.1.4?',
+      answer:
+        'Listing a shortcut tells people it exists; it does not stop a stray key press or a dictated word from setting it off. ' +
+        'Add a setting that turns it off or adds Ctrl or Alt, or make D work only while the message has focus. ' +
+        'Test with focus on the page itself, not in a text field, where D just types a letter.',
+      verdict: 'fail',
     },
     procedure: [
       'Look for keyboard shortcuts in the page’s help, its settings and its code: search the scripts for keydown or keypress handlers, the code that runs when a key is pressed, that act on a single character.',
