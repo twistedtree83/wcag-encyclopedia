@@ -512,8 +512,8 @@ describe('the learning path', () => {
 
 // The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
 // every record the three new fields until #114 makes them required everywhere.
-describe('guideline 1.3, rewritten for the newcomer (#105)', () => {
-  it.each(CORPUS.filter((c) => c.guideline === '1.3').map((c) => [c.num, c] as const))(
+describe('guidelines rewritten for the newcomer: 1.3 (#105), 3.2 (#112)', () => {
+  it.each(CORPUS.filter((c) => ['1.3', '3.2'].includes(c.guideline)).map((c) => [c.num, c] as const))(
     '%s has an impact, a history and see also',
     (_num, record) => {
       expect(record.impact).toBeTruthy();
