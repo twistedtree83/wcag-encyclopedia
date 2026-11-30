@@ -520,6 +520,7 @@ const REWRITTEN_GUIDELINES: readonly string[] = [
   '2.4', // #109
   '3.1', // #111
   '3.2', // #112
+  '3.3', // #113
   '4.1', // #111
 ];
 
