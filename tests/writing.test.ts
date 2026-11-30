@@ -172,6 +172,11 @@ describe('every test procedure and common question', () => {
     expect(recordProse(record)).toEqual(['Open the page.', 'Tab to the field.', 'Is it?', 'It is.']);
   });
 
+  it('reads a glossary link as the words the reader sees', () => {
+    const record = { num: '9.9.9', plain: 'A [screen reader](glossary#screen-reader) reads it.' };
+    expect(recordProse(record)).toEqual(['A screen reader reads it.']);
+  });
+
   it.each(['4.1.2', '4.1.3'])('reach the test procedure and common questions of %s', (num) => {
     const record = CORPUS.find((r) => r.num === num)!;
     const rules = (r: object) => recordProse(r).flatMap((text) => proseProblems(text).map((p) => p.rule));

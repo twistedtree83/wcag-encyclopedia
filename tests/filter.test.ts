@@ -114,6 +114,12 @@ describe('text search', () => {
     expect(filterCriteria(CRITERIA, q({ text: '   ' }))).toHaveLength(4);
   });
 
+  it('matches a glossary-linked term in the restatement by the words the reader sees', () => {
+    const linked = record('9.9.9', 'Fixture', 'A', { plain: 'A [screen reader](glossary#screen-reader) reads it.' });
+    expect(filterCriteria([linked], q({ text: 'screen reader reads' }))).toHaveLength(1);
+    expect(filterCriteria([linked], q({ text: 'glossary#' }))).toHaveLength(0);
+  });
+
   it('matches on criterion name, case-insensitively', () => {
     expect(filterCriteria(CRITERIA, q({ text: 'contrast' })).map((c) => c.num)).toEqual([
       '1.4.3',

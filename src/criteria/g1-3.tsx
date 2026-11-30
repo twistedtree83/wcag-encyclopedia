@@ -162,10 +162,24 @@ export const G1_3: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.3',
     labs: ['structure'],
+    gist: 'Headings, lists, tables and labels people can see must be built into the HTML too.',
     plain:
-      'Structure you can see has to exist in the markup too. Headings marked up as headings, ' +
-      'lists as lists, table headers as table headers, labels tied to their fields. Strip the ' +
-      'stylesheet: if the relationships vanish, they were never really there.',
+      'Structure people can see, such as headings, lists, tables and the [label](glossary#label) that belongs to each form field, has to be in the HTML too, not drawn with styling alone. ' +
+      'A [screen reader](glossary#screen-reader), software that reads the page aloud, finds structure only in the code, so bold text that looks like a heading must be a real heading element. ' +
+      'Turn off the page’s styles: any structure that vanishes was never in the code.',
+    impact:
+      'People who are blind learn the structure of a page from their screen reader, which tells them what each part is, such as a heading, a list or a table. ' +
+      'When that structure is only drawn on screen, they hear one long run of text, and in a table they cannot tell which row and column header each value belongs to. ' +
+      'People who are deaf-blind and read the page on a braille display lose the same information, and so does anyone who swaps the site’s styles for their own.',
+    history:
+      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 for headings, lists and table headers to be marked up properly, and for each label to be tied to its form control. ' +
+      'WCAG 2.0 brought those requests together as [success criterion](glossary#success-criterion) 1.3.1, at [Level A](glossary#level), in December 2008. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.3.2', reason: 'Structure in the code also needs a reading order that makes sense.' },
+      { num: '2.4.6', reason: 'Once headings are real, their words have to say what each section holds.' },
+      { num: '4.1.2', reason: 'Custom controls need the same treatment: a name, a role and a state.' },
+    ],
     fail: {
       caption: 'Styling stands in for structure.',
       live: { Example: StyledDoc, keys: DOC_KEYS, instruments: ['announcement-log'] },
@@ -225,22 +239,22 @@ export const G1_3: readonly CriterionRecord[] = [
     },
     procedure: [
       'Open the page with styles turned off (in Firefox, View > Page Style > No Style). Check headings, lists, tables and form fields still read as what they are.',
-      'List the headings with the accessibility inspector or a free extension such as WAVE or HeadingsMap. Check every piece of text that looks like a heading is marked up as one, and nothing else is.',
+      'List the headings with the accessibility inspector (the Accessibility pane in Chrome or Edge DevTools) or a free extension such as WAVE or HeadingsMap. Check every piece of text that looks like a heading is marked up as one, and nothing else is.',
       'Inspect each list and check it uses ul, ol or dl elements, not lines of text with dashes or line breaks.',
       'Inspect each data table. Check it is built from table elements, not a grid of div elements, and that its header cells are th elements.',
-      'Select each form field in the accessibility inspector and check its name comes from its visible label. Check each group of radio buttons or checkboxes sits in a fieldset with a legend, or in a group with a name.',
+      'Select each form field in the accessibility inspector and check its [accessible name](glossary#accessible-name), the name a screen reader announces, comes from its visible label. Check each group of radio buttons or checkboxes sits in a fieldset with a legend, or in a group with a name.',
       'Look for meaning carried only by styling, such as bold for required fields or a shaded row for the selected item, and check the same information is in the markup or the text.',
     ],
     questions: [
       {
         question: 'Does skipping a heading level fail 1.3.1?',
         answer:
-          'No. 1.3.1 asks that headings are marked up as headings. W3C’s guidance does not make skipping a level, such as h2 to h4, a failure, though an outline in order is easier to move through.',
+          'No. 1.3.1 asks that headings are marked up as headings. W3C’s guidance does not make skipping a level, such as h2 to h4, a failure, though a [heading structure](glossary#heading-structure) without gaps is easier to move through.',
       },
       {
         question: 'Does text that looks like a heading have to be a heading element?',
         answer:
-          'Yes. If bold or large text works as a heading on screen, a screen reader user needs it marked up as one, with h1 to h6 or role="heading". Styling alone is a listed failure of 1.3.1.',
+          'Yes. If bold or large text works as a heading on screen, a screen reader user needs it marked up as one, with h1 to h6 or the [ARIA](glossary#aria) attribute role="heading". Styling alone is a listed failure of 1.3.1.',
       },
       {
         question: 'Do layout tables fail 1.3.1?',

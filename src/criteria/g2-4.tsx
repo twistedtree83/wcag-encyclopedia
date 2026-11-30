@@ -756,10 +756,24 @@ export const G2_4: readonly CriterionRecord[] = [
     guideline: '2.4',
     demos: ['focus-visible-2-4-7', 'focus-lost-2-4-7'],
     labs: ['focus-ring'],
+    gist: 'The page must show which control has keyboard focus as someone tabs through it.',
     plain:
-      'Keyboard focus has to be visible. Removing the outline because it is ugly is the single ' +
-      'most common accessibility failure on the web, and it makes a site unusable rather than ' +
-      'merely awkward.',
+      'When someone moves through a page with the Tab key, the page must show which link, button or field has [keyboard focus](glossary#keyboard-focus): the one their next key press will act on. ' +
+      'Browsers draw a focus outline by default. ' +
+      'A page fails when its CSS removes that outline and puts nothing visible in its place.',
+    impact:
+      'People who use a keyboard instead of a mouse need to see which control their next key press will act on. ' +
+      'Without a visible focus they lose their place after a few presses of Tab, and pressing Enter becomes a guess that might send a form or follow the wrong link. ' +
+      'People with attention or short-term memory limitations gain too, because a visible focus shows them where they are when they lose track.',
+    history:
+      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 for a sensible tab order, but not for focus you can see. ' +
+      'WCAG 2.0 added 2.4.7 as a new [success criterion](glossary#success-criterion), at Level AA, in December 2008. ' +
+      'WCAG 2.2 left it unchanged in October 2023 and added two neighbours: 2.4.11, which stops the focused control being entirely hidden behind other content, and 2.4.13, at Level AAA, which sets the size and contrast of the indicator.',
+    seeAlso: [
+      { num: '1.4.11', reason: 'A focus ring has to stand out from its background, at 3:1.' },
+      { num: '2.4.11', reason: 'A visible focus ring is no help when a sticky header covers it.' },
+      { num: '2.1.1', reason: 'Focus has to reach every control before anyone can see it there.' },
+    ],
     fail: {
       caption: 'The outline was removed and nothing replaced it.',
       live: {
@@ -842,7 +856,7 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Does 2.4.7 set a minimum size or contrast for the focus indicator?',
         answer:
-          'No. 2.4.7 asks only that the indicator is visible. 1.4.11 Non-text Contrast asks that it stands out from its background, and 2.4.13 Focus Appearance, at Level AAA, sets its size.',
+          'No. 2.4.7 asks only that the indicator is visible. 1.4.11 Non-text Contrast asks that it stands out from its background, and 2.4.13 Focus Appearance, at [Level AAA](glossary#level), the strictest level, sets its size.',
       },
       {
         question: 'Can I show the focus ring only to keyboard users with :focus-visible?',

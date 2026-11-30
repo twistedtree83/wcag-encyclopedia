@@ -9,6 +9,7 @@ import { postMeta } from '../blog/posts';
 import { criterion } from '../criteria/corpus';
 import { EXPECTED_TOTAL } from '../criteria/manifest';
 import type { CriterionRecord } from '../criteria/types';
+import { termText } from '../glossary/terms';
 import type { Route } from './routes';
 
 /** Search results cut a title past about this many characters. */
@@ -40,7 +41,7 @@ export function criterionTitle(record: CriterionRecord): string {
  * but the one-word label (tests/headMeta.test.ts).
  */
 export function criterionDescription(record: CriterionRecord): string {
-  return `${record.gist ?? firstSentence(record.plain)} ${brokenBy(record)}`;
+  return `${record.gist ?? firstSentence(termText(record.plain))} ${brokenBy(record)}`;
 }
 
 /** The restatement's opening sentence. */

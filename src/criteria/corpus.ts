@@ -3,6 +3,8 @@
  * modules. Content tasks add a module here; nothing else changes.
  */
 
+import { GLOSSARY } from '../glossary/glossary';
+import { termLinks, termPieces } from '../glossary/terms';
 import { principleFor } from './structure';
 import type { CriterionRecord, Principle } from './types';
 import { G1_1 } from './g1-1';
@@ -62,6 +64,66 @@ export function seeAlsoProblems(record: Pick<CriterionRecord, 'num' | 'seeAlso'>
     else if (!criterion(num)) problems.push(`${record.num}: see also names ${num}, which is not in the corpus`);
     if (seen.has(num)) problems.push(`${record.num}: see also names ${num} twice`);
     seen.add(num);
+  }
+  return problems;
+}
+
+/**
+ * What is wrong with a record's glossary links (`[words](glossary#id)`, `glossary/terms.ts`), one
+ * line each. Each must name a glossary entry, link it once on the page, and be the first use of
+ * its words, reading the page's prose in page order (a question after its own answer, since the
+ * question is a heading). A mark may sit only in prose the page draws links in: the restatement,
+ * impact, test procedure, answers and history. The quick check shows as plain text, its answer
+ * hidden until asked for, so it carries no mark.
+ */
+export function glossaryLinkProblems(record: CriterionRecord): string[] {
+  const problems: string[] = [];
+  const linked = [record.plain, record.impact, ...record.procedure, ...record.questions.map((q) => q.answer), record.history];
+  const unlinked: [string, string | undefined][] = [
+    ['fail caption', record.fail.caption],
+    ['pass caption', record.pass.caption],
+    ['quick check question', record.quickCheck?.question],
+    ['quick check answer', record.quickCheck?.answer],
+    ['diff note', record.diff?.note],
+    ...record.questions.map((q) => ['question', q.question] as [string, string]),
+    ...(record.seeAlso ?? []).map((s) => ['see-also reason', s.reason] as [string, string]),
+  ];
+  for (const [field, text] of unlinked)
+    if (text && termLinks(text).length > 0) problems.push(`${record.num}: a glossary link in a ${field}, which shows it as plain text`);
+
+  // The prose a reader meets, in page order.
+  const page = [
+    record.plain,
+    record.impact,
+    record.fail.caption,
+    record.pass.caption,
+    record.quickCheck?.question,
+    record.quickCheck?.answer,
+    record.diff?.note,
+    ...record.procedure,
+    // A question is a heading and carries no link, so a term it uses is linked in its answer.
+    ...record.questions.flatMap((q) => [q.answer, q.question]),
+    record.history,
+  ].filter((t): t is string => t !== undefined);
+  const seen = new Set<string>();
+  let before = '';
+  for (const text of page) {
+    for (const piece of termPieces(text)) {
+      if (typeof piece === 'string') {
+        before += piece;
+        continue;
+      }
+      if (!linked.includes(text)) continue;
+      const { text: words, id } = piece;
+      if (!GLOSSARY.some((entry) => entry.id === id)) problems.push(`${record.num}: links ${id}, which the glossary does not have`);
+      const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (seen.has(id)) problems.push(`${record.num}: links ${id} twice`);
+      else if (new RegExp(`\\b${escaped}\\b`, 'i').test(before))
+        problems.push(`${record.num}: links "${words}" after its first use on the page`);
+      seen.add(id);
+      before += words;
+    }
+    before += '\n';
   }
   return problems;
 }

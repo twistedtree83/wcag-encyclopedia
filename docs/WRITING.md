@@ -170,6 +170,15 @@ is checked against the criterion's WCAG 2.2 Understanding page, and the review n
   does not show, ending "Does it pass 1.4.3?". The answer is the reason, in one to three
   sentences; the page adds "Passes" or "Fails" with a glyph, so the answer need not repeat it.
   Mix passes and fails across records, so the answer is not always no.
+- **Glossary links**: link the first use of a glossary term on the page by hand, as
+  `[screen reader](glossary#screen-reader)`: the words the reader sees, then the entry's id from
+  `src/glossary/glossary.ts`. Only the restatement, impact, test procedure steps, answers and
+  history draw links; a term first met in a question is linked in its answer. Still explain the
+  term in the sentence where a newcomer needs it, since a link is not an explanation.
+  `glossaryLinkProblems` (`tests/criteria.test.ts`) fails an unknown id, a second link to the
+  same entry, a link that is not the first use of its words, or a mark in a caption, question,
+  quick check or see-also reason _(tested)_. The quick check shows as plain text, so a term it
+  meets first is linked earlier, in the restatement or impact.
 
 The test counts a sentence as ending at a full stop, question mark or exclamation mark followed
 by a space, so "1.4.3", "4.5:1" and a closing quotation mark end nothing. Each limit is an entry

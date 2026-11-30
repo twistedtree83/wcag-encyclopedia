@@ -8,6 +8,7 @@ import { Pledge } from '../components/Pledge';
 import { CORPUS, criteriaInPrinciple, criterion } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
+import { termText } from '../glossary/terms';
 import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
 import { PAIRS, type ColourPair } from '../labs/colour-check/pairs';
@@ -243,7 +244,7 @@ function Lab() {
         <div className="info">
           <p className="k">{`${lab.num} · Level ${lab.level} · ${principle.name}`}</p>
           <h3>{lab.name}</h3>
-          <p>{lab.plain}</p>
+          <p>{termText(lab.plain)}</p>
         </div>
         <FadeLab />
       </div>

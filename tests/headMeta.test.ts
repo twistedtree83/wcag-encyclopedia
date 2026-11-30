@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CORPUS } from '../src/criteria/corpus';
-import { brokenBy, firstSentence, pageMeta } from '../src/site/meta';
+import { termText } from '../src/glossary/terms';
+import { brokenBy, criterionDescription, firstSentence, pageMeta } from '../src/site/meta';
 import { ROUTES, criterionPath, PATHS, routeFor } from '../src/site/routes';
 
 /**
@@ -89,6 +90,12 @@ describe('criterion page titles and descriptions, built from the record', () => 
     expect(new Set(criterionMetas.map((m) => m.description)).size).toBe(55);
   });
 
+  it('reads a glossary link in the restatement as its words', () => {
+    const { gist: _, ...first } = CORPUS[0]!;
+    const record = { ...first, plain: 'A [screen reader](glossary#screen-reader) reads it. More.' };
+    expect(criterionDescription(record)).toBe(`A screen reader reads it. ${brokenBy(record)}`);
+  });
+
   it('ends every criterion description with the way it fails', () => {
     for (const record of CORPUS) {
       const { description } = pageMeta(routeFor(criterionPath(record.num))!);
@@ -98,7 +105,7 @@ describe('criterion page titles and descriptions, built from the record', () => 
 
   it('carries a gist only where the restatement’s first sentence does not fit, or repeats a phrase', () => {
     for (const record of CORPUS) {
-      const plainForm = `${firstSentence(record.plain)} ${brokenBy(record)}`;
+      const plainForm = `${firstSentence(termText(record.plain))} ${brokenBy(record)}`;
       const others = criterionMetas.filter((m) => m.path !== criterionPath(record.num)).flatMap((m) => [...phrases(m.description)]);
       const repeats = [...phrases(plainForm)].filter((p) => others.includes(p));
       const needed = plainForm.length < 70 || plainForm.length > 160 || repeats.length > 0;

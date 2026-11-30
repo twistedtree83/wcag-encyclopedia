@@ -12,6 +12,7 @@ import { MarkupDiff } from '../components/MarkupDiff';
 import { Pager } from '../components/Pager';
 import { PathStep } from '../components/PathStep';
 import { QuickCheck } from '../components/QuickCheck';
+import { Terms } from '../components/Terms';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
 import { understandingUrl } from '../criteria/manifest';
 import { neighbours, pathStep, related, seeAlso } from '../site/criterionNav';
@@ -65,7 +66,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
             {record.since === '2.2' ? <NewTag /> : null}
           </p>
           <h1 id="criterion-title">{record.name}</h1>
-          <p className="plain">{record.plain}</p>
+          <p className="plain">
+            <Terms text={record.plain} />
+          </p>
         </div>
         <Facts record={record} principle={principle} />
       </section>
@@ -77,7 +80,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
               <h2 id="impact-title">Why it matters</h2>
             </div>
           </div>
-          <p className="impact">{record.impact}</p>
+          <p className="impact">
+            <Terms text={record.impact} />
+          </p>
         </section>
       ) : null}
 
@@ -149,7 +154,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         </div>
         <ol className="procedure">
           {record.procedure.map((step) => (
-            <li key={step}>{step}</li>
+            <li key={step}>
+              <Terms text={step} />
+            </li>
           ))}
         </ol>
       </section>
@@ -164,7 +171,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
           {record.questions.map(({ question, answer }) => (
             <div className="questions__item" key={question}>
               <h3>{question}</h3>
-              <p>{answer}</p>
+              <p>
+                <Terms text={answer} />
+              </p>
             </div>
           ))}
         </div>
@@ -178,7 +187,9 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
             </div>
           </div>
           <div className="history">
-            <p>{record.history}</p>
+            <p>
+              <Terms text={record.history} />
+            </p>
             <p>
               W3C explains {record.num} in full on its{' '}
               <a href={understandingUrl(record.num)}>Understanding {record.name} page</a>.
