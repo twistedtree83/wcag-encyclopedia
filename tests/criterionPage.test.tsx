@@ -220,6 +220,34 @@ describe('the anatomy', () => {
   });
 });
 
+describe('the learning path step (#101)', () => {
+  /** The step indicator, from its start to the pager that follows it. */
+  const step = (num: string) => {
+    const html = page(num);
+    const at = html.search(/class="path-step[ "]/);
+    return at === -1 ? null : html.slice(at, html.indexOf('class="pager"'));
+  };
+  const text = (block: string) => decode(block.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+
+  it('names the step and links to the next one, above the pager', () => {
+    const block = step('2.1.1');
+    expect(block).not.toBeNull();
+    expect(text(block!)).toContain('Step 3 of 6');
+    expect(block).toMatch(/href="\.\.\/2\.4\.7\/"/);
+  });
+
+  it('sends the last step on to the all-criteria index', () => {
+    const block = step('3.3.2');
+    expect(block).not.toBeNull();
+    expect(text(block!)).toContain('Step 6 of 6');
+    expect(block).toMatch(/href="\.\.\/"/);
+  });
+
+  it('shows nothing on a criterion off the path', () => {
+    expect(step('1.4.4')).toBeNull();
+  });
+});
+
 describe('live examples before any script runs (#43)', () => {
   const examples = (html: string) =>
     html.slice(html.indexOf('id="examples-title"'), html.indexOf('</section>', html.indexOf('id="examples-title"')));

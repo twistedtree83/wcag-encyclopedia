@@ -184,3 +184,16 @@ test('loads only Figtree and Onest, from the site itself', async ({ page }) => {
     expect(loaded, font).toBeGreaterThan(0);
   }
 });
+
+test('the learning-path step reflows above the pager at 320px (#101)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await open(page);
+  const step = page.getByRole('navigation', { name: 'Learning path' });
+  await expect(step).toContainText('Step 2 of 6');
+  await expect(step.getByRole('link', { name: /Next step: 2\.1\.1/ })).toBeVisible();
+  const box = (await step.boundingBox())!;
+  const pager = (await page.getByRole('navigation', { name: 'Previous and next criteria' }).boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  expect(box.y + box.height).toBeLessThanOrEqual(pager.y);
+});
