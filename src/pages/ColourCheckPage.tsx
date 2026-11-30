@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AA_BODY, AA_LARGE, AA_UI, AAA_BODY } from '../color/contrast';
 import { PairCard } from '../components/PairCard';
+import { Thresholds } from '../components/Thresholds';
 import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { pairFromSearch } from '../labs/colour-check/pairQuery';
 import { PAIRS, PRESETS, type ColourPair } from '../labs/colour-check/pairs';
@@ -10,7 +11,8 @@ const CHECK_ID = 'cc';
 
 /**
  * The Colour check page (design guide §9.2): head with quick-start chips, the wide check,
- * "Done well, done badly", what the numbers mean, and what a ratio can't tell you.
+ * "Done well, done badly", what the numbers mean, the three contrast thresholds, and what a
+ * ratio can't tell you.
  * `?fg=` and `?bg=` preload a pair once the page is live.
  */
 export function ColourCheckPage() {
@@ -110,6 +112,8 @@ export function ColourCheckPage() {
           </li>
         </ul>
       </section>
+
+      <Thresholds />
 
       <section className="band" aria-labelledby="limits-title">
         <div className="limits">

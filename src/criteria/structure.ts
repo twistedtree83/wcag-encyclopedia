@@ -10,22 +10,26 @@ export const PRINCIPLES: readonly Principle[] = [
   {
     num: 1,
     name: 'Perceivable',
-    tagline: "If you can't perceive it, it isn't there for you.",
+    tagline:
+      "Helps people who can't see or can't hear part of a page get it another way, such as words for images and captions for sound.",
   },
   {
     num: 2,
     name: 'Operable',
-    tagline: 'Every control has to be reachable by whatever you drive it with.',
+    tagline:
+      'Helps people who use a keyboard, their voice or a switch instead of a mouse, and people who need more time, use every control.',
   },
   {
     num: 3,
     name: 'Understandable',
-    tagline: 'A thing you can perceive and operate can still be incomprehensible.',
+    tagline:
+      'Helps people with cognitive and learning disabilities, and anyone short of time, follow the page and fill in its forms.',
   },
   {
     num: 4,
     name: 'Robust',
-    tagline: "Assistive technology can only relay what the markup actually says.",
+    tagline:
+      'Helps people who use a screen reader, software that reads the page aloud, or another assistive tool. Those tools can only pass on what the code says.',
   },
 ];
 

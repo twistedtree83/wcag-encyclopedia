@@ -173,6 +173,6 @@ export type Guideline = {
 export type Principle = {
   readonly num: 1 | 2 | 3 | 4;
   readonly name: string;
-  /** The one-line idea shown on the principle's card on Home. */
+  /** Who the principle helps, shown on its card on Home. Starts "Helps". */
   readonly tagline: string;
 };

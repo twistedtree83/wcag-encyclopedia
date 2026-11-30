@@ -39,8 +39,18 @@ describe('the Colour check page', () => {
       'Your colours',
       'Done well, done badly',
       'What the numbers mean',
+      'Three contrast thresholds',
       'What a ratio can’t tell you',
     ]);
+  });
+
+  it('shows the three contrast thresholds, 1.4.6 labelled AAA and never linked', () => {
+    const t = text(main(pageAt(PATHS.colourCheck).html));
+    const at = t.indexOf('Three contrast thresholds');
+    const thresholds = t.slice(at, t.indexOf('What a ratio can’t tell you'));
+    for (const ratio of ['4.5 : 1', '7 : 1', '3 : 1']) expect(thresholds).toContain(ratio);
+    expect(thresholds).toContain('1.4.6 · Level AAA, not in the index');
+    expect(thresholds).not.toMatch(/contrast rules/i);
   });
 
   it('marks Colour check as the current nav item', () => {

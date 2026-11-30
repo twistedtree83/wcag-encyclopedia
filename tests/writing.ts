@@ -47,6 +47,8 @@ export const SOURCE_DOMAINS = [
   'federalregister.gov',
   'justice.gc.ca',
   'canada.ca',
+  // Health statistics
+  'who.int',
   // Browser and assistive-technology vendors
   'mozilla.org',
   'apple.com',

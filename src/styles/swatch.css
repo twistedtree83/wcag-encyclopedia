@@ -37,7 +37,6 @@
   --sp: 100px;
   --gap: 18px;
   --pad: 28px;
-  --hero-gap: 32px;
   --prev-pad: 24px;
 
   --rad: 28px;
@@ -1274,13 +1273,13 @@ footer.foot p {
   stroke-dasharray: 10px 9px;
 }
 
+/* Home's hero: words only, so the first screen explains before anything measures. */
 .hero {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: var(--hero-gap);
-  align-items: start;
   padding: 48px 0 0;
+}
+.hero .lede {
+  max-width: 62ch;
 }
 .hero .txt {
   position: relative;
@@ -1317,6 +1316,79 @@ footer.foot p {
 .mini span {
   color: var(--ink-2);
   font-size: var(--small);
+}
+
+/* What is WCAG?: four cards that explain the site's words. */
+.basics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.basics li {
+  padding: var(--pad);
+  border-radius: var(--rad);
+}
+.basics h3 {
+  margin: 0 0 12px;
+  font: var(--hw2) calc(var(--h3) * 1.2 * var(--ts)) / 1.15 var(--fh), sans-serif;
+}
+.basics p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+/* Start here: the learning path, six link cards in order. */
+.path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 6px 16px;
+  height: 100%;
+  padding: calc(var(--pad) - 2px);
+  border-radius: var(--rad);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform var(--speed);
+}
+.path a:hover {
+  transform: translateY(calc(var(--lift) * -1));
+}
+.path .k {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.path .num {
+  grid-row: span 2;
+  padding-top: 2px;
+  font: 800 26px/1 var(--fh), sans-serif;
+}
+.path h3 {
+  font: var(--hw2) calc(var(--h3) * var(--ts)) / 1.15 var(--fh), sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.path p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+/* Done well, done badly: Home's colour check sits above the pairs it loads. */
+.home-chk {
+  margin: 0 0 calc(var(--gap) * 2);
 }
 
 /* Principle cards: one link each, in the principle's colour, marked by its number in ink. */
@@ -3644,10 +3716,11 @@ footer.foot p {
   }
   .pairs,
   .news,
-  .princ {
+  .princ,
+  .basics,
+  .path {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hero,
   .spot {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3743,7 +3816,9 @@ footer.foot p {
   .pairs,
   .princ,
   .thresholds,
-  .news {
+  .news,
+  .basics,
+  .path {
     grid-template-columns: minmax(0, 1fr);
   }
   .princ a {

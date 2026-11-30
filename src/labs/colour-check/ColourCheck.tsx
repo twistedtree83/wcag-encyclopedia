@@ -110,13 +110,23 @@ type Props = {
   readonly id?: string;
   /** The wide layout of the Colour check page: preview on the right. */
   readonly wide?: boolean;
-  /** An h2 heading for the check. Without one the form is named "Colour check". */
+  /** A heading for the check. Without one the form is named "Colour check". */
   readonly title?: string;
+  /** The title's heading level: 2 on its own, 3 inside a section that has its own h2. */
+  readonly level?: 2 | 3;
   /** The criterion the verdict judges (see `pairVerdict`). */
   readonly criterion?: string;
 };
 
-export function ColourCheck({ state, id: given, wide = false, title, criterion = '1.4.3' }: Props) {
+export function ColourCheck({
+  state,
+  id: given,
+  wide = false,
+  title,
+  level = 2,
+  criterion = '1.4.3',
+}: Props) {
+  const Heading = level === 3 ? 'h3' : 'h2';
   const generated = useId();
   const id = given ?? `cc${generated.replace(/[^a-zA-Z0-9]/g, '')}`;
   const { fg, bg, heard, set, reset } = state;
@@ -146,9 +156,9 @@ export function ColourCheck({ state, id: given, wide = false, title, criterion =
       }}
     >
       {title ? (
-        <h2 className="t" id={`${id}-h`}>
+        <Heading className="t" id={`${id}-h`}>
           {title}
-        </h2>
+        </Heading>
       ) : null}
       <p className="s">
         Pick a text colour and a background. Everything below is drawn in those two colours and
