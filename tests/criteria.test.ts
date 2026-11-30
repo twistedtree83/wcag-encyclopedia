@@ -512,33 +512,20 @@ describe('the learning path', () => {
 
 // The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
 // every record the three new fields until #114 makes them required everywhere.
-describe('guidelines rewritten for the newcomer: 1.3 (#105), 2.2 and 2.3 (#108)', () => {
-  it.each(CORPUS.filter((c) => ['1.3', '2.2', '2.3'].includes(c.guideline)).map((c) => [c.num, c] as const))(
-    '%s has an impact, a history and see also',
-    (_num, record) => {
-      expect(record.impact).toBeTruthy();
-      expect(record.history).toBeTruthy();
-      expect(record.seeAlso?.length ?? 0).toBeGreaterThanOrEqual(2);
-    },
-  );
-});
+// One guideline per line, so rewrites merging at once add lines rather than clash.
+const REWRITTEN_GUIDELINES: readonly string[] = [
+  '1.3', // #105
+  '2.2', // #108
+  '2.3', // #108
+  '2.4', // #109
+  '3.1', // #111
+  '3.2', // #112
+  '4.1', // #111
+];
 
-describe('guideline 2.4, rewritten for the newcomer (#109)', () => {
-  it.each(CORPUS.filter((c) => c.guideline === '2.4').map((c) => [c.num, c] as const))(
-    '%s has an impact, a history and see also',
-    (_num, record) => {
-      expect(record.impact).toBeTruthy();
-      expect(record.history).toBeTruthy();
-      expect(record.seeAlso?.length ?? 0).toBeGreaterThanOrEqual(2);
-    },
-  );
-});
-
-describe('guidelines 3.1 and 4.1, rewritten for the newcomer (#111)', () => {
+describe('guidelines rewritten for the newcomer', () => {
   it.each(
-    CORPUS.filter((c) => c.guideline === '3.1' || c.guideline === '4.1').map(
-      (c) => [c.num, c] as const,
-    ),
+    CORPUS.filter((c) => REWRITTEN_GUIDELINES.includes(c.guideline)).map((c) => [c.num, c] as const),
   )('%s has an impact, a history and see also', (_num, record) => {
     expect(record.impact).toBeTruthy();
     expect(record.history).toBeTruthy();
