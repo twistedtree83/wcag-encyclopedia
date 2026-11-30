@@ -392,8 +392,8 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['colour-check', 'non-text-contrast'],
     gist: 'Field edges, checkboxes and focus rings need 3:1 contrast.',
     plain:
-      'The parts of a control that tell you it is a control — the input’s edge, the checkbox ' +
-      'box, the focus ring, the chart key — need 3:1 against whatever sits behind them.',
+      'The parts of a control that tell you it is a control (the input’s edge, the checkbox ' +
+      'box, the focus ring, the chart key) need 3:1 against whatever sits behind them.',
     fail: {
       caption: 'The field and checkbox edges vanish; only the placeholder hints anything is editable.',
       live: {
@@ -951,7 +951,7 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     gist: 'A tooltip shown on hover or focus must stay put until the reader dismisses it.',
     plain:
-      'Anything that appears on hover or focus — a tooltip, a popover, a dropdown — has to be ' +
+      'Anything that appears on hover or focus (a tooltip, a popover, a dropdown) has to be ' +
       'dismissable without moving the pointer, stay visible while the pointer travels into it, ' +
       'and remain until it is dismissed or stops being relevant.',
     labs: ['tame-tooltip'],

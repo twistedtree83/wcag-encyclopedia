@@ -114,6 +114,15 @@ export type CommonQuestion = {
   readonly answer: string;
 };
 
+/**
+ * One entry in a record's "See also" (CONTEXT.md): a related criterion and the one-sentence
+ * reason to read it next, under 90 characters.
+ */
+export type SeeAlso = {
+  readonly num: string;
+  readonly reason: string;
+};
+
 export type CriterionRecord = {
   /** Dotted triple, e.g. '1.4.3'. Also the URL fragment and the React key. */
   readonly num: string;
@@ -135,6 +144,25 @@ export type CriterionRecord = {
    * Original prose, like `plain`.
    */
   readonly gist?: string;
+  /**
+   * Why it matters (CONTEXT.md "Impact"): the people the criterion helps, named concretely, and
+   * what happens to them when it fails. Two to four sentences, plain text, checked against the
+   * criterion's WCAG 2.2 Understanding page. Rendered under the restatement. Optional until the
+   * record rewrites (#98 phase 3) land, then required.
+   */
+  readonly impact?: string;
+  /**
+   * Where it came from (CONTEXT.md "History"): the WCAG version and year that added it, what came
+   * before, any change since. One to four sentences with a year. The page follows it with a link
+   * to the Understanding page (`understandingUrl` in the manifest), so never type that link here.
+   */
+  readonly history?: string;
+  /**
+   * See also (CONTEXT.md): two or three other criteria in the corpus, each with a reason. Where
+   * a record has it, it replaces the computed "Also in this guideline" cards
+   * (`seeAlsoProblems` in the corpus module checks it).
+   */
+  readonly seeAlso?: readonly SeeAlso[];
   readonly fail: Example;
   readonly pass: Example;
   readonly diff?: Diff;

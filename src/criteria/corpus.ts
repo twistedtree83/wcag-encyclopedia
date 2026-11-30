@@ -46,6 +46,26 @@ export function criteriaInPrinciple(principle: Principle['num']): readonly Crite
   return CORPUS.filter((c) => principleFor(c.guideline)?.num === principle);
 }
 
+/**
+ * What is wrong with a record's "See also", one line each: two or three entries, each another
+ * criterion in the corpus, none named twice. A record without it has nothing to check.
+ */
+export function seeAlsoProblems(record: Pick<CriterionRecord, 'num' | 'seeAlso'>): string[] {
+  const entries = record.seeAlso;
+  if (!entries) return [];
+  const problems: string[] = [];
+  if (entries.length < 2 || entries.length > 3)
+    problems.push(`${record.num}: see also has ${entries.length} entries, not 2 or 3`);
+  const seen = new Set<string>();
+  for (const { num } of entries) {
+    if (num === record.num) problems.push(`${record.num}: see also names the record itself`);
+    else if (!criterion(num)) problems.push(`${record.num}: see also names ${num}, which is not in the corpus`);
+    if (seen.has(num)) problems.push(`${record.num}: see also names ${num} twice`);
+    seen.add(num);
+  }
+  return problems;
+}
+
 /** Guidelines that have at least one authored criterion, in standard order. */
 export function populatedGuidelines(): readonly string[] {
   return [...new Set(CORPUS.map((c) => c.guideline))].sort((a, b) =>

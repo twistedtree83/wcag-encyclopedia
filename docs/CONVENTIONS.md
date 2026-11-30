@@ -9,7 +9,7 @@ this before changing the build, adding a page, or touching tokens. The vocabular
 
 - `npm run build` runs three steps: the client build, then
   `vite build --ssr src/entry-server.tsx --outDir dist-ssr`, then `node scripts/prerender.mjs`.
-  It writes one `index.html` per route into `dist/` (60 pages, plus one per post).
+  It writes one `index.html` per route into `dist/` (61 pages, plus one per post).
 - `site.html` is the only HTML template. Its placeholders are `<!--@title-->`, `<!--@description-->`,
   `<!--@canonical-->`, `<!--@structured-data-->`, `<!--@share-->`, `<!--@tokens-->`, `<!--@legacy-redirect-->`, `<!--@fonts-->`, `<!--@app-->` and `<!--@analytics-->`.
   `render(route)` in `src/entry-server.tsx` returns `{ html, title, description, head, beacon, share }`.
@@ -443,7 +443,7 @@ one entry per line so parallel work merges cleanly, and check each step:
   controls are live and geometry is measured in the real fonts. After a reload or a navigation
   the test caused, call `whenReady(page)`. `tests/e2eOpen.test.ts` fails if a spec waits for
   hydration itself.
-- The suite covers about 1,500 tests across 60 pages. On a heavily loaded machine, tests fail on
+- The suite covers about 1,500 tests across 61 pages. On a heavily loaded machine, tests fail on
   the 30s timeout rather than on assertions. Re-run those with
   `npx playwright test --last-failed --workers=1` before treating them as real. Assertion
   failures are always real.

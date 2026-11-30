@@ -113,16 +113,20 @@ describe('the anatomy', () => {
   for (const record of CORPUS) {
     it(`${record.num} shows its sections in order, the optional ones only when it has them`, () => {
       const expected = [
+        ...(record.impact ? ['Why it matters'] : []),
         'Broken, then fixed',
         ...(record.diff ? ['What changed in the code'] : []),
         ...(record.demos?.length ? ['Watch it happen'] : []),
         'How to test',
         'Common questions',
+        ...(record.history ? ['Where it came from'] : []),
         ...(record.labs?.length ? ['Try it yourself'] : []),
         ...(postsAbout(record.num, POSTS).length ? ['Further reading'] : []),
-        record.guideline === '1.1' || record.guideline === '2.3'
-          ? expect.stringMatching(/^More from /)
-          : `Also in guideline ${record.guideline}`,
+        record.seeAlso
+          ? 'See also'
+          : record.guideline === '1.1' || record.guideline === '2.3'
+            ? expect.stringMatching(/^More from /)
+            : `Also in guideline ${record.guideline}`,
       ];
       expect(h2s(page(record.num))).toEqual(expected);
     });
@@ -245,6 +249,75 @@ describe('the learning path step (#101)', () => {
 
   it('shows nothing on a criterion off the path', () => {
     expect(step('1.4.4')).toBeNull();
+  });
+});
+
+describe('why it matters, where it came from, and see also (#100)', () => {
+  const fixture = {
+    ...criterion('2.4.11')!,
+    impact: 'Keyboard users lose track of where they are. They press Tab and see nothing move.',
+    history: 'WCAG 2.2 added it in 2023.',
+    seeAlso: [
+      { num: '2.4.7', reason: 'A focus ring has to be visible before it can be covered.' },
+      { num: '1.4.10', reason: 'Zoomed pages are where sticky bars cover the most.' },
+    ],
+  };
+  const html = () => decode(main(`<main>${renderPage(fixture)}</main>`));
+  const section = (doc: string, id: string) => {
+    const start = doc.lastIndexOf('<section', doc.indexOf(`id="${id}"`));
+    return doc.slice(start, doc.indexOf('</section>', start));
+  };
+
+  it('puts Why it matters after the restatement and before Broken, then fixed', () => {
+    const doc = html();
+    expect(h2s(doc)[0]).toBe('Why it matters');
+    expect(h2s(doc)[1]).toBe('Broken, then fixed');
+    expect(doc.indexOf(fixture.plain)).toBeLessThan(doc.indexOf('Why it matters'));
+    expect(section(doc, 'impact-title')).toContain(fixture.impact);
+  });
+
+  it('puts Where it came from straight after Common questions, ending with the Understanding page', () => {
+    const doc = html();
+    const heads = h2s(doc);
+    expect(heads[heads.indexOf('Common questions') + 1]).toBe('Where it came from');
+    const history = section(doc, 'history-title');
+    expect(history).toContain(fixture.history);
+    expect(history).toContain(
+      'href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"',
+    );
+    expect(history.indexOf(fixture.history)).toBeLessThan(history.indexOf('w3.org/WAI/WCAG22/Understanding/'));
+  });
+
+  it('replaces the computed list with each see-also criterion as a card with its reason', () => {
+    const doc = html();
+    expect(h2s(doc).at(-1)).toBe('See also');
+    expect(doc).not.toContain('Also in guideline');
+    const cards = [...section(doc, 'also-title').matchAll(/<li><a class="surf" href="([^"]+)"[\s\S]*?<\/li>/g)];
+    expect(cards.map((m) => m[1])).toEqual(['../2.4.7/', '../1.4.10/']);
+    expect(cards[0]![0]).toContain(fixture.seeAlso[0]!.reason);
+    expect(cards[1]![0]).toContain(fixture.seeAlso[1]!.reason);
+  });
+
+  it('leaves out all three on a record without them, keeping the computed list', () => {
+    const { impact: _i, history: _h, seeAlso: _s, ...old } = fixture;
+    const doc = decode(main(`<main>${renderPage(old)}</main>`));
+    expect(h2s(doc)).not.toContain('Why it matters');
+    expect(h2s(doc)).not.toContain('Where it came from');
+    expect(h2s(doc).at(-1)).toBe('Also in guideline 2.4');
+  });
+
+  it('renders 1.1.1 with all three, linking its Understanding page', () => {
+    const record = criterion('1.1.1')!;
+    const doc = decode(main(page('1.1.1')));
+    const heads = h2s(doc);
+    expect(heads.slice(0, 2)).toEqual(['Why it matters', 'Broken, then fixed']);
+    expect(heads[heads.indexOf('Common questions') + 1]).toBe('Where it came from');
+    expect(heads.at(-1)).toBe('See also');
+    expect(section(doc, 'history-title')).toContain(
+      'href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"',
+    );
+    for (const { reason } of record.seeAlso ?? []) expect(section(doc, 'also-title')).toContain(reason);
+    expect(record.seeAlso?.length).toBeGreaterThanOrEqual(2);
   });
 });
 

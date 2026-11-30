@@ -353,8 +353,8 @@ export const G2_5: readonly CriterionRecord[] = [
     gist:
       'Pinches, swipes and other path or multi-finger gestures need a single-pointer alternative.',
     plain:
-      'Anything driven by a multi-finger or path-based gesture — pinch, two-finger rotate, ' +
-      'swipe along a track — needs a single-pointer alternative, unless the path itself is the ' +
+      'Anything driven by a multi-finger or path-based gesture (pinch, two-finger rotate, ' +
+      'swipe along a track) needs a single-pointer alternative, unless the path itself is the ' +
       'point. A pinch-to-zoom map still needs plus and minus buttons.',
     labs: ['pointer-gestures'],
     fail: {
@@ -498,7 +498,7 @@ export const G2_5: readonly CriterionRecord[] = [
     labs: ['label-in-name'],
     plain:
       'A control’s accessible name must contain the text shown on it. Voice-control users say ' +
-      'what they see — "click Send" — and if the accessible name is something else, nothing ' +
+      'what they see, such as "click Send", and if the accessible name is something else, nothing ' +
       'happens.',
     fail: {
       caption: 'The visible text and the accessible name disagree.',
@@ -576,7 +576,7 @@ export const G2_5: readonly CriterionRecord[] = [
     gist:
       'Anything done by shaking or tilting the device needs an ordinary control too, and a way to turn the motion off.',
     plain:
-      'If moving the device does something — shake to undo, tilt to steer — there has to be a ' +
+      'If moving the device does something (shake to undo, tilt to steer), there has to be a ' +
       'normal control that does it too, and a way to switch the motion trigger off. Someone ' +
       'whose phone is mounted to a wheelchair cannot shake it; someone with a tremor shakes it ' +
       'constantly.',

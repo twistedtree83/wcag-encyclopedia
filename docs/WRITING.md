@@ -1,9 +1,11 @@
 # Writing
 
-The standard for every post (`src/blog/posts/<slug>.md`), every test procedure and every common
-question (CONTEXT.md). ADR 0007 says why it exists. The copy rules in
-`design/new-design/DESIGN-GUIDE.md` §11 apply too: plain language, British spelling, sentence
-case, numbers with their unit, and "Name it the first time".
+The standard for every post (`src/blog/posts/<slug>.md`), for the prose of every criterion
+record (the restatement, impact, history, see-also reasons, test procedure and common
+questions) and for every glossary entry in `src/glossary/glossary.ts` (CONTEXT.md). ADR 0007
+says why it exists. The copy rules in `design/new-design/DESIGN-GUIDE.md` §11 apply too: plain
+language, British spelling, sentence case, numbers with their unit, and "Name it the first
+time".
 
 Two checks hold it. The **writing test**, `tests/writing.test.ts` with its rules in
 `tests/writing.ts`, runs in `npm run verify` and fails a post for anything below marked
@@ -38,7 +40,8 @@ the writing test reports those too.
 ## Banned constructions _(tested)_
 
 Each is matched in any case, in the title, the description and every paragraph of the body,
-and in every test procedure and common question. Code is not read.
+and in every restatement, impact, history, see-also reason, test procedure, common question
+and glossary entry. Code is not read.
 
 | Construction | Why |
 | --- | --- |
@@ -141,6 +144,41 @@ company or secondary summary, however good.
 A post is **900 to 2,500 words**, counting its prose and leaving out code. Under 900 rarely
 covers a topic no criterion page does; over 2,500 is two posts. Test procedures and common
 questions have no word count, but an answer longer than a short paragraph is a post.
+
+A glossary entry's definition is **one or two sentences**: what the word means, then, where it
+helps, who it matters to or how it shows on a page. A full stop inside a number ("WCAG 2.2",
+"4.5:1") does not end a sentence.
+
+## Criterion records _(tested)_
+
+A criterion page teaches in this order: what the criterion asks (the restatement), who it helps
+and what happens to them when it fails (impact, "Why it matters"), the examples, how to test,
+the common questions, then where it came from (history, "Where it came from") and what to read
+next (see also). Each field is plain text and original prose. Every fact in impact and history
+is checked against the criterion's WCAG 2.2 Understanding page, and the review names that page.
+
+- **Restatement**: what the criterion asks, for someone who has never read WCAG.
+- **Impact**: name the people concretely ("people who use a screen reader", not "users with
+  disabilities") and say what happens to them when it fails. The Understanding page's Benefits
+  section lists who it helps.
+- **History**: the WCAG version and year that added the criterion, what came before it, and
+  any change in meaning since. One sentence is enough when that is all there is. Never type the
+  Understanding link: the page adds it from `understanding` in `src/criteria/manifest.ts`.
+- **See-also reason**: why to read that criterion next, not what it says. Cross guidelines when
+  that is more useful (1.4.3 to 1.4.11).
+
+The test counts a sentence as ending at a full stop, question mark or exclamation mark followed
+by a space, so "1.4.3", "4.5:1" and a closing quotation mark end nothing. Each limit is an entry
+in `FIELD_RULES` in `tests/writing.ts`, with a reason and an example that must fail it, and a
+row here under the same name.
+
+| Limit | Why |
+| --- | --- |
+| a restatement over three sentences | The restatement is the first thing a newcomer reads on the page. Past three sentences it stops being a summary. |
+| impact outside two to four sentences | One sentence cannot name who is affected and what happens to them; five is an essay above the examples. |
+| history over four sentences | History is context, not the lesson. Where there is little to say, one sentence is enough; four is the most. |
+| history without a year | A version number alone means nothing to a newcomer. The year says how long the criterion has been expected. |
+| a see-also reason over one sentence or 90 characters | The reason sits under a card and is read at a glance. One short sentence says why to click; more is a paragraph. |
 
 ## Naming a criterion
 

@@ -3705,6 +3705,45 @@ footer.foot p {
   margin: 0;
 }
 
+/* --- Glossary --------------------------------------------------------------------------- */
+
+.glossary {
+  display: grid;
+  max-width: 64ch;
+  margin: 48px 0 0;
+}
+.glossary__entry {
+  padding: 24px 0;
+  border-top: var(--bwid) solid var(--line-2);
+}
+/* A link to `glossary/#<id>` lands on the term with room above it. */
+.glossary dt {
+  scroll-margin-top: 24px;
+  font-family: var(--fh), sans-serif;
+  font-size: calc(var(--h3) * var(--ts));
+  font-weight: var(--hw2);
+  line-height: 1.25;
+}
+.glossary dd {
+  margin: 8px 0 0;
+}
+
+/* --- Criterion page: why it matters and where it came from ------------------------------ */
+
+.impact {
+  max-width: 64ch;
+  margin: 0;
+}
+.history {
+  max-width: 64ch;
+}
+.history p {
+  margin: 0 0 12px;
+}
+.history p:last-child {
+  margin: 0;
+}
+
 /* --- Breakpoints ------------------------------------------------------------------------ */
 
 @media (max-width: 1100px) {

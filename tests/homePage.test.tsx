@@ -41,7 +41,7 @@ describe('the home route', () => {
     expect(ROUTES).toContainEqual({ path: '', page: 'home' });
   });
 
-  // Renders every route (60 pages), which can pass vitest's 5 s default on a loaded machine.
+  // Renders every route (61 pages), which can pass vitest's 5 s default on a loaded machine.
   it(
     'carries the old #number redirect in its head, and no other page does',
     () => {

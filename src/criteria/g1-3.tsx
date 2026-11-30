@@ -488,7 +488,7 @@ export const G1_3: readonly CriterionRecord[] = [
     labs: ['input-purpose'],
     gist: 'Fields asking for the user’s own details must say in the markup what each one is for.',
     plain:
-      'Fields collecting the user’s own information — name, email, address, phone — need to ' +
+      'Fields collecting the user’s own information (name, email, address, phone) need to ' +
       'say which is which in the markup, via autocomplete. That is what lets a browser fill ' +
       'them, and what lets assistive tools show familiar icons or wording instead of yours.',
     fail: {

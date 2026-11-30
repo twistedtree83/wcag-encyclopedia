@@ -13,7 +13,7 @@
 import { POST_SLUGS } from '../blog/slugs';
 import { EXPECTED } from '../criteria/manifest';
 
-export type PageKind = 'about' | 'blog' | 'colour-check' | 'criteria' | 'criterion' | 'home' | 'not-found' | 'post';
+export type PageKind = 'about' | 'blog' | 'colour-check' | 'criteria' | 'criterion' | 'glossary' | 'home' | 'not-found' | 'post';
 
 export type Route = {
   readonly path: string;
@@ -31,6 +31,7 @@ export const PATHS = {
   colourCheck: 'colour-check/',
   about: 'about/',
   blog: 'blog/',
+  glossary: 'glossary/',
 } as const;
 
 export function criterionPath(num: string): string {
@@ -51,13 +52,14 @@ export const FEED_PATH = `${PATHS.blog}feed.xml`;
 /** Every criterion in the manifest gets a page, in number order. */
 const PUBLISHED_CRITERIA: readonly string[] = EXPECTED.map((c) => c.num);
 
-/** Pages that are not criterion or post pages (home, colour check, all criteria, blog, about) go here. */
+/** Pages that are not criterion or post pages (home, colour check, all criteria, blog, about, glossary) go here. */
 const FIXED_ROUTES: readonly Route[] = [
   { path: PATHS.home, page: 'home' },
   { path: PATHS.criteria, page: 'criteria' },
   { path: PATHS.colourCheck, page: 'colour-check' },
   { path: PATHS.blog, page: 'blog' },
   { path: PATHS.about, page: 'about' },
+  { path: PATHS.glossary, page: 'glossary' },
 ];
 
 const CRITERION_ROUTES: readonly Route[] = PUBLISHED_CRITERIA.map((num) => ({
