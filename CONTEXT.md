@@ -51,6 +51,21 @@ description in search results, and only on records whose restatement opens with 
 long to share that description with the fail caption, or one that shares a phrase of four words
 with another criterion's description. Original prose, like the restatement.
 
+**Impact** (`impact`) — why a criterion matters: the people it helps, named concretely, and what
+happens to them when it fails. On the page it is headed "Why it matters" and sits under the
+restatement. Original prose, checked against the criterion's W3C Understanding page.
+
+**History** (`history`) — where a criterion came from: the WCAG version and year that added it,
+what came before it, and any change in meaning since. On the page it is headed "Where it came
+from" and ends with a link to the criterion's W3C Understanding page. One sentence is enough
+when that is all there is.
+
+**See also** — the two or three criteria a record names as related, each with a one-sentence
+reason to read it next. Replaces the computed "Also in this guideline" list.
+
+**Quick check** — one "Does this pass?" question on a criterion page, built on its fail or pass
+example, whose written answer is announced when the reader chooses. Never scored or remembered.
+
 **Test procedure** (`procedure`) — the ordered steps a reader follows to check their own
 interface against a criterion. On the page it is headed "How to test". Not the site's own tests.
 A list of plain-text steps. Every criterion record has one, of three steps at least.
@@ -172,6 +187,14 @@ Silent, so audio description appears as on-screen cues. Not a video file.
 
 **Criterion page** — the page for one criterion: its restatement, facts, fail and pass
 examples, and any diff, demo or lab. The unit people link to.
+
+**Learning path** — the one curated order of six criteria a newcomer starts with, shown as
+"Start here" on Home. Each criterion page on it names its step and the next one. It is not
+saved anywhere; the step comes from the page.
+
+**Glossary** — `/glossary/`, the page defining the words a newcomer meets, one **glossary
+entry** (a term and one or two plain sentences) each. A page links a term's first use to its
+entry. Not this file, which is the project's vocabulary, not the reader's.
 
 **Index card** — the short linked summary of a criterion (number, name, level, the "fails when"
 line) used in the index and in "Also in this guideline" lists. It leads to the criterion page.

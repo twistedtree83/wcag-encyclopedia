@@ -22,8 +22,9 @@ the writing test reports those too.
 
 ## Voice
 
-- Write to one practitioner who has a page in front of them and a criterion to meet. Say what
-  goes wrong, then what to do, then how to check it.
+- Write to one newcomer (ADR 0008): someone who makes websites and is new to accessibility and
+  to WCAG. Explain every term the first time you use it. Say what goes wrong and who it hurts,
+  then what to do, then how to check it.
 - Plain and specific. Every sentence carries a fact, a step or an example. Cut sentences that
   only announce the next one.
 - Short sentences, active voice, "you" for the reader. No "we" for the site.
