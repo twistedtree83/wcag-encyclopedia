@@ -523,7 +523,7 @@ export const G2_5: readonly CriterionRecord[] = [
     since: '2.1',
     guideline: '2.5',
     labs: ['label-in-name'],
-    gist: 'A control’s name in the code must contain the words shown on it, so people can say them to it.',
+    gist: 'The name a control has in its code has to contain the words shown on it, so people can say them.',
     plain:
       'A control that shows words, such as a button reading "Send" or a field with a [label](glossary#label) beside it, must have an [accessible name](glossary#accessible-name) that contains those words. ' +
       'The accessible name is the name in the code that software reads out or listens for, and it can differ from the words on screen, for instance when aria-label sets it. ' +

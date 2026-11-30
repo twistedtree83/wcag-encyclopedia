@@ -510,6 +510,19 @@ describe('the learning path', () => {
   });
 });
 
+// The rewrite for the newcomer (#98) goes one guideline at a time; a rewritten guideline gives
+// every record the three new fields until #114 makes them required everywhere.
+describe('guideline 1.3, rewritten for the newcomer (#105)', () => {
+  it.each(CORPUS.filter((c) => c.guideline === '1.3').map((c) => [c.num, c] as const))(
+    '%s has an impact, a history and see also',
+    (_num, record) => {
+      expect(record.impact).toBeTruthy();
+      expect(record.history).toBeTruthy();
+      expect(record.seeAlso?.length ?? 0).toBeGreaterThanOrEqual(2);
+    },
+  );
+});
+
 describe('see also', () => {
   // Two or three criteria a record names as related, each with a reason (CONTEXT.md, #100).
   const base = criterion('1.1.1')!;
