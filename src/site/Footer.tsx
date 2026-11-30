@@ -18,6 +18,7 @@ export function Footer() {
         { to: href(PATHS.colourCheck), label: 'Colour check' },
         { to: href(PATHS.criteria), label: 'Search criteria' },
         { to: href(`${PATHS.criteria}?new`), label: 'New in 2.2' },
+        { to: href(PATHS.glossary), label: 'Glossary' },
       ],
     },
     {

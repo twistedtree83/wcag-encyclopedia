@@ -2,7 +2,17 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { CORPUS } from '../src/criteria/corpus';
-import { RULES, postProblems, proseProblems, recordProse, WORDS } from './writing';
+import { GLOSSARY, type GlossaryEntry } from '../src/glossary/glossary';
+import {
+  GLOSSARY_SENTENCES,
+  RULES,
+  glossaryProse,
+  postProblems,
+  proseProblems,
+  recordProse,
+  sentences,
+  WORDS,
+} from './writing';
 
 /**
  * The writing test (S-10, ADR 0007): every post in src/blog/posts/, and every test procedure
@@ -176,5 +186,33 @@ describe('every test procedure and common question', () => {
   it.each(CORPUS.map((r) => [r.num, r] as const))('%s meets docs/WRITING.md', (_, record) => {
     const problems = recordProse(record).flatMap((text) => proseProblems(text));
     expect(problems.map((p) => `${p.rule}: ${p.detail}`)).toEqual([]);
+  });
+});
+
+describe('every glossary definition', () => {
+  const rules = (entries: readonly GlossaryEntry[]) =>
+    glossaryProse(entries).flatMap((text) => proseProblems(text).map((p) => p.rule));
+
+  it('reads the term and the definition of every entry', () => {
+    expect(glossaryProse(GLOSSARY)).toHaveLength(GLOSSARY.length * 2);
+    expect(rules(GLOSSARY)).toEqual([]);
+    const [first, ...rest] = GLOSSARY;
+    const planted = { ...first!, definition: `${first!.definition} Assistive technology can unlock the web.` };
+    expect(rules([planted, ...rest])).toEqual(['unlock']);
+  });
+
+  it.each(GLOSSARY.map((e) => [e.id, e] as const))('%s meets docs/WRITING.md', (_, entry) => {
+    const problems = glossaryProse([entry]).flatMap((text) => proseProblems(text));
+    expect(problems.map((p) => `${p.rule}: ${p.detail}`)).toEqual([]);
+  });
+
+  it.each(GLOSSARY.map((e) => [e.id, e] as const))('%s is one or two sentences', (_, entry) => {
+    expect(sentences(entry.definition)).toBeGreaterThanOrEqual(1);
+    expect(sentences(entry.definition)).toBeLessThanOrEqual(GLOSSARY_SENTENCES);
+  });
+
+  it('counts sentences, not the full stops in a version number', () => {
+    expect(sentences('WCAG 2.2 has 55 of them. It was published in 2023.')).toBe(2);
+    expect(sentences('One. Two. Three.')).toBe(3);
   });
 });

@@ -80,6 +80,8 @@ export function pageName(route: Route): string {
       return 'Colour check';
     case 'criteria':
       return 'Criteria';
+    case 'glossary':
+      return 'Glossary';
     case 'home':
       return 'Home';
     case 'not-found':
@@ -120,6 +122,12 @@ export function pageMeta(route: Route): { title: string; description: string } {
       return {
         title: 'All criteria: WCAG Encyclopedia',
         description: `Search and filter all ${EXPECTED_TOTAL} Level A and AA success criteria of WCAG 2.2, each in a sentence with the way it most often goes wrong.`,
+      };
+    case 'glossary':
+      return {
+        title: 'Glossary of web accessibility terms: WCAG Encyclopedia',
+        description:
+          'Plain definitions of the words you meet when learning web accessibility, from screen reader and contrast ratio to WCAG levels and conformance.',
       };
     case 'home':
       return {

@@ -1,9 +1,9 @@
 # Writing
 
-The standard for every post (`src/blog/posts/<slug>.md`), every test procedure and every common
-question (CONTEXT.md). ADR 0007 says why it exists. The copy rules in
-`design/new-design/DESIGN-GUIDE.md` §11 apply too: plain language, British spelling, sentence
-case, numbers with their unit, and "Name it the first time".
+The standard for every post (`src/blog/posts/<slug>.md`), every test procedure, every common
+question and every glossary entry in `src/glossary/glossary.ts` (CONTEXT.md). ADR 0007 says why
+it exists. The copy rules in `design/new-design/DESIGN-GUIDE.md` §11 apply too: plain language,
+British spelling, sentence case, numbers with their unit, and "Name it the first time".
 
 Two checks hold it. The **writing test**, `tests/writing.test.ts` with its rules in
 `tests/writing.ts`, runs in `npm run verify` and fails a post for anything below marked
@@ -38,7 +38,7 @@ the writing test reports those too.
 ## Banned constructions _(tested)_
 
 Each is matched in any case, in the title, the description and every paragraph of the body,
-and in every test procedure and common question. Code is not read.
+and in every test procedure, common question and glossary entry. Code is not read.
 
 | Construction | Why |
 | --- | --- |
@@ -138,6 +138,10 @@ company or secondary summary, however good.
 A post is **900 to 2,500 words**, counting its prose and leaving out code. Under 900 rarely
 covers a topic no criterion page does; over 2,500 is two posts. Test procedures and common
 questions have no word count, but an answer longer than a short paragraph is a post.
+
+A glossary entry's definition is **one or two sentences**: what the word means, then, where it
+helps, who it matters to or how it shows on a page. A full stop inside a number ("WCAG 2.2",
+"4.5:1") does not end a sentence.
 
 ## Naming a criterion
 

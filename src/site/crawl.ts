@@ -158,6 +158,7 @@ const PAGE_FILES: Record<Exclude<Route['page'], 'criterion' | 'post'>, string> =
   criteria: 'src/pages/CriteriaPage.tsx',
   'colour-check': 'src/pages/ColourCheckPage.tsx',
   about: 'src/pages/AboutPage.tsx',
+  glossary: 'src/pages/GlossaryPage.tsx',
   // The index changes when a post is added or edited, so it is dated from the posts too.
   blog: 'src/pages/BlogPage.tsx',
   'not-found': 'src/pages/NotFoundPage.tsx',
@@ -176,6 +177,8 @@ export function pageSources(route: Route): string[] {
   }
   if (route.page === 'post') return [`src/blog/posts/${route.slug}.md`];
   if (route.page === 'blog') return [PAGE_FILES.blog, 'src/blog/posts'];
+  // The entries are data beside the page, so editing one re-dates it.
+  if (route.page === 'glossary') return [PAGE_FILES.glossary, 'src/glossary/glossary.ts'];
   return [PAGE_FILES[route.page]];
 }
 

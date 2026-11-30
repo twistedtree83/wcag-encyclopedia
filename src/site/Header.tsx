@@ -11,6 +11,8 @@ const SECTION: Record<PageKind, string | undefined> = {
   'colour-check': PATHS.colourCheck,
   criteria: PATHS.criteria,
   criterion: PATHS.criteria,
+  // The glossary is linked from the footer, not the main nav.
+  glossary: undefined,
   home: PATHS.home,
   'not-found': undefined,
 };
