@@ -187,6 +187,15 @@ describe('every authored criterion record', () => {
     expect(seeAlsoProblems(record)).toEqual([]);
   });
 
+  // Every record carries a quick check (#120) that asks about its own criterion and answers it.
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s has a quick check that asks about its own criterion', (num, record) => {
+    const check = record.quickCheck;
+    expect(check, `${num} has no quick check`).toBeDefined();
+    expect(check.question).toMatch(new RegExp(`Does it pass ${num.replace(/\./g, '\\.')}\\?$`));
+    expect(check.answer.trim()).not.toBe('');
+    expect(['pass', 'fail']).toContain(check.verdict);
+  });
+
   it('numbers every record uniquely', () => {
     const nums = CORPUS.map((c) => c.num);
     expect(nums.length).toBe(new Set(nums).size);
@@ -511,29 +520,6 @@ describe('the learning path', () => {
     expect(new Set(LEARNING_PATH).size).toBe(LEARNING_PATH.length);
     expect(LEARNING_PATH.filter((num) => !criterion(num))).toEqual([]);
   });
-
-  // The quick checks start on the path (#116); every record gets one in #98 phase 5.
-  it('gives every criterion on it a quick check', () => {
-    expect(LEARNING_PATH.filter((num) => !criterion(num)?.quickCheck)).toEqual([]);
-  });
-});
-
-// Quick checks on all 55 go one principle at a time (#117-#119) until #120 makes them required.
-// One principle per line, so tickets merging at once add lines rather than clash.
-const QUICK_CHECKED_PRINCIPLES: readonly string[] = [
-  '1', // #117
-  '2', // #118
-  '3', // #119
-  '4', // #119
-];
-
-describe('principles with quick checks', () => {
-  it.each(
-    CORPUS.filter((c) => QUICK_CHECKED_PRINCIPLES.includes(c.num.split('.')[0]!)).map((c) => [c.num, c] as const),
-  )('%s has a quick check that asks about its own criterion', (num, record) => {
-    expect(record.quickCheck?.question).toMatch(new RegExp(`Does it pass ${num.replace(/\./g, '\\.')}\\?$`));
-    expect(record.quickCheck?.answer).toBeTruthy();
-  });
 });
 
 describe('see also', () => {
@@ -636,7 +622,7 @@ describe('unlinked glossary terms', () => {
   // A rewritten record (one with a history) links every glossary term its page uses (#123):
   // WCAG, success criterion, Level A/AA/AAA, screen reader and the other terms whose words
   // mean nothing else (TERM_WORDS in src/glossary/terms.ts).
-  const { diff: _diff, quickCheck: _quickCheck, ...real } = criterion('1.1.1')!;
+  const { diff: _diff, ...real } = criterion('1.1.1')!;
   const base = {
     ...real,
     fail: { ...real.fail, caption: 'Broken.' },
@@ -645,6 +631,7 @@ describe('unlinked glossary terms', () => {
     questions: [],
     plain: 'A restatement.',
     impact: 'Who it helps. What fails.',
+    quickCheck: { question: 'An image has no words. Does it pass 1.1.1?', answer: 'Nothing names it.', verdict: 'fail' as const },
     history: '[WCAG](glossary#wcag) 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.1.1, at [Level A](glossary#level).',
   };
 

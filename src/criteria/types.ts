@@ -175,10 +175,11 @@ export type CriterionRecord = {
    */
   readonly seeAlso: readonly SeeAlso[];
   /**
-   * The quick check, headed "Does this pass?" and rendered after "Broken, then fixed". Optional
-   * until every record has one (#98 phase 5), then required.
+   * The quick check, headed "Does this pass?" and rendered after "Broken, then fixed". Every
+   * record has one, its question ending "Does it pass n.n.n?" with the record's own number
+   * (`tests/criteria.test.ts`).
    */
-  readonly quickCheck?: QuickCheck;
+  readonly quickCheck: QuickCheck;
   readonly fail: Example;
   readonly pass: Example;
   readonly diff?: Diff;

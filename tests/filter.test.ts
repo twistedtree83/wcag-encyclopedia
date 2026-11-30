@@ -32,6 +32,7 @@ const record = (
   impact: 'x',
   history: 'x',
   seeAlso: [],
+  quickCheck: { question: 'q', answer: 'a', verdict: 'pass' },
   procedure: [],
   questions: [],
 });
