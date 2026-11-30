@@ -4,11 +4,13 @@ import { describe, it, expect } from 'vitest';
 import { CORPUS } from '../src/criteria/corpus';
 import { GLOSSARY, type GlossaryEntry } from '../src/glossary/glossary';
 import {
+  FIELD_RULES,
   GLOSSARY_SENTENCES,
   RULES,
   glossaryProse,
   postProblems,
   proseProblems,
+  recordProblems,
   recordProse,
   sentences,
   WORDS,
@@ -184,7 +186,7 @@ describe('every test procedure and common question', () => {
   });
 
   it.each(CORPUS.map((r) => [r.num, r] as const))('%s meets docs/WRITING.md', (_, record) => {
-    const problems = recordProse(record).flatMap((text) => proseProblems(text));
+    const problems = recordProblems(record);
     expect(problems.map((p) => `${p.rule}: ${p.detail}`)).toEqual([]);
   });
 });
@@ -207,12 +209,84 @@ describe('every glossary definition', () => {
   });
 
   it.each(GLOSSARY.map((e) => [e.id, e] as const))('%s is one or two sentences', (_, entry) => {
-    expect(sentences(entry.definition)).toBeGreaterThanOrEqual(1);
-    expect(sentences(entry.definition)).toBeLessThanOrEqual(GLOSSARY_SENTENCES);
+    expect(sentences(entry.definition).length).toBeGreaterThanOrEqual(1);
+    expect(sentences(entry.definition).length).toBeLessThanOrEqual(GLOSSARY_SENTENCES);
   });
 
   it('counts sentences, not the full stops in a version number', () => {
-    expect(sentences('WCAG 2.2 has 55 of them. It was published in 2023.')).toBe(2);
-    expect(sentences('One. Two. Three.')).toBe(3);
+    expect(sentences('WCAG 2.2 has 55 of them. It was published in 2023.')).toHaveLength(2);
+    expect(sentences('One. Two. Three.')).toHaveLength(3);
+  });
+});
+
+describe('the restatement, impact, history and see-also reasons (#100)', () => {
+  /** A record whose prose meets every rule, to break one field at a time. */
+  const clean = {
+    num: '9.9.9',
+    plain: 'Every image needs a text alternative. Decoration is hidden.',
+    impact:
+      'People who cannot see an image hear its alternative read aloud. Without one, they miss what the image was for.',
+    history: 'WCAG 2.0 added it in 2008.',
+    seeAlso: [
+      { num: '1.4.5', reason: 'Text drawn as a picture needs the same care.' },
+      { num: '4.1.2', reason: 'A control drawn as an image needs a name too.' },
+    ],
+    procedure: ['Open the page.', 'Find each image.', 'Read its alternative.'],
+    questions: [{ question: 'Is it?', answer: 'Yes, it is.' }],
+  };
+  const rulesOf = (record: object) => recordProblems(record).map((p) => p.rule);
+
+  it('pass a record that meets them', () => {
+    expect(recordProblems(clean)).toEqual([]);
+  });
+
+  it('read every field for banned constructions', () => {
+    expect(rulesOf({ ...clean, plain: `${clean.plain} It is seamless.` })).toEqual(['seamless']);
+    expect(rulesOf({ ...clean, impact: `${clean.impact} Alt text empowers them.` })).toEqual(['empower']);
+    expect(rulesOf({ ...clean, history: 'WCAG 2.0 leveraged it in 2008.' })).toEqual(['leverage']);
+    const seeAlso = [{ num: '1.4.5', reason: 'Delve into images of text.' }, clean.seeAlso[1]!];
+    expect(rulesOf({ ...clean, seeAlso })).toEqual(['delve']);
+  });
+
+  it.each(FIELD_RULES.map((r) => [r.id, r] as const))('fail the example for %s', (_, rule) => {
+    expect(rulesOf({ ...clean, ...rule.example })).toEqual([rule.id]);
+  });
+
+  it.each(FIELD_RULES.map((r) => [r.id, r] as const))('give a reason for %s, and WRITING.md names it', (_, rule) => {
+    expect(rule.reason.length).toBeGreaterThan(20);
+    expect(WRITING).toContain(rule.name);
+  });
+
+  it('hold the restatement to three sentences', () => {
+    expect(rulesOf({ ...clean, plain: 'One. Two. Three.' })).toEqual([]);
+    expect(rulesOf({ ...clean, plain: 'One. Two. Three. Four.' })).toEqual(['restatement-length']);
+  });
+
+  it('do not end a sentence at a criterion number, a ratio or a closing quotation mark', () => {
+    expect(rulesOf({ ...clean, plain: 'See 1.4.3 for 4.5:1 text. It asks "would they know the same thing". Done.' })).toEqual([]);
+  });
+
+  it('hold impact to two to four sentences', () => {
+    expect(rulesOf({ ...clean, impact: 'One sentence.' })).toEqual(['impact-length']);
+    expect(rulesOf({ ...clean, impact: 'One. Two. Three. Four.' })).toEqual([]);
+    expect(rulesOf({ ...clean, impact: 'One. Two. Three. Four. Five.' })).toEqual(['impact-length']);
+  });
+
+  it('hold history to one to four sentences with a year', () => {
+    expect(rulesOf({ ...clean, history: 'In 1999. Two. Three. Four.' })).toEqual([]);
+    expect(rulesOf({ ...clean, history: 'In 1999. Two. Three. Four. Five.' })).toEqual(['history-length']);
+    expect(rulesOf({ ...clean, history: 'WCAG 2.0 added it.' })).toEqual(['history-year']);
+  });
+
+  it('hold each see-also reason to one sentence under 90 characters', () => {
+    const reason = (text: string) => ({ ...clean, seeAlso: [{ num: '1.4.5', reason: text }, clean.seeAlso[1]!] });
+    expect(rulesOf(reason(`${'a'.repeat(88)}.`))).toEqual([]);
+    expect(rulesOf(reason(`${'a'.repeat(89)}.`))).toEqual(['reason-length']);
+    expect(rulesOf(reason('Read it. Then come back.'))).toEqual(['reason-length']);
+  });
+
+  it('have nothing to check on a record without the new fields', () => {
+    const { impact: _i, history: _h, seeAlso: _s, ...old } = clean;
+    expect(recordProblems(old)).toEqual([]);
   });
 });

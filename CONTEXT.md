@@ -37,8 +37,12 @@ data-integrity test asserts the exact set.
 **Criterion record** — the typed data for one criterion. The unit of authoring. Shape:
 
 ```
-{ num, name, level, guideline, since, plain, gist?, fail, pass, procedure, questions, diff?, demo?, labs? }
+{ num, name, level, guideline, since, plain, gist?, impact?, history?, seeAlso?, fail, pass, procedure, questions, diff?, demo?, labs? }
 ```
+
+`impact`, `history` and `seeAlso` (`{ num, reason }` × 2–3) are optional while the records are
+rewritten for the newcomer (spec #98), and required once every record has them. The link that
+ends "Where it came from" is built from `understanding` in `src/criteria/manifest.ts`.
 
 **Since** — the WCAG version that introduced a criterion: `2.0`, `2.1` or `2.2`. Six criteria in
 the corpus are new in 2.2.

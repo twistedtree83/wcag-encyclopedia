@@ -56,10 +56,27 @@ export const G1_1: readonly CriterionRecord[] = [
     labs: ['alt-text'],
     gist: 'Images, icons and charts need a text alternative that serves the same purpose.',
     plain:
-      'Anything that is not text — an image, an icon, a chart, a video thumbnail — needs a ' +
-      'text equivalent that serves the same purpose. Decoration needs an empty alt so screen ' +
-      'readers skip it. The test is not "is there alt text" but "would someone who cannot see ' +
-      'this end up knowing the same thing".',
+      'Every image, icon, chart or other piece of content that is not text needs a text ' +
+      'alternative: words that do the same job for someone who cannot see it. On a web page ' +
+      'that is usually alt text, the words in an image’s alt attribute. An image that is only ' +
+      'decoration gets an empty alt, so it is skipped.',
+    impact:
+      'People who cannot see an image use a screen reader, software that reads the page aloud ' +
+      'or shows it on a braille display, and it can pass on an image only as the words you ' +
+      'give it. Without those words they hear "image" or a file name, and miss what the photo ' +
+      'shows, what the chart found or what an icon button does. People who are deaf or hard of ' +
+      'hearing read a text alternative in place of audio, and people who are deaf-blind read it ' +
+      'in braille.',
+    history:
+      'The first Web Content Accessibility Guidelines, WCAG 1.0, asked for a text equivalent ' +
+      'for every image, sound and other non-text element in May 1999. WCAG 2.0 made it ' +
+      'criterion 1.1.1, at Level A, in December 2008, and spelled out what controls, media, ' +
+      'CAPTCHAs and decoration need. It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.4.5', reason: 'Words drawn as a picture need real text, not only an alt.' },
+      { num: '4.1.2', reason: 'An image used as a button needs a name, and 4.1.2 covers every control.' },
+      { num: '1.2.1', reason: 'Audio and video need more than a label: a transcript or a description.' },
+    ],
     fail: {
       caption: 'Alt text exists, and tells the reader nothing.',
       live: { Example: BrokenAlts, keys: ALT_KEYS, instruments: ['announcement-log'] },
@@ -149,7 +166,7 @@ export const G1_1: readonly CriterionRecord[] = [
       {
         question: 'Do decorative images need alt text to pass 1.1.1?',
         answer:
-          'No. They need to be hidden from assistive technology instead, and alt="" does that for an img. Leaving the alt attribute off is not the same: a screen reader may then read out the file name.',
+          'No. They need to be hidden from assistive technology (software such as a screen reader) instead, and alt="" does that for an img. Leaving the alt attribute off is not the same: a screen reader may then read out the file name.',
       },
       {
         question: 'Does an icon button pass 1.1.1 if the icon is clear?',

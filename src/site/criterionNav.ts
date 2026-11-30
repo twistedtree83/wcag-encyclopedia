@@ -1,6 +1,7 @@
 /**
- * How a criterion page links onward: the pager and the "Also in" index cards.
- * Both read the corpus, which is already in number order (1.4.10 after 1.4.5, not after 1.4.1).
+ * How a criterion page links onward: the pager, the learning-path step, and either the record's
+ * "See also" cards or the computed "Also in" index cards. All read the corpus, which is already in
+ * number order (1.4.10 after 1.4.5, not after 1.4.1).
  */
 
 import { CORPUS, criterion } from '../criteria/corpus';
@@ -34,6 +35,21 @@ export function pathStep(
   const next = criterion(nextNum);
   if (!next) throw new Error(`pathStep: no criterion ${nextNum}`);
   return { step: i + 1, total: LEARNING_PATH.length, next };
+}
+
+/**
+ * The record's own "See also" (CONTEXT.md), each criterion resolved with its reason, or
+ * undefined when the record has none and the page falls back to `related`. Throws on a number
+ * outside the corpus, which `seeAlsoProblems` already fails in the data-integrity test.
+ */
+export function seeAlso(
+  record: CriterionRecord,
+): readonly { readonly record: CriterionRecord; readonly reason: string }[] | undefined {
+  return record.seeAlso?.map(({ num, reason }) => {
+    const target = criterion(num);
+    if (!target) throw new Error(`${record.num}: see also names ${num}, which is not in the corpus`);
+    return { record: target, reason };
+  });
 }
 
 /**

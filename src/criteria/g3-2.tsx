@@ -497,7 +497,7 @@ export const G3_2: readonly CriterionRecord[] = [
     gist:
       'Help such as a contact link or chat widget must come in the same order relative to other content on every page.',
     plain:
-      'If help is offered — a contact link, a chat widget, a help page — it has to appear in ' +
+      'If help is offered (a contact link, a chat widget, a help page), it has to appear in ' +
       'the same relative place on every page that has it. New in WCAG 2.2. People look for help ' +
       'when they are already stuck, which is the worst moment to have to hunt for it.',
     labs: ['consistent-help'],

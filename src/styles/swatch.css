@@ -3656,6 +3656,22 @@ footer.foot p {
   margin: 8px 0 0;
 }
 
+/* --- Criterion page: why it matters and where it came from ------------------------------ */
+
+.impact {
+  max-width: 64ch;
+  margin: 0;
+}
+.history {
+  max-width: 64ch;
+}
+.history p {
+  margin: 0 0 12px;
+}
+.history p:last-child {
+  margin: 0;
+}
+
 /* --- Breakpoints ------------------------------------------------------------------------ */
 
 @media (max-width: 1100px) {

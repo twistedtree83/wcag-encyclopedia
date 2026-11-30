@@ -756,7 +756,7 @@ export const G3_3: readonly CriterionRecord[] = [
     guideline: '3.3',
     labs: ['redundant-entry'],
     plain:
-      'Do not ask for the same information twice in one process. Either carry it forward or ' +
+      'Do not ask for the same information twice in one process; either carry it forward or ' +
       'offer it for selection. New in WCAG 2.2. Re-entry is a memory and dexterity tax, and it ' +
       'is a pure one — the site already has the answer.',
     fail: {
@@ -832,8 +832,8 @@ export const G3_3: readonly CriterionRecord[] = [
     gist:
       'Signing in must not rest on a memory or puzzle test unless there is an alternative or help.',
     plain:
-      'Signing in must not depend on a cognitive function test — remembering a password, ' +
-      'transcribing a code, solving a puzzle — unless there is an alternative, a mechanism to ' +
+      'Signing in must not depend on a cognitive function test (remembering a password, ' +
+      'transcribing a code, solving a puzzle) unless there is an alternative, a mechanism to ' +
       'help, or the test is recognising an object or a photo you provided. New in WCAG 2.2, and ' +
       'this is the one that outlaws blocking paste into password fields.',
     fail: {

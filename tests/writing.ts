@@ -365,9 +365,101 @@ export function postProblems(source: string, slug: string): Problem[] {
 }
 
 /**
- * The prose of a criterion record's test procedure and common questions (CONTEXT.md), in
- * order: every string in its `procedure` and `questions`, whatever shape they take. A React
- * element is read through its children only.
+ * The sentences in a piece of plain text. A sentence ends at a full stop, question mark or
+ * exclamation mark followed by a space or the end, after any closing quotation mark or
+ * bracket, so "1.4.3" and "4.5:1" end nothing.
+ */
+export function sentences(text: string): string[] {
+  return text
+    .trim()
+    .split(/(?<=[.!?]["'”’)]*)\s+/)
+    .filter((s) => s.trim());
+}
+
+/** The prose fields of a criterion record that carry their own limits (ADR 0008, #100). */
+type RecordFields = {
+  readonly plain?: string;
+  readonly impact?: string;
+  readonly history?: string;
+  readonly seeAlso?: readonly { readonly num: string; readonly reason: string }[];
+};
+
+/** A see-also reason is under this many characters. */
+export const REASON_MAX = 90;
+
+/**
+ * A limit on one field of a criterion record, as data like `RULES`: its name in WRITING.md, the
+ * reason, a fragment of a record that must fail it, and the check. A field the record lacks
+ * has nothing to check.
+ */
+export type FieldRule = {
+  readonly id: string;
+  readonly name: string;
+  readonly reason: string;
+  readonly example: RecordFields;
+  readonly find: (record: RecordFields) => string[];
+};
+
+const count = (text: string) => sentences(text).length;
+
+export const FIELD_RULES: readonly FieldRule[] = [
+  {
+    id: 'restatement-length',
+    name: 'a restatement over three sentences',
+    reason: 'The restatement is the first thing a newcomer reads on the page. Past three sentences it stops being a summary.',
+    example: { plain: 'Images need text. Icons need text. Charts need text. Decoration needs none.' },
+    find: ({ plain }) => (plain !== undefined && count(plain) > 3 ? [`restatement has ${count(plain)} sentences`] : []),
+  },
+  {
+    id: 'impact-length',
+    name: 'impact outside two to four sentences',
+    reason: 'One sentence cannot name who is affected and what happens to them; five is an essay above the examples.',
+    example: { impact: 'Screen reader users need it.' },
+    find: ({ impact }) =>
+      impact !== undefined && (count(impact) < 2 || count(impact) > 4) ? [`impact has ${count(impact)} sentences`] : [],
+  },
+  {
+    id: 'history-length',
+    name: 'history over four sentences',
+    reason: 'History is context, not the lesson. Where there is little to say, one sentence is enough; four is the most.',
+    example: { history: 'WCAG 1.0 came in 1999. It had checkpoints. WCAG 2.0 came in 2008. It had criteria. Then 2.2 came.' },
+    find: ({ history }) =>
+      history !== undefined && count(history) > 4 ? [`history has ${count(history)} sentences`] : [],
+  },
+  {
+    id: 'history-year',
+    name: 'history without a year',
+    reason: 'A version number alone means nothing to a newcomer. The year says how long the criterion has been expected.',
+    example: { history: 'WCAG 2.0 added it.' },
+    find: ({ history }) => (history !== undefined && !/\b(?:19|20)\d\d\b/.test(history) ? ['history names no year'] : []),
+  },
+  {
+    id: 'reason-length',
+    name: 'a see-also reason over one sentence or 90 characters',
+    reason: 'The reason sits under a card and is read at a glance. One short sentence says why to click; more is a paragraph.',
+    example: { seeAlso: [{ num: '1.4.5', reason: 'Images of text are pictures. They need the same treatment.' }, { num: '4.1.2', reason: 'Controls need names.' }] },
+    find: ({ seeAlso }) =>
+      (seeAlso ?? [])
+        .filter(({ reason }) => count(reason) !== 1 || reason.length >= REASON_MAX)
+        .map(({ num, reason }) => `reason for ${num} is ${count(reason)} sentences, ${reason.length} characters`),
+  },
+];
+
+/**
+ * Every way a criterion record's prose falls short of docs/WRITING.md: the banned constructions
+ * in all of it, and the limits on the restatement, impact, history and see-also reasons.
+ */
+export function recordProblems(record: object): Problem[] {
+  return [
+    ...recordProse(record).flatMap((text) => proseProblems(text)),
+    ...FIELD_RULES.flatMap((rule) => rule.find(record as RecordFields).map((detail) => ({ rule: rule.id, detail }))),
+  ];
+}
+
+/**
+ * The prose of a criterion record (CONTEXT.md), in page order: the restatement, impact, history,
+ * every string in its `procedure` and `questions` whatever shape they take, and the see-also
+ * reasons. A React element is read through its children only.
  */
 export function recordProse(record: object): string[] {
   const out: string[] = [];
@@ -379,12 +471,16 @@ export function recordProse(record: object): string[] {
       else Object.values(value).forEach(walk);
     }
   };
-  const { procedure, questions } = record as {
+  const { plain, impact, history, procedure, questions, seeAlso } = record as RecordFields & {
     procedure?: unknown;
     questions?: unknown;
   };
+  walk(plain);
+  walk(impact);
+  walk(history);
   walk(procedure);
   walk(questions);
+  walk((seeAlso ?? []).map((s) => s.reason));
   return out;
 }
 
@@ -394,12 +490,4 @@ export const GLOSSARY_SENTENCES = 2;
 /** The prose of the glossary (CONTEXT.md "Glossary"): each entry's term, then its definition. */
 export function glossaryProse(entries: readonly { term: string; definition: string }[]): string[] {
   return entries.flatMap(({ term, definition }) => [term, definition]);
-}
-
-/**
- * How many sentences a passage holds: a full stop, question or exclamation mark ends one only
- * when a space or the end follows, so "WCAG 2.2" and "4.5:1" are not split.
- */
-export function sentences(text: string): number {
-  return text.trim().split(/(?<=[.!?]["”’)]?)\s+/).filter(Boolean).length;
 }
