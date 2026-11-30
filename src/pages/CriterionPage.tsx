@@ -10,8 +10,9 @@ import { ExamplePair } from '../components/ExamplePair';
 import { IndexCard } from '../components/IndexCard';
 import { MarkupDiff } from '../components/MarkupDiff';
 import { Pager } from '../components/Pager';
+import { PathStep } from '../components/PathStep';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
-import { neighbours, related } from '../site/criterionNav';
+import { neighbours, pathStep, related } from '../site/criterionNav';
 import { trailFor } from '../site/breadcrumbs';
 import { pageName } from '../site/meta';
 import { useRoute } from '../site/RouteContext';
@@ -19,11 +20,12 @@ import { criterionPath, postPath } from '../site/routes';
 
 /**
  * A criterion page, in the PRD's order: breadcrumb, head and facts, Broken then fixed, the
- * diff, the demos, How to test, Common questions, the labs, "Further reading", "Also in", and
- * the pager. The diff, demo and lab sections appear only when the record has one, and
- * "Further reading" only when a post in `posts` (`POSTS`, every post's frontmatter) discusses
- * the criterion. Everything except the demos' and labs' controls is readable in the static
- * HTML, before any script runs.
+ * diff, the demos, How to test, Common questions, the labs, "Further reading", "Also in", the
+ * learning-path step, and the pager. The diff, demo and lab sections appear only when the
+ * record has one, "Further reading" only when a post in `posts` (`POSTS`, every post's
+ * frontmatter) discusses the criterion, and the learning-path step only on a criterion on the
+ * path. Everything except the demos' and labs' controls is readable in the static HTML, before
+ * any script runs.
  */
 export function CriterionPage({ record, posts = [] }: { record: CriterionRecord; posts?: readonly PostMeta[] }) {
   const { href } = useRoute();
@@ -43,6 +45,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
   const reading = postsAbout(record.num, posts);
   const also = related(record);
   const { prev, next } = neighbours(record.num);
+  const onPath = pathStep(record.num);
   const route = { path: criterionPath(record.num), page: 'criterion', num: record.num } as const;
 
   return (
@@ -200,6 +203,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         </ul>
       </section>
 
+      {onPath ? <PathStep {...onPath} /> : null}
       <Pager {...(prev ? { prev } : {})} {...(next ? { next } : {})} />
     </>
   );

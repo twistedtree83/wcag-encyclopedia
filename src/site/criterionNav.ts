@@ -3,8 +3,8 @@
  * Both read the corpus, which is already in number order (1.4.10 after 1.4.5, not after 1.4.1).
  */
 
-import { CORPUS } from '../criteria/corpus';
-import { principleFor } from '../criteria/structure';
+import { CORPUS, criterion } from '../criteria/corpus';
+import { LEARNING_PATH, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
 
 /** The most "Also in" cards a page shows. */
@@ -17,6 +17,23 @@ export function neighbours(num: string): { prev?: CriterionRecord; next?: Criter
   const prev = CORPUS[i - 1];
   const next = CORPUS[i + 1];
   return { ...(prev ? { prev } : {}), ...(next ? { next } : {}) };
+}
+
+/**
+ * Where a criterion sits on the learning path: its step (from 1), the path's length, and the
+ * next step's record. Undefined off the path; `next` is absent on the last step. Nothing is
+ * saved, so the step comes from the page alone.
+ */
+export function pathStep(
+  num: string,
+): { step: number; total: number; next?: CriterionRecord } | undefined {
+  const i = LEARNING_PATH.indexOf(num);
+  if (i === -1) return undefined;
+  const nextNum = LEARNING_PATH[i + 1];
+  if (nextNum === undefined) return { step: i + 1, total: LEARNING_PATH.length };
+  const next = criterion(nextNum);
+  if (!next) throw new Error(`pathStep: no criterion ${nextNum}`);
+  return { step: i + 1, total: LEARNING_PATH.length, next };
 }
 
 /**

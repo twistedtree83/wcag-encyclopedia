@@ -45,6 +45,12 @@ export const GUIDELINES: readonly Guideline[] = [
   { num: '4.1', name: 'Compatible', principle: 4 },
 ];
 
+/**
+ * The learning path (CONTEXT.md): the one order of six criteria a newcomer starts with, each
+ * building on the last. Home's "Start here" renders it; a criterion page on it names its step.
+ */
+export const LEARNING_PATH: readonly string[] = ['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2'];
+
 export function guidelineFor(num: string): Guideline | undefined {
   return GUIDELINES.find((g) => g.num === num);
 }

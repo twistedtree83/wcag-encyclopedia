@@ -8,7 +8,7 @@ import {
   populatedGuidelines,
 } from '../src/criteria/corpus';
 import { EXPECTED, EXPECTED_TOTAL, expectedFor } from '../src/criteria/manifest';
-import { GUIDELINES, PRINCIPLES, guidelineFor } from '../src/criteria/structure';
+import { GUIDELINES, LEARNING_PATH, PRINCIPLES, guidelineFor } from '../src/criteria/structure';
 import {
   flagshipCriteria,
   LABS,
@@ -464,4 +464,16 @@ describe('live-example references', () => {
       }
     },
   );
+});
+
+/**
+ * The learning path (CONTEXT.md): the one order of six criteria a newcomer starts with. Each
+ * must be in the corpus, once, so no step links nowhere.
+ */
+describe('the learning path', () => {
+  it('holds six distinct corpus criteria in the agreed teaching order', () => {
+    expect(LEARNING_PATH).toEqual(['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2']);
+    expect(new Set(LEARNING_PATH).size).toBe(LEARNING_PATH.length);
+    expect(LEARNING_PATH.filter((num) => !criterion(num))).toEqual([]);
+  });
 });

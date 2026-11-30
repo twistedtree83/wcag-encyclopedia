@@ -751,6 +751,34 @@ footer.foot p {
   text-align: right;
 }
 
+/* The learning-path step, above the pager on the six criteria of "Start here" (#101). */
+.path-step {
+  margin-top: var(--sp);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px var(--gap);
+  padding: 20px var(--pad);
+  border-radius: var(--rad);
+}
+.path-step .k {
+  margin: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.path-step .k b {
+  color: var(--ink);
+}
+.path-step a {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.path-step + .pager {
+  margin-top: var(--gap);
+}
+
 /* --- Fade lab (R-07) --------------------------------------------------------------------- */
 
 .lab {
