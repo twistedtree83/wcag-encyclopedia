@@ -457,9 +457,10 @@ export function recordProblems(record: object): Problem[] {
 }
 
 /**
- * The prose of a criterion record (CONTEXT.md), in page order: the restatement, impact, history,
- * every string in its `procedure` and `questions` whatever shape they take, and the see-also
- * reasons. A React element is read through its children only.
+ * The prose of a criterion record (CONTEXT.md): the restatement, impact, history, every string
+ * in its `procedure` and `questions` whatever shape they take, the see-also reasons, and the
+ * quick check's question and answer (not its verdict, which is a value). A React element is
+ * read through its children only.
  */
 export function recordProse(record: object): string[] {
   const out: string[] = [];
@@ -471,9 +472,10 @@ export function recordProse(record: object): string[] {
       else Object.values(value).forEach(walk);
     }
   };
-  const { plain, impact, history, procedure, questions, seeAlso } = record as RecordFields & {
+  const { plain, impact, history, procedure, questions, seeAlso, quickCheck } = record as RecordFields & {
     procedure?: unknown;
     questions?: unknown;
+    quickCheck?: { readonly question: string; readonly answer: string };
   };
   walk(plain);
   walk(impact);
@@ -481,6 +483,7 @@ export function recordProse(record: object): string[] {
   walk(procedure);
   walk(questions);
   walk((seeAlso ?? []).map((s) => s.reason));
+  if (quickCheck) walk([quickCheck.question, quickCheck.answer]);
   return out;
 }
 

@@ -290,3 +290,27 @@ describe('the restatement, impact, history and see-also reasons (#100)', () => {
     expect(recordProblems(old)).toEqual([]);
   });
 });
+
+describe('the quick check (#116)', () => {
+  const quickCheck = {
+    question: 'A form shows a grey placeholder and no label. Does it pass?',
+    answer: 'No, it fails. The placeholder disappears as soon as someone types.',
+    verdict: 'fail' as const,
+  };
+  const record = { num: '9.9.9', procedure: ['Open the page.'], quickCheck };
+  const rulesOf = (r: object) => recordProblems(r).map((p) => p.rule);
+
+  it('reads the question and the answer, not the verdict', () => {
+    expect(recordProse(record)).toEqual(['Open the page.', quickCheck.question, quickCheck.answer]);
+    expect(rulesOf(record)).toEqual([]);
+  });
+
+  it('fails a question or an answer with a banned construction', () => {
+    expect(rulesOf({ ...record, quickCheck: { ...quickCheck, question: 'Is this a seamless form?' } })).toEqual([
+      'seamless',
+    ]);
+    expect(rulesOf({ ...record, quickCheck: { ...quickCheck, answer: 'No. Labels empower people.' } })).toEqual([
+      'empower',
+    ]);
+  });
+});

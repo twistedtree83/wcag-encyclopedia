@@ -224,6 +224,15 @@ export const G2_1: readonly CriterionRecord[] = [
         'If a div genuinely cannot be replaced, it needs role="button", tabindex="0", and key ' +
         'handlers for both Enter and Space. Four things to get right instead of none.',
     },
+    quickCheck: {
+      question:
+        'A price slider takes focus when you press Tab, but the arrow keys do not move it. Only a mouse drag changes the price. Does it pass 2.1.1?',
+      answer:
+        'Reaching a control is half the job; it also has to work from the keyboard. ' +
+        'Someone who cannot use a mouse can land on the slider and still cannot set a price. ' +
+        'Make the arrow keys move it, as a native range input does.',
+      verdict: 'fail',
+    },
     procedure: [
       'Put the mouse aside and click once in the browser address bar, so the page starts with no element focused.',
       'Press Tab to move through the page. Check that every link, button, field and custom control receives focus at some point.',

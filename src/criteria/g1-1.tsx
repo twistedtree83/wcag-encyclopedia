@@ -154,6 +154,14 @@ export const G1_1: readonly CriterionRecord[] = [
         'An empty alt is a decision; a missing alt attribute is not. Without one, many screen ' +
         'readers fall back to reading the filename aloud.',
     },
+    quickCheck: {
+      question:
+        'A search button shows only a magnifying glass, an image with alt="magnifying glass". Does it pass 1.1.1?',
+      answer:
+        'The alt says what the icon looks like, but a screen reader user needs to know what the button does. ' +
+        'They hear "magnifying glass, button" and have to guess. Change the alt to "Search".',
+      verdict: 'fail',
+    },
     procedure: [
       'List every piece of non-text content on the page: photos, icons, SVG graphics, charts, image buttons, images of text, and CSS background images that carry information.',
       'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and select each one. Read the name it shows: for an img element, that is its alt text.',

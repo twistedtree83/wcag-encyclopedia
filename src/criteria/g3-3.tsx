@@ -578,6 +578,14 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A password field has a visible label, "Password". Only after a rejected attempt does an error say it needs 12 characters. Does it pass 3.3.2?',
+      answer:
+        'The label is there, but the length the field needs appears only after the reader gets it wrong. ' +
+        'Put "At least 12 characters" next to the label, before anyone types.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every text field, checkbox, radio group and select menu on the page.',
       'Check that each one has a visible label or instruction that is still there while you type. A placeholder that disappears does not count on its own.',

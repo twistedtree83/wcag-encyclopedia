@@ -501,6 +501,11 @@ describe('the learning path', () => {
     expect(new Set(LEARNING_PATH).size).toBe(LEARNING_PATH.length);
     expect(LEARNING_PATH.filter((num) => !criterion(num))).toEqual([]);
   });
+
+  // The quick checks start on the path (#116); every record gets one in #98 phase 5.
+  it('gives every criterion on it a quick check', () => {
+    expect(LEARNING_PATH.filter((num) => !criterion(num)?.quickCheck)).toEqual([]);
+  });
 });
 
 describe('see also', () => {

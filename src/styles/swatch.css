@@ -3672,6 +3672,46 @@ footer.foot p {
   margin: 0;
 }
 
+/* --- Criterion page: the quick check, "Does this pass?" ------------------------------ */
+
+.quick {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 64ch;
+}
+.quick__q {
+  margin: 0;
+  font-size: calc(var(--h3) * var(--ts));
+  font-weight: var(--hw2);
+  line-height: 1.35;
+}
+/* `.btn` sets a display, which would beat the button's `hidden` before the script runs. */
+.quick .btn[hidden] {
+  display: none;
+}
+/* The answer is a live region: it stays in the layout while empty, never display: none, so the
+   text added on reveal is announced. */
+.quick__a p {
+  margin: 0 0 8px;
+}
+.quick__a p:last-child {
+  margin: 0;
+}
+/* The verdict is a word and a glyph; the colour only repeats them. */
+.quick__a .quick__verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 calc(18px * var(--ts)) / 1.2 var(--fh), sans-serif;
+}
+.quick__verdict.ok {
+  color: var(--ok-text);
+}
+.quick__verdict.bad {
+  color: var(--err-text);
+}
+
 /* --- Breakpoints ------------------------------------------------------------------------ */
 
 @media (max-width: 1100px) {

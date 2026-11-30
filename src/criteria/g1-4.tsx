@@ -693,6 +693,13 @@ export const G1_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question: 'A card’s helper text is grey #767676 on white, at 16px. Does it pass 1.4.3?',
+      answer:
+        'It measures 4.54:1, just above the 4.5:1 that text of that size needs. Grey text is allowed ' +
+        'when it is dark enough. Measure it, because a shade or two lighter would fail.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every text colour on the page against the background behind it, including links, buttons, placeholder text, error messages and text on images.',
       'Measure each pair with the colour picker in Chrome or Edge DevTools, which shows the contrast ratio, or with the free Colour Contrast Analyser.',

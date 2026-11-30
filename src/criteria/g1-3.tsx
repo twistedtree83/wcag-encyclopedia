@@ -215,6 +215,14 @@ export const G1_3: readonly CriterionRecord[] = [
         'The CSS does not need to change. Restyle the real elements to look how the fake ones ' +
         'looked, and nothing is lost visually while everything is gained structurally.',
     },
+    quickCheck: {
+      question:
+        'A recipe’s steps are an ol element, and the CSS hides the browser’s numbers and draws its own in circles. Does it pass 1.3.1?',
+      answer:
+        'The list is in the markup, so a screen reader still announces a list and how many steps it holds. ' +
+        'CSS can change how structure looks as long as the elements underneath stay real.',
+      verdict: 'pass',
+    },
     procedure: [
       'Open the page with styles turned off (in Firefox, View > Page Style > No Style). Check headings, lists, tables and form fields still read as what they are.',
       'List the headings with the accessibility inspector or a free extension such as WAVE or HeadingsMap. Check every piece of text that looks like a heading is marked up as one, and nothing else is.',
