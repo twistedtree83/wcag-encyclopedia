@@ -176,10 +176,24 @@ export const G1_2: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.2',
     labs: ['media-only'],
+    gist: 'Audio-only recordings need a transcript; silent video needs a description in text or audio.',
     plain:
-      'A recording with only sound needs a transcript. A recording with only pictures needs ' +
-      'either a transcript or an audio track describing it. Whichever sense the recording ' +
-      'requires, offer the same content to someone who cannot use it.',
+      'A recording with only sound, such as a podcast, needs a transcript: every word that is said, written out. ' +
+      'A recording with only pictures, such as a silent animation, needs either a written description of what it shows or an audio track that describes it. ' +
+      'Either way, someone who cannot hear the sound, or cannot see the picture, gets the same content.',
+    impact:
+      'People who are deaf or hard of hearing cannot hear a podcast or a recorded talk, so without a transcript they get its title and nothing more. ' +
+      'People who are blind cannot see a video with no sound, and need words or narration to learn what it shows. ' +
+      'People who are deaf-blind read a transcript on a braille display, and anyone can search it for something they remember hearing.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for a text equivalent for every non-text element, sound files and video included. ' +
+      'WCAG 2.0 (2008) gave recordings with only sound or only pictures their own [success criterion](glossary#success-criterion), 1.2.1, at Level A, and let a silent video offer an audio track instead of text. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.2.2', reason: 'Once a recording has sound and pictures together, it needs captions.' },
+      { num: '1.1.1', reason: 'The same idea for images: words that do the job of what people cannot see.' },
+      { num: '1.2.3', reason: 'A video with sound can still show things it never says aloud.' },
+    ],
     fail: {
       caption: 'A podcast episode published as audio and nothing else.',
       live: { Example: EpisodeAlone, keys: PLAYER_KEYS, instruments: ['mock-player'] },
@@ -237,7 +251,7 @@ export const G1_2: readonly CriterionRecord[] = [
       {
         question: 'Does 1.2.1 cover live audio, such as a radio stream?',
         answer:
-          'No. 1.2.1 covers only prerecorded media. Live audio with no picture falls under 1.2.9 Audio-only (Live), which is Level AAA.',
+          'No. 1.2.1 covers only prerecorded media. Live audio with no picture falls under 1.2.9 Audio-only (Live), which is [Level AAA](glossary#level), the strictest level.',
       },
     ],
   },
@@ -249,10 +263,22 @@ export const G1_2: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.2',
     labs: ['captions'],
+    gist: 'Recorded video with sound needs accurate captions: speech, speakers and meaningful sounds.',
     plain:
-      'Prerecorded video with sound needs captions: the dialogue, who is speaking, and the ' +
-      'sounds that carry meaning. Auto-generated captions count only once someone has ' +
-      'corrected them.',
+      'A recorded video with sound needs captions: text on screen, in time with the picture, giving what is said, who says it and the sounds that matter, such as an alarm. ' +
+      'Captions made automatically count only once someone has checked and corrected them.',
+    impact:
+      'People who are deaf or hard of hearing cannot follow a video’s sound track, so without captions they miss what is said and who is saying it. ' +
+      'They also miss sounds that carry meaning, such as a phone ringing or a crowd laughing, which captions write out in brackets.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its top priority, for captions to run in time with any movie or animation. ' +
+      'WCAG 2.0 (2008) made captions for recorded video [success criterion](glossary#success-criterion) 1.2.2, at [Level A](glossary#level), and gave live video its own criterion, 1.2.4. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.2.4', reason: 'Live streams need captions too, written as the words are spoken.' },
+      { num: '1.2.3', reason: 'Captions carry the sound; 1.2.3 covers what only the picture shows.' },
+      { num: '1.2.1', reason: 'Audio with no picture needs a transcript rather than captions.' },
+    ],
     fail: {
       caption: 'Auto-captions, uncorrected.',
       live: { Example: AutoCaptionedBriefing, keys: PLAYER_KEYS, instruments: ['mock-player'] },
@@ -282,7 +308,7 @@ export const G1_2: readonly CriterionRecord[] = [
     },
     procedure: [
       'List every prerecorded video with a sound track on the page, including ones embedded from YouTube or Vimeo.',
-      'Play each video and turn captions on with the CC button. If there is no way to turn them on and none are drawn into the picture, the video fails.',
+      'Play each video and turn captions on with the CC (closed captions) button. If there is no way to turn them on and none are drawn into the picture, the video fails.',
       'Turn the sound off and watch the whole video with captions. Check every line of speech is there and correct, and that you can tell who is speaking.',
       'Check the captions include the sounds that matter, such as [phone rings] or [music stops], and not only speech.',
       'Check each caption appears while its words are spoken and stays on screen long enough to read.',
@@ -316,9 +342,22 @@ export const G1_2: readonly CriterionRecord[] = [
     gist:
       'If a video shows what its soundtrack never says, give that as audio description or text.',
     plain:
-      'If the picture carries information the soundtrack does not, offer that information some ' +
-      'other way — either an audio description track or a text alternative telling the whole ' +
-      'story. Captions do not cover this: they carry what was said, not what was shown.',
+      'If a recorded video shows something its sound track never says, such as an action or text on screen, give that information another way. ' +
+      'Either add audio description, a narrator describing what is shown in the pauses between speech, or offer a text version that tells the whole story, dialogue and action together. ' +
+      'Captions do not cover this, because they carry what is heard, not what is seen.',
+    impact:
+      'People who are blind or have low vision hear the sound track but miss what happens only on screen: an action, a change of scene, text that is never read out. ' +
+      'A sentence like “then you just do this” tells them nothing when “this” is a gesture. ' +
+      'People who find moving pictures hard to follow or understand gain from a description too.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for an audio description of the important information in a video’s picture. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.2.3, at Level A, and accepted a full text alternative in place of audio description at that level. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.2.5', reason: 'At Level AA a text version is no longer enough: the video needs narration.' },
+      { num: '1.2.2', reason: 'Description covers the picture; captions cover the sound.' },
+      { num: '1.3.3', reason: 'Instructions like “press the green button” fail people who cannot see it.' },
+    ],
     fail: {
       caption: 'The soundtrack alone does not carry the demonstration.',
       live: { Example: DemoCaptionsOnly, keys: PLAYER_KEYS, instruments: ['mock-player'] },
@@ -373,7 +412,7 @@ export const G1_2: readonly CriterionRecord[] = [
       {
         question: 'Does a text alternative still pass at Level AA?',
         answer:
-          'No. At Level A, 1.2.3 accepts either audio description or a text alternative. 1.2.5 Audio Description (Prerecorded), Level AA, asks for audio description, so a text alternative alone stops at Level A.',
+          'No. At [Level A](glossary#level), 1.2.3 accepts either audio description or a text alternative. 1.2.5 Audio Description (Prerecorded), Level AA, asks for audio description, so a text alternative alone stops at Level A.',
       },
     ],
   },
@@ -387,8 +426,19 @@ export const G1_2: readonly CriterionRecord[] = [
     labs: ['live-captions'],
     gist: 'A live broadcast must carry captions in real time, as it happens.',
     plain:
-      'Live video with sound needs live captions. Real time, as it happens — a transcript ' +
-      'published afterwards is a different thing and does not satisfy this.',
+      'A live video with sound, such as a webinar or a streamed event, needs live captions: text that shows what is said as it is said. ' +
+      'A transcript published afterwards does not count, because it arrives after the event is over.',
+    impact:
+      'People who are deaf or hard of hearing need captions to follow a live broadcast, such as a webinar or a company meeting, while it happens. ' +
+      'Without them they can read what was said only once a recording is captioned, too late to ask a question or react with everyone else.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for captions to run in time with any movie or animation, but did not mention live video. ' +
+      'WCAG 2.0 (2008) made captions for live video [success criterion](glossary#success-criterion) 1.2.4, at Level AA, one level above captions for recordings. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.2.2', reason: 'The recording of the event needs captions too, corrected before it goes up.' },
+      { num: '1.2.5', reason: 'Captions serve people who cannot hear; blind viewers need the picture described.' },
+    ],
     fail: {
       caption: 'Captions promised for "later today".',
       live: { Example: UncaptionedStream, keys: PLAYER_KEYS, instruments: ['mock-player'] },
@@ -420,7 +470,7 @@ export const G1_2: readonly CriterionRecord[] = [
       'Join a live session and turn captions on. Check captions appear for all of the speech, not only parts of it.',
       'Watch with the sound off for a few minutes. Check you can follow what is said and tell who is saying it.',
       'Check the captions keep up with the speech and do not fall further behind as the session goes on.',
-      'Ask how the captions are made before the next event. A real-time captioner, such as a CART service, has to be booked in advance.',
+      'Ask how the captions are made before the next event. A real-time captioner, such as a CART (Communication Access Realtime Translation) service, has to be booked in advance.',
     ],
     questions: [
       {
@@ -431,7 +481,7 @@ export const G1_2: readonly CriterionRecord[] = [
       {
         question: 'Does a live radio stream need captions under 1.2.4?',
         answer:
-          'No. 1.2.4 covers live audio that comes with video. Live audio with no picture falls under 1.2.9 Audio-only (Live), which is Level AAA.',
+          'No. 1.2.4 covers live audio that comes with video. Live audio with no picture falls under 1.2.9 Audio-only (Live), which is [Level AAA](glossary#level), the strictest level.',
       },
       {
         question: 'Do live captions need to name the speakers?',
@@ -451,9 +501,21 @@ export const G1_2: readonly CriterionRecord[] = [
     gist:
       'Prerecorded video needs a real audio description track: at AA, text alone is not enough.',
     plain:
-      'At AA the text alternative is no longer enough on its own: prerecorded video needs an ' +
-      'actual audio description track, narrating the visual information into the gaps in the ' +
-      'dialogue.',
+      'A recorded video needs audio description: a narrator who describes what is shown, such as actions, scene changes and text on screen, in the pauses between speech. ' +
+      'Unlike 1.2.3 at [Level A](glossary#level), a text version alone is not enough here. ' +
+      'If the sound track already says everything the picture shows, nothing more is needed.',
+    impact:
+      'People who are blind or have low vision follow a video by its sound, so anything shown and never said passes them by: who has walked in, what someone does, the figures on a slide. ' +
+      'Audio description narrates those things in the pauses, so they can watch the same video as everyone else instead of reading a separate document alongside it. ' +
+      'People with cognitive limitations who find it hard to tell what is happening on screen gain from it too.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its top priority, for an audio description of the important information in a video’s picture. ' +
+      'WCAG 2.0 (2008) split that request in two: 1.2.3 accepts a text alternative at Level A, and [success criterion](glossary#success-criterion) 1.2.5 asks for audio description at Level AA. ' +
+      'Both read the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.2.3', reason: 'The Level A version, where a text alternative can stand in for narration.' },
+      { num: '1.2.2', reason: 'Description serves people who cannot see; captions serve people who cannot hear.' },
+    ],
     fail: {
       caption: 'A described transcript, but no described audio track.',
       live: { Example: ReviewTranscriptOnly, keys: PLAYER_KEYS, instruments: ['mock-player'] },
