@@ -2,10 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { feedLink } from '../src/blog/feed';
 import { render, ROUTES } from '../src/entry-server';
 import { routeFor } from '../src/site/routes';
+import { SOURCE_DOMAINS } from './writing';
 
 /**
  * Home as the build writes it (design guide §9.1): the static HTML a reader gets before any
- * script runs. Eight sections in order, every count taken from the corpus.
+ * script runs. The hero, then eight sections in order, every count taken from the corpus.
  */
 
 const home = () => render(routeFor('')!);
@@ -20,6 +21,20 @@ const text = (s: string) =>
     .replaceAll('&gt;', '>');
 const h2s = (html: string) =>
   [...main(html).matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => text(m[1]!));
+
+/** The hero: the first section in main. */
+const hero = (html: string) => {
+  const m = main(html);
+  const at = m.indexOf('<section class="hero"');
+  return m.slice(at, m.indexOf('</section>', at));
+};
+/** The section whose element has this id, up to its close. */
+const section = (html: string, id: string) => {
+  const m = main(html);
+  const at = m.indexOf(`id="${id}"`);
+  return m.slice(at, m.indexOf('</section>', at));
+};
+const lede = (html: string) => text(hero(html).match(/<p class="lede">(.*?)<\/p>/s)![1]!);
 
 describe('the home route', () => {
   it('is published at the site root as the home page', () => {
@@ -48,42 +63,112 @@ describe('the home route', () => {
 });
 
 describe('the home page', () => {
-  it('has one h1, the hero headline', () => {
+  it('has one h1, the hero headline, under the eyebrow', () => {
     const html = main(home().html);
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(text(html.match(/<h1[^>]*>(.*?)<\/h1>/)![1]!)).toBe('Every WCAG criterion, shown.');
+    expect(text(html.match(/<h1[^>]*>(.*?)<\/h1>/)![1]!)).toBe('Build websites everyone can use');
+    expect(text(hero(home().html))).toContain('Web accessibility, explained');
   });
 
-  it('says up front that this is an encyclopedia of WCAG 2.2, not a colour tool', () => {
-    const hero = text(main(home().html).match(/<div class="txt">(.*?)<\/div>/)![1]!);
-    expect(hero).toContain('The WCAG 2.2 encyclopedia');
-    expect(hero).toContain('Web Content Accessibility Guidelines');
-    expect(hero).toContain('all 55 Level A and AA success criteria');
+  it('opens by saying what web accessibility and WCAG are, before any jargon', () => {
+    const first = lede(home().html);
+    expect(first).toMatch(/^Web accessibility means /);
+    // WCAG is spelt out the first time it appears.
+    expect(first).toContain('Web Content Accessibility Guidelines (WCAG)');
+    expect(first.indexOf('WCAG')).toBe(first.indexOf('(WCAG)') + 1);
+    for (const term of [
+      /success criteri/i,
+      /\bLevel\b/,
+      /\bAAA?\b/,
+      /conformance/i,
+      /principle/i,
+      /assistive technology/i,
+      /screen reader/i,
+      /\bARIA\b/,
+    ]) {
+      expect(first, String(term)).not.toMatch(term);
+    }
   });
 
-  it('renders the eight sections in order, the lab retitled', () => {
+  it('gives the WHO figure and links the WHO fact sheet as its source', () => {
+    expect(lede(home().html)).toContain('about one in six people worldwide');
+    expect(hero(home().html)).toContain(
+      'href="https://www.who.int/news-room/fact-sheets/detail/disability-and-health"',
+    );
+  });
+
+  it('cites only sources on the writing standard’s allowed domains', () => {
+    const external = [...main(home().html).matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]!);
+    expect(external.length).toBeGreaterThan(0);
+    for (const href of external) {
+      const host = new URL(href).hostname;
+      expect(SOURCE_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`)), href).toBe(true);
+    }
+  });
+
+  it('says what the site does, with the count from the corpus', () => {
+    expect(lede(home().html)).toContain('the 55 checks');
+    expect(lede(home().html)).toContain('broken and then fixed');
+  });
+
+  it('points the hero buttons at Start here and the index', () => {
+    const html = hero(home().html);
+    expect(html).toMatch(/<a class="btn p" href="#start">Start here/);
+    expect(html).toMatch(/<a class="btn o" href="criteria\/">Browse all 55 criteria/);
+  });
+
+  it('holds no colour check in the hero, and keeps one lower down with the pairs', () => {
+    expect(hero(home().html)).not.toContain('class="chk');
+    const pairs = section(home().html, 'pairs');
+    expect(pairs).toContain('id="hc"');
+    expect(pairs).toContain('aria-label="Text colour hex code"');
+    expect(text(pairs)).toContain('Check a colour pair');
+  });
+
+  it('renders the sections in the agreed order', () => {
     expect(h2s(home().html)).toEqual([
-      'Check a colour pair',
-      'Done well, done badly',
+      'What is WCAG?',
+      'Start here',
       'Four principles',
-      'The index',
       'Try it: fade the text',
-      'Three contrast thresholds',
+      'Done well, done badly',
+      'The index',
       'New in 2.2',
       'This site meets the criteria it explains.',
     ]);
   });
 
-  it('gives the hero stats from the corpus', () => {
-    const stats = text(main(home().html).match(/<ul class="mini"[^>]*>(.*?)<\/ul>/)![1]!);
-    expect(stats).toBe('55criteria31at Level A24at Level AA6new in 2.2');
+  it('explains WCAG in four cards, with counts from the corpus', () => {
+    const basics = section(home().html, 'wcag');
+    const cards = [...basics.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => text(m[1]!));
+    expect(cards).toEqual([
+      'A success criterion is one check',
+      'Levels A, AA and AAA',
+      'AA is the usual target',
+      'Laws point to WCAG',
+    ]);
+    const t = text(basics);
+    expect(t).toContain('success criteria, the testable checks a web page has to pass');
+    expect(t).toContain('31 at Level A and 24 at Level AA');
   });
 
-  it('links the primary call to action to All criteria and the secondary to the principles', () => {
-    const html = main(home().html);
-    expect(html).toMatch(/<a class="btn p" href="criteria\/">Browse all 55 criteria/);
-    expect(html).toMatch(/<a class="btn o" href="#principles">Start with the four principles<\/a>/);
-    expect(html).toMatch(/<section class="band" id="principles"/);
+  it('starts the learning path with its six criteria in order, each with what it teaches', () => {
+    const start = section(home().html, 'start');
+    const steps = [...start.matchAll(/<li><a href="([^"]+)"[^>]*>(.*?)<\/a><\/li>/g)];
+    expect(steps.map((s) => s[1])).toEqual([
+      'criteria/1.1.1/',
+      'criteria/1.4.3/',
+      'criteria/2.1.1/',
+      'criteria/2.4.7/',
+      'criteria/1.3.1/',
+      'criteria/3.3.2/',
+    ]);
+    expect(text(steps[0]![2]!)).toContain('1.1.1');
+    expect(text(steps[0]![2]!)).toContain('Non-text Content');
+    for (const s of steps) {
+      const line = s[2]!.match(/<p>(.*?)<\/p>/)?.[1];
+      expect(line, s[1]).toBeTruthy();
+    }
   });
 
   it('makes each principle card one link to All criteria filtered to it, marked by its number', () => {
@@ -98,22 +183,24 @@ describe('the home page', () => {
     expect(counts).toEqual(['20 criteria', '20 criteria', '13 criteria', '2 criteria']);
     const marks = cards.map((c) => text(c[3]!.match(/<span class="mark">(.*?)<\/span>/)![1]!));
     expect(marks).toEqual(['1', '2', '3', '4']);
-    for (const card of cards) {
-      expect(card[3]).not.toContain('class="shape"');
-      expect(card[3]).not.toContain('class="n"');
-    }
+  });
+
+  it('says who each principle helps', () => {
+    const taglines = [
+      ...section(home().html, 'principles').matchAll(/<h3>.*?<\/h3><p>(.*?)<\/p>/g),
+    ].map((m) => text(m[1]!));
+    expect(taglines).toHaveLength(4);
+    for (const t of taglines) expect(t).toMatch(/^Helps /);
   });
 
   it('says the principle grouping is carried by colour and number', () => {
     const html = main(home().html);
     const intro = text(html.slice(html.indexOf('id="principles"'), html.indexOf('<ul class="princ"')));
     expect(intro).toContain('Each principle has a colour and a number here');
-    expect(intro).not.toContain('shape');
   });
 
   it('shows six index cards and a link to all 55', () => {
-    const html = main(home().html);
-    const index = html.slice(html.indexOf('id="index"'), html.indexOf('id="lab"'));
+    const index = section(home().html, 'index');
     expect(index.match(/<li><a class="surf"/g)).toHaveLength(6);
     expect(index).toContain('Showing 6 of 55 criteria.');
     expect(index).toMatch(/<a class="btn o" href="criteria\/">See all 55 criteria<\/a>/);
@@ -133,16 +220,10 @@ describe('the home page', () => {
     ]);
   });
 
-  it('calls the contrast requirements thresholds, never rules', () => {
-    const html = text(main(home().html));
-    expect(html).toContain('Three contrast thresholds');
-    expect(html).not.toMatch(/contrast rules/i);
-    for (const ratio of ['4.5 : 1', '7 : 1', '3 : 1']) expect(html).toContain(ratio);
-  });
-
-  it('labels the 1.4.6 threshold AAA and outside the index, and never links to it', () => {
+  it('leaves the three contrast thresholds to the colour check page', () => {
     const t = text(main(home().html));
-    expect(t).toContain('1.4.6 · Level AAA, not in the index');
+    expect(t).not.toContain('Three contrast thresholds');
+    expect(t).not.toMatch(/contrast rules/i);
     expect(home().html).not.toContain('criteria/1.4.6/');
   });
 

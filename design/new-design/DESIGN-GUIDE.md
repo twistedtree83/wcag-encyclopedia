@@ -209,7 +209,6 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 | `--sp` | 100px | Space above each section (×0.72 under 900px) |
 | `--gap` | 18px | Gap between cards in every grid |
 | `--pad` | 28px | Padding inside cards |
-| `--hero-gap` | 32px | Gap between the home hero's text and the colour check |
 
 **Grids**
 
@@ -484,14 +483,19 @@ Logo and a one-line description, then three link columns: Principles, Tools and 
 
 Sections, in order:
 
-1. Hero with the colour check
-2. Done well, done badly
-3. Four principles
-4. The index: filters and six cards, then "See all 55 criteria"
-5. Demo of the week
-6. Three contrast rules
-7. New in 2.2
-8. The pledge
+Written for the newcomer (ADR 0008): the first screen explains, and nothing on it measures.
+
+1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a lede that says what web accessibility and WCAG are, with the WHO figure (about one in six people worldwide) linked to its fact sheet, and buttons to Start here and All criteria. No colour check.
+2. What is WCAG?: four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
+3. Start here: the learning path's six criteria in path order, each with a line on what it teaches.
+4. Four principles: each card says who the principle helps.
+5. Try it: fade the text
+6. Done well, done badly, with the colour check above the pairs it loads
+7. The index: filters and six cards, then "See all 55 criteria"
+8. New in 2.2
+9. The pledge
+
+Every count comes from the corpus. The three contrast thresholds are on the colour check page (§9.2). The screenshots below show the earlier order.
 
 | Dark | Light | Phone |
 |---|---|---|
@@ -505,7 +509,8 @@ Sections, in order:
 2. The wide checker
 3. Done well, done badly
 4. What the numbers mean
-5. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
+5. Three contrast thresholds: 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its ratio
+6. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
 
 URL parameters `?fg=` and `?bg=` preload a pair.
 
@@ -653,7 +658,7 @@ Default (dark) values. Light-theme overrides are in [section 3](#3-colour).
 | | `--lede` `--body` `--small` `--eye` | `20px` `18px` `15px` `16px` |
 | | `--lh` `--hlh` `--hls` | `1.6` `1` `-.02em` |
 | Layout | `--maxw` `--gut` `--sp` | `1240px` `56px` `100px` |
-| | `--gap` `--pad` `--hero-gap` | `18px` `28px` `32px` |
+| | `--gap` `--pad` | `18px` `28px` |
 | Shape | `--rad` `--rad-sm` `--rad-btn` `--rad-chip` `--rad-badge` | `28px` `12px` `999px` `999px` `6px` |
 | | `--bwid` | `1.5px` |
 | Buttons | `--btn-h` `--btn-px` `--btn-w` | `55px` `24px` `500` |

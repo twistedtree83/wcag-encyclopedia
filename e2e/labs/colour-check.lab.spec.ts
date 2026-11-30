@@ -46,7 +46,7 @@ labCases([
     said: COLOUR_SAID,
   },
   {
-    name: 'the hero colour check on Home',
+    name: 'the colour check on Home',
     id: 'colour-check',
     url: '/',
     lab: '#hc',

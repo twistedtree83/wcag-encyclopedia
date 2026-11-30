@@ -21,9 +21,11 @@ describe('what a success criterion is', () => {
     expect(said.indexOf(DEFINITION)).toBeLessThan(said.indexOf('Each one in a sentence'));
   });
 
-  it('is said the same way on Home and in the footer', () => {
-    expect(lede(page(''))).toContain(`Level A and AA success criteria, ${DEFINITION}`);
-    expect(footer(page(''))).toContain(`Level A and AA success criteria, ${DEFINITION}`);
+  it('is said the same way on Home, under What is WCAG?, and in the footer', () => {
+    const html = page('');
+    const wcag = text(html.slice(html.indexOf('id="wcag"'), html.indexOf('</section>', html.indexOf('id="wcag"'))));
+    expect(wcag).toContain(`success criteria, ${DEFINITION}`);
+    expect(footer(html)).toContain(`Level A and AA success criteria, ${DEFINITION}`);
   });
 
   it('shows each criterion broken and then fixed, in all three places', () => {

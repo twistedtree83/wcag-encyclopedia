@@ -119,6 +119,9 @@ any subdomain of one:
 - **Law and regulators**: EU law and the Commission (`europa.eu`), UK legislation and
   guidance (`gov.uk`), the US Department of Justice, Access Board, Section 508, eCFR and
   Federal Register, and Canada's federal law and guidance.
+- **Health statistics**: the World Health Organization (`who.int`), for how many people live
+  with a disability. Home's figure, about one in six people worldwide, cites its "Disability"
+  fact sheet.
 - **Browser and assistive-technology vendors**: Mozilla (MDN), Apple, Microsoft, Chromium and
   Chrome, WebKit, Google's Android and support documentation, NV Access (NVDA), Freedom
   Scientific (JAWS).
