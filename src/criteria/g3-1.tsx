@@ -62,9 +62,23 @@ export const G3_1: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '3.1',
     labs: ['page-language'],
+    gist: 'Every page must say in its code which language its text is written in, such as English.',
     plain:
-      'Declare the page’s language in the markup. It is what tells a screen reader which voice ' +
-      'and pronunciation rules to use, and what lets a browser offer to translate.',
+      'Every page has to say in its code which language it is written in, with a lang attribute on its html element, such as lang="en" for English. ' +
+      'A [screen reader](glossary#screen-reader), software that reads the page aloud, uses it to pick the right voice and pronunciation, and browsers use it to show the text correctly. ' +
+      'When a page mixes languages, lang names the one used most.',
+    impact:
+      'People who are blind or have low vision hear the page through a screen reader, and many people who find reading hard, including some with learning disabilities, have text read aloud by text-to-speech software. ' +
+      'When the page does not say its language, the software has to guess, and English read with French pronunciation rules is close to impossible to follow. ' +
+      'People who rely on captions gain too, because a media player needs the language to show captions correctly.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked authors to name the main language of each document, but only at its lowest priority. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 3.1.1 and raised it to [Level A](glossary#level), the minimum every page must meet. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '3.1.2', reason: 'A passage in another language needs its own lang inside the page.' },
+      { num: '1.3.1', reason: 'Like the language, headings and lists help only when they are in the code.' },
+    ],
     fail: {
       caption: 'No language declared.',
       live: { Example: PageWithoutLang, keys: READ_KEYS, instruments: ['voice-log'] },
@@ -133,10 +147,23 @@ export const G3_1: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '3.1',
     labs: ['parts-language'],
+    gist: 'A passage in a different language from the rest of the page must name its language in the code.',
     plain:
-      'Passages in another language need their own lang attribute, so a screen reader switches ' +
-      'voice for them. Proper names and words that have been absorbed into the surrounding ' +
-      'language are exempt.',
+      'When a passage or phrase is in a different language from the rest of the page, its code has to say so with a lang attribute of its own, such as lang="fr" on a French quotation in an English page. ' +
+      'A [screen reader](glossary#screen-reader), software that reads the page aloud, then switches to the right voice for it and back again after. ' +
+      'Proper names, technical terms and words that have become part of the surrounding language, such as rendezvous in English, need nothing.',
+    impact:
+      'People who are blind or have low vision hear the page through a screen reader, and many people who find reading hard have it read aloud by text-to-speech software. ' +
+      'When a French quotation is not marked, it is read with English pronunciation rules, and they cannot tell what it said or whether they misheard. ' +
+      'People who rely on captions gain too, because marked passages let captions show where the language of a soundtrack changes.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked authors to mark every change of language in a document’s text and captions, at its highest priority. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 3.1.2 but moved it to [Level AA](glossary#level), and left out proper names, technical terms and words of no clear language. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '3.1.1', reason: 'The page’s main language comes first, and each part is marked against it.' },
+      { num: '1.2.2', reason: 'Speech in a video needs captions, whatever language it is in.' },
+    ],
     fail: {
       caption: 'A French quotation read with an English voice.',
       live: { Example: PhraseUnmarked, keys: READ_KEYS, instruments: ['voice-log'] },

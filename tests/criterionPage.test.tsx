@@ -138,14 +138,16 @@ describe('the anatomy', () => {
   it('puts How to test and Common questions between the demos and the labs on 4.1.2 and 4.1.3', () => {
     for (const num of ['4.1.2', '4.1.3']) {
       expect(h2s(page(num))).toEqual([
+        'Why it matters',
         'Broken, then fixed',
         'What changed in the code',
         'Watch it happen',
         'How to test',
         'Common questions',
+        'Where it came from',
         'Try it yourself',
         ...(postsAbout(num, POSTS).length ? ['Further reading'] : []),
-        'Also in guideline 4.1',
+        'See also',
       ]);
     }
   });

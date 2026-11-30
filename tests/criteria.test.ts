@@ -534,6 +534,18 @@ describe('guideline 2.4, rewritten for the newcomer (#109)', () => {
   );
 });
 
+describe('guidelines 3.1 and 4.1, rewritten for the newcomer (#111)', () => {
+  it.each(
+    CORPUS.filter((c) => c.guideline === '3.1' || c.guideline === '4.1').map(
+      (c) => [c.num, c] as const,
+    ),
+  )('%s has an impact, a history and see also', (_num, record) => {
+    expect(record.impact).toBeTruthy();
+    expect(record.history).toBeTruthy();
+    expect(record.seeAlso?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+});
+
 describe('see also', () => {
   // Two or three criteria a record names as related, each with a reason (CONTEXT.md, #100).
   const base = criterion('1.1.1')!;
