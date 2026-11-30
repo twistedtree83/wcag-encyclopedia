@@ -162,10 +162,19 @@ test.describe('layout, per the design guide', () => {
     expect(good.y).toBe(bad.y);
     expect(good.x).toBeGreaterThan(bad.x);
 
-    const tops = await page
+    // 1.4.3's see-also holds three cards (spec #98 replaced the six computed "Also in this
+    // guideline" cards with two or three curated ones): three up is one row, three columns.
+    const cards = await page
       .locator('ul.grid > li')
-      .evaluateAll((lis) => lis.map((li) => Math.round(li.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(2); // six cards, three per row
+      .evaluateAll((lis) =>
+        lis.map((li) => {
+          const r = li.getBoundingClientRect();
+          return { top: Math.round(r.top), left: Math.round(r.left) };
+        }),
+      );
+    expect(cards).toHaveLength(3);
+    expect(new Set(cards.map((c) => c.top)).size).toBe(1);
+    expect(new Set(cards.map((c) => c.left)).size).toBe(3);
   });
 
   test('at 390px everything stacks in one column with no sideways scroll', async ({ page }) => {

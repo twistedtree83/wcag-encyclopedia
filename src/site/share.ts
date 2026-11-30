@@ -169,18 +169,18 @@ function postCard(slug: string | undefined): ShareCard {
 
 const SITE_CARD: ShareCard = {
   file: 'share/site.png',
-  alt: `Share card: ${SITE_NAME}. Every WCAG criterion, shown: all ${EXPECTED_TOTAL} Level A and AA criteria of WCAG 2.2, under its four principles`,
+  alt: `Share card: ${SITE_NAME}. Build websites everyone can use: the ${EXPECTED_TOTAL} Level A and AA criteria of WCAG 2.2, in plain language, under its four principles`,
   tree: frame(
     box(
       { flexDirection: 'column' },
       box(
         { ...HEADING, fontSize: 92, flexDirection: 'column' },
-        box({}, 'Every WCAG criterion,'),
-        box({ color: C['accent-text'], marginTop: 8 }, 'shown.'),
+        box({}, 'Build websites'),
+        box({ color: C['accent-text'], marginTop: 8 }, 'everyone can use.'),
       ),
       box(
         { fontSize: 34, lineHeight: 1.4, color: C['ink-2'], marginTop: 32, maxWidth: 980 },
-        `All ${EXPECTED_TOTAL} Level A and AA criteria of WCAG 2.2, in plain language, shown broken and then fixed.`,
+        `The ${EXPECTED_TOTAL} Level A and AA criteria of WCAG 2.2, in plain language, shown broken and then fixed.`,
       ),
     ),
     box(

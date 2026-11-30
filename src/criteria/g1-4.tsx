@@ -660,9 +660,9 @@ export const G1_4: readonly CriterionRecord[] = [
       'The 4.5:1 minimum is set for eyesight of about 20/40, a loss of sharpness typical at around age 80, so that people can read the text without software that boosts contrast. ' +
       'Because the ratio measures lightness, not hue, it also works for the few people who see no colour at all.',
     history:
-      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked for enough contrast between text and its background in May 1999, but gave no number to measure and made it the lowest priority for text. ' +
-      'WCAG 2.0 made it [success criterion](glossary#success-criterion) 1.4.3 in December 2008, with the first number to measure: 4.5:1, at [Level AA](glossary#level). ' +
-      'WCAG 2.1 left it unchanged in June 2018 and added 1.4.11 for icons, field borders and focus rings, and it reads the same in WCAG 2.2.',
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for enough contrast between text and its background, but gave no number to measure and made it the lowest priority for text. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.4.3, with the first number to measure: 4.5:1, at [Level AA](glossary#level). ' +
+      'WCAG 2.1 (2018) left it unchanged and added 1.4.11 for icons, field borders and focus rings, and it reads the same in WCAG 2.2.',
     seeAlso: [
       { num: '1.4.11', reason: 'Icons, field borders and focus rings need contrast too, at 3:1.' },
       { num: '1.4.1', reason: 'Strong contrast still fails if colour alone carries the meaning.' },

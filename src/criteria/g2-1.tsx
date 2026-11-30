@@ -179,11 +179,11 @@ export const G2_1: readonly CriterionRecord[] = [
     impact:
       'People who are blind cannot use a mouse, which needs eye and hand to work together, so they use the keyboard, often with a [screen reader](glossary#screen-reader) reading the page aloud. ' +
       'People with low vision can lose track of the pointer on screen, and some people with hand tremors find a mouse so hard to use that they rely on the keyboard. ' +
-      '[Voice control](glossary#voice-control), on-screen keyboards and switches worked by breath, called sip-and-puff, all operate a page by sending it keystrokes. ' +
-      'A control the keyboard cannot reach, such as a menu that opens only on mouse hover, is out of reach for all of them.',
+      'Many of the tools that stand in for a mouse operate a page by sending it keystrokes: on-screen keyboards, switches worked by breath, called sip-and-puff, and often [voice control](glossary#voice-control). ' +
+      'A control the keyboard cannot reach, such as a menu that opens only on mouse hover, is out of reach for anyone who relies on the keyboard.',
     history:
-      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 for scripts and interface elements to work with any input device, not only a mouse. ' +
-      'WCAG 2.0 made that [success criterion](glossary#success-criterion) 2.1.1, at [Level A](glossary#level), in December 2008, and named the keyboard as the device everything must work from. ' +
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for scripts and interface elements to work with any input device, not only a mouse. ' +
+      'WCAG 2.0 (2008) made that [success criterion](glossary#success-criterion) 2.1.1, at [Level A](glossary#level), and named the keyboard as the device everything must work from. ' +
       'It reads the same in WCAG 2.1 and 2.2.',
     seeAlso: [
       { num: '2.4.7', reason: 'Reaching every control is half the job; people also need to see where focus is.' },

@@ -3,6 +3,8 @@ import { feedLink } from '../src/blog/feed';
 import { render, ROUTES } from '../src/entry-server';
 import { routeFor } from '../src/site/routes';
 import { SOURCE_DOMAINS } from './writing';
+import { GLOSSARY } from '../src/glossary/glossary';
+import { TERM_WORDS } from '../src/glossary/terms';
 
 /**
  * Home as the build writes it (design guide §9.1): the static HTML a reader gets before any
@@ -190,7 +192,7 @@ describe('the home page', () => {
       ...section(home().html, 'principles').matchAll(/<h3>.*?<\/h3><p>(.*?)<\/p>/g),
     ].map((m) => text(m[1]!));
     expect(taglines).toHaveLength(4);
-    for (const t of taglines) expect(t).toMatch(/^Helps /);
+    for (const t of taglines) expect(t).toMatch(/\bpeople (who|with)\b/);
   });
 
   it('says the principle grouping is carried by colour and number', () => {
@@ -225,6 +227,64 @@ describe('the home page', () => {
     expect(t).not.toContain('Three contrast thresholds');
     expect(t).not.toMatch(/contrast rules/i);
     expect(home().html).not.toContain('criteria/1.4.6/');
+  });
+
+  it('names a deaf reader in the lede, beside the blind and keyboard examples', () => {
+    expect(lede(home().html)).toContain('who read captions instead of listening');
+  });
+
+  it('gives the laws card the current US and European standards, each with its source', () => {
+    const basics = section(home().html, 'wcag');
+    const laws = basics.slice(basics.indexOf('Laws point to WCAG'));
+    expect(text(laws)).toContain(
+      'The 2024 US rule for state and local government websites names WCAG 2.1 Level AA. ' +
+        'Europe’s standard, EN 301 549, used WCAG 2.1 Level AA until its 2026 edition moved to 2.2. ' +
+        'A page that meets 2.2 at Level AA also meets 2.1.',
+    );
+    // The US rule, EN 301 549 V4.1.1, and W3C's statement that 2.2 is backwards compatible.
+    expect(laws).toContain('href="https://www.ada.gov/resources/2024-03-08-web-rule/"');
+    expect(laws).toContain('href="https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/"');
+    expect(laws).toMatch(
+      /<a href="https:\/\/www\.w3\.org\/WAI\/standards-guidelines\/wcag\/faq\/#parsing411">A page that meets 2\.2 at Level AA also meets 2\.1\.?<\/a>/,
+    );
+  });
+
+  it('says who the Operable and Robust principles help, in the owner’s words', () => {
+    const t = text(section(home().html, 'principles'));
+    expect(t).toContain(
+      'Makes every control work for people who use a keyboard, their voice or a switch instead of a mouse, and for people who need more time.',
+    );
+    expect(t).toContain(
+      'Helps people who use assistive technology, such as a screen reader that reads the page aloud. Those tools can only pass on what the code says.',
+    );
+  });
+
+  it('links the first use of every glossary term it uses, once, outside other links and headings', () => {
+    // A term inside a link (a card that is one link) or a heading cannot carry a link, so its
+    // first use elsewhere is the one linked. TERM_WORDS says which words mean which entry.
+    const html = main(home().html)
+      .replace(/<h[1-6][^>]*>.*?<\/h[1-6]>/gs, ' ')
+      .replace(/<a href="glossary\/#([a-z0-9-]+)">(.*?)<\/a>/g, '\u0000$1\u0001$2\u0000')
+      .replace(/<a\b[^>]*>.*?<\/a>/gs, ' ');
+    const seen = new Set<string>();
+    let before = '';
+    for (const part of html.split('\u0000')) {
+      const [id, words] = part.split('\u0001');
+      if (words === undefined) {
+        before += text(part);
+        continue;
+      }
+      expect(GLOSSARY.map((e) => e.id), id).toContain(id);
+      expect(seen.has(id!), `${id} linked twice`).toBe(false);
+      const pattern = TERM_WORDS[id!];
+      if (pattern) expect(pattern.test(before), `${id} used before its link`).toBe(false);
+      seen.add(id!);
+      before += text(words);
+    }
+    for (const [id, pattern] of Object.entries(TERM_WORDS))
+      if (pattern.test(before)) expect(seen, `${id} used and never linked`).toContain(id);
+    for (const id of ['wcag', 'success-criterion', 'level', 'principle', 'contrast-ratio', 'screen-reader'])
+      expect(seen).toContain(id);
   });
 
   it('marks Home current in the main nav', () => {

@@ -172,8 +172,8 @@ export const G1_3: readonly CriterionRecord[] = [
       'When that structure is only drawn on screen, they hear one long run of text, and in a table they cannot tell which row and column header each value belongs to. ' +
       'People who are deaf-blind and read the page on a braille display lose the same information, and so does anyone who swaps the site’s styles for their own.',
     history:
-      'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked in May 1999 for headings, lists and table headers to be marked up properly, and for each label to be tied to its form control. ' +
-      'WCAG 2.0 brought those requests together as [success criterion](glossary#success-criterion) 1.3.1, at [Level A](glossary#level), in December 2008. ' +
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for headings, lists and table headers to be marked up properly, and for each label to be tied to its form control. ' +
+      'WCAG 2.0 (2008) brought those requests together as [success criterion](glossary#success-criterion) 1.3.1, at [Level A](glossary#level). ' +
       'It reads the same in WCAG 2.1 and 2.2.',
     seeAlso: [
       { num: '1.3.2', reason: 'Structure in the code also needs a reading order that makes sense.' },
@@ -231,10 +231,11 @@ export const G1_3: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A recipe’s steps are an ol element, and the CSS hides the browser’s numbers and draws its own in circles. Does it pass 1.3.1?',
+        'A recipe’s steps are an ol element. The CSS sets list-style: none and draws each number in a circle with a CSS counter, so no number is typed into the text. Does it pass 1.3.1?',
       answer:
-        'The list is in the markup, so a screen reader still announces a list and how many steps it holds. ' +
-        'CSS can change how structure looks as long as the elements underneath stay real.',
+        'The list is in the markup, so a screen reader announces a list and how many steps it holds; the counter only changes how the numbers look. ' +
+        'Safari with VoiceOver drops list semantics from a list set to list-style: none unless it finds another marker, such as the counter’s text, so a Mac tester may hear no list. ' +
+        'Either way it passes, because 1.3.1 asks for the structure in the code, and it is there.',
       verdict: 'pass',
     },
     procedure: [

@@ -109,6 +109,16 @@ describe('the share cards', () => {
     expect(text(shareCard(route('criteria/3.3.8/')).tree)).toContain('Understandable');
   });
 
+  it('give the site card the site’s real scope: the Level A and AA criteria, not every criterion (#123)', () => {
+    const text = (node: CardNode | string): string =>
+      typeof node === 'string' ? node : node.children.map(text).join(' ');
+    const site = shareCard(route(''));
+    for (const said of [text(site.tree), site.alt]) {
+      expect(said).not.toMatch(/every WCAG criterion/i);
+      expect(said).toContain('55 Level A and AA criteria of WCAG 2.2');
+    }
+  });
+
   it('meet 4.5:1 for every piece of text, by the contrast engine', () => {
     for (const r of ROUTES) {
       expect(cardContrastProblems(shareCard(r).tree), r.path || 'home').toEqual([]);
