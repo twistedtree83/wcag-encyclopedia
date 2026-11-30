@@ -39,6 +39,23 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   step. To raise it, rebuild, read the size the failure names, and set `jsBytes` just above it in
   the same pull request, saying in its description what grew and why it is worth the bytes. A
   new runtime dependency is not a reason (docs/PRD-seo.md S-03).
+- **Record prose stays in the HTML** (ADR 0009). The client needs only this from a record:
+  `num`, `name`, `level`, `guideline` and `since` (cards, facts, filters, pager); the
+  restatement `plain` (the index filter searches it, with the fail caption); both examples with
+  their captions and live versions, the diff, `demos` and `labs` (rendered and operated on the
+  page; index cards and Home show captions); each see-also `num` (the card is built from the
+  target record); and the quick check's `verdict` (the page writes "Passes 1.4.3"). Everything
+  else is read only by the prerender step: `gist` (the description), `impact`, `history`,
+  `procedure`, `questions`, the quick check's `question` and `answer`, and see-also `reason`s.
+  The `keepProseOut` plugin (`src/criteria/serverProse.ts`) stubs those in the client build of
+  each `src/criteria/g*.tsx` (`'-'` for a string, `[]` for a list, so the page draws the same
+  sections), and the page renders them inside `Prose` (`src/components/Prose.tsx`), which the
+  client entry fills with the server's HTML before `hydrateRoot`. So **adding or rewriting a
+  record's impact, history, gist, test procedure, common questions, quick check or see-also
+  reasons does not grow the bundle**; only the restatement, captions, examples and diffs do.
+  New record prose the page shows goes in a `Prose` with a key unique on the page, and its field
+  in `STUB` or `NESTED` there; e2e/bundle.spec.ts fails if any of it reaches `dist/assets`, and
+  e2e/criterion-page.spec.ts checks the learning-path pages keep it through hydration.
 - The prerender step rewrites `./assets/` to `../` repeated once per directory level, so the
   relative base works at any depth and under the GitHub Pages sub-path.
 - **Canonical tag and crawl files** (ADR 0006). The only absolute addresses the site writes are
