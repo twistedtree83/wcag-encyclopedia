@@ -6,6 +6,7 @@ import { BlogPage } from '../pages/BlogPage';
 import { ColourCheckPage } from '../pages/ColourCheckPage';
 import { CriteriaPage } from '../pages/CriteriaPage';
 import { CriterionPage } from '../pages/CriterionPage';
+import { GlossaryPage } from '../pages/GlossaryPage';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PostPage } from '../pages/PostPage';
@@ -58,6 +59,8 @@ function Page({ route, post }: { route: Route; post: Post | undefined }) {
       return <CriteriaPage />;
     case 'criterion':
       return <CriterionPage record={recordFor(route)} posts={POSTS} />;
+    case 'glossary':
+      return <GlossaryPage />;
     case 'home':
       return <HomePage />;
     case 'not-found':

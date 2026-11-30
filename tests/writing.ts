@@ -387,3 +387,19 @@ export function recordProse(record: object): string[] {
   walk(questions);
   return out;
 }
+
+/** A glossary definition is one or two sentences (docs/WRITING.md, "Glossary entries"). */
+export const GLOSSARY_SENTENCES = 2;
+
+/** The prose of the glossary (CONTEXT.md "Glossary"): each entry's term, then its definition. */
+export function glossaryProse(entries: readonly { term: string; definition: string }[]): string[] {
+  return entries.flatMap(({ term, definition }) => [term, definition]);
+}
+
+/**
+ * How many sentences a passage holds: a full stop, question or exclamation mark ends one only
+ * when a space or the end follows, so "WCAG 2.2" and "4.5:1" are not split.
+ */
+export function sentences(text: string): number {
+  return text.trim().split(/(?<=[.!?]["”’)]?)\s+/).filter(Boolean).length;
+}

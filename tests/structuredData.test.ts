@@ -51,6 +51,7 @@ describe('fixed pages below home', () => {
     ['criteria/', 'Criteria'],
     ['colour-check/', 'Colour check'],
     ['about/', 'About'],
+    ['glossary/', 'Glossary'],
   ])('%s carries only a BreadcrumbList: Home, then the page', (path, name) => {
     const markup = structuredData(route(path), DATES);
     expect(blocks(markup).map((b) => b['@type'])).toEqual(['BreadcrumbList']);
