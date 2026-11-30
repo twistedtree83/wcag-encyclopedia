@@ -179,11 +179,25 @@ export const G2_2: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.2',
     labs: ['session-timeout'],
-    gist: 'A time limit must let the reader turn it off, lengthen it, or ask for more time.',
+    gist: 'A time limit must let people turn it off, make it longer, or ask for more time.',
     plain:
-      'If something is on a timer, the reader must be able to turn it off, adjust it to at ' +
-      'least ten times the default, or extend it — with at least twenty seconds’ warning and a ' +
-      'simple action to get more time. Real-time events and hard security limits are exempt.',
+      'When a page sets a time limit, such as a session that signs you out, people must be able to turn it off, make it at least ten times longer, or ask for more time. ' +
+      'Asking for more time means a warning at least 20 seconds before the end and one simple action, such as pressing a button, that works at least ten times over. ' +
+      'Live events such as auctions, limits that more time would make pointless, and limits over 20 hours are exempt.',
+    impact:
+      'People with physical disabilities often need more time to type and react, and people with low vision need more time to find things on screen and read them. ' +
+      'People who are blind and use a [screen reader](glossary#screen-reader), software that reads the page aloud, need time to learn the layout and find the controls, and people with cognitive, language or learning disabilities need more time to read and understand. ' +
+      'Deaf people whose first language is sign language may be reading the page in their second language. ' +
+      'A limit they cannot change can shut any of them out of a task, such as an application form that signs them out before they finish.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked only that pages not refresh or redirect themselves on a timer. ' +
+      'WCAG 2.0 (2008) widened that into [success criterion](glossary#success-criterion) 2.2.1, at [Level A](glossary#level), covering any time limit and letting people turn it off, adjust it or extend it. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.2.2', reason: 'Content that moves on its own sets a reading limit too, and needs a pause control.' },
+      { num: '4.1.3', reason: 'A warning that time is running out has to reach screen reader users too.' },
+      { num: '3.3.8', reason: 'If time runs out, signing back in must not depend on a memory test.' },
+    ],
     fail: {
       caption: 'Session ends without warning, taking the form with it.',
       live: { Example: ExpiringForm, ...SESSION_LIVE },
@@ -258,12 +272,24 @@ export const G2_2: readonly CriterionRecord[] = [
     demos: ['autoplay-2-2-2'],
     labs: ['stop-carousel'],
     gist:
-      'Anything that moves, scrolls or updates by itself for over five seconds needs a pause control.',
+      'Anything that moves or updates by itself for over five seconds must let people pause or stop it.',
     plain:
-      'Anything that moves, blinks, scrolls, or auto-updates for more than five seconds needs a ' +
-      'way to pause, stop, or hide it — provided it runs alongside other content. Motion in the ' +
-      'periphery is genuinely disabling for people with ADHD, vestibular disorders, or low ' +
-      'vision using magnification.',
+      'Anything that starts moving, blinking or scrolling on its own beside other content, and keeps going for more than five seconds, needs a control to pause, stop or hide it. ' +
+      'Content that updates on its own beside other content, such as live scores, needs a control to pause, stop or hide it, or to choose how often it updates. ' +
+      'Movement or updates that are essential to the activity are exempt.',
+    impact:
+      'Something that moves or blinks beside what you are reading pulls your eye away from it. ' +
+      'People with attention deficit disorders, people with reading or intellectual disabilities and people with low literacy can find the rest of the page hard or impossible to use while it keeps going. ' +
+      'Anyone who reads slowly can lose a slide before they finish it, and content that keeps updating can also cause problems for people using a [screen reader](glossary#screen-reader), which reads the page aloud.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked authors to avoid blinking and moving content altogether, until browsers let people freeze it. ' +
+      'WCAG 2.0 (2008) replaced that with [success criterion](glossary#success-criterion) 2.2.2, at [Level A](glossary#level): content may move, as long as people can pause, stop or hide it. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.2.1', reason: 'A carousel that moves on a timer also sets a time limit on reading each slide.' },
+      { num: '2.3.1', reason: 'Blinking faster than three times a second is flashing, which can cause seizures.' },
+      { num: '1.4.2', reason: 'Sound that plays on its own needs a way to stop it, as movement does.' },
+    ],
     fail: {
       caption: 'A carousel that advances on its own, with no control.',
       live: { Example: MovingCarousel, ...CAROUSEL_LIVE },
