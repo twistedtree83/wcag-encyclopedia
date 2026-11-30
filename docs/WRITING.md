@@ -166,6 +166,10 @@ is checked against the criterion's WCAG 2.2 Understanding page, and the review n
   Understanding link: the page adds it from `understanding` in `src/criteria/manifest.ts`.
 - **See-also reason**: why to read that criterion next, not what it says. Cross guidelines when
   that is more useful (1.4.3 to 1.4.11).
+- **Quick check**: a question a newcomer can answer from the examples, about a case the page
+  does not show, ending "Does it pass 1.4.3?". The answer is the reason, in one to three
+  sentences; the page adds "Passes" or "Fails" with a glyph, so the answer need not repeat it.
+  Mix passes and fails across records, so the answer is not always no.
 
 The test counts a sentence as ending at a full stop, question mark or exclamation mark followed
 by a space, so "1.4.3", "4.5:1" and a closing quotation mark end nothing. Each limit is an entry

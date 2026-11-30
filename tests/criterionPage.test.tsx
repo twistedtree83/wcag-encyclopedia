@@ -115,6 +115,7 @@ describe('the anatomy', () => {
       const expected = [
         ...(record.impact ? ['Why it matters'] : []),
         'Broken, then fixed',
+        ...(record.quickCheck ? ['Does this pass?'] : []),
         ...(record.diff ? ['What changed in the code'] : []),
         ...(record.demos?.length ? ['Watch it happen'] : []),
         'How to test',
@@ -318,6 +319,66 @@ describe('why it matters, where it came from, and see also (#100)', () => {
     );
     for (const { reason } of record.seeAlso ?? []) expect(section(doc, 'also-title')).toContain(reason);
     expect(record.seeAlso?.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('the quick check (#116)', () => {
+  const quickCheck = {
+    question: 'A sticky footer covers the focused link. Does it pass?',
+    answer: 'The focused link is hidden entirely, so the reader cannot see where focus went.',
+    verdict: 'fail' as const,
+  };
+  const fixture = { ...criterion('2.4.11')!, quickCheck };
+  const html = (record: CriterionRecord) => decode(main(`<main>${renderPage(record)}</main>`));
+  const section = (doc: string) => {
+    const start = doc.lastIndexOf('<section', doc.indexOf('id="quick-check-title"'));
+    return doc.slice(start, doc.indexOf('</section>', start));
+  };
+
+  it('puts Does this pass? straight after Broken, then fixed', () => {
+    const heads = h2s(html(fixture));
+    expect(heads[heads.indexOf('Broken, then fixed') + 1]).toBe('Does this pass?');
+  });
+
+  it('pre-renders the question and the answer, behind a button that controls it', () => {
+    const doc = section(html(fixture));
+    expect(doc).toContain(quickCheck.question);
+    expect(doc).toContain(quickCheck.answer);
+    const button = doc.match(/<button[^>]*>/)?.[0] ?? '';
+    expect(button).toContain('type="button"');
+    expect(button).toContain('aria-expanded="false"');
+    const controls = button.match(/aria-controls="([^"]+)"/)?.[1];
+    expect(controls).toBeTruthy();
+    const region = doc.slice(doc.indexOf(`id="${controls}"`));
+    expect(region.slice(0, region.indexOf('>'))).toContain('aria-live="polite"');
+    expect(region).toContain(quickCheck.answer);
+    expect(doc.indexOf(quickCheck.question)).toBeLessThan(doc.indexOf('<button'));
+  });
+
+  it('hides the button until the script runs, so the static page shows the answer and no dead control', () => {
+    const button = section(html(fixture)).match(/<button[^>]*>/)?.[0] ?? '';
+    expect(button).toMatch(/\shidden=""/);
+  });
+
+  it('states the verdict in words beside a glyph, not in colour alone', () => {
+    expect(section(html(fixture))).toMatch(/<svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Fails 2\.4\.11/);
+    const pass = section(html({ ...fixture, quickCheck: { ...quickCheck, verdict: 'pass' } }));
+    expect(pass).toMatch(/<svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Passes 2\.4\.11/);
+    expect(pass).not.toContain('Fails');
+  });
+
+  it('leaves the section out on a record without one', () => {
+    const { quickCheck: _q, ...old } = fixture;
+    expect(h2s(html(old))).not.toContain('Does this pass?');
+  });
+
+  it('renders 1.4.3’s near the examples, with the answer in the built page', () => {
+    const record = criterion('1.4.3')!;
+    const doc = decode(main(page('1.4.3')));
+    const heads = h2s(doc);
+    expect(heads[heads.indexOf('Broken, then fixed') + 1]).toBe('Does this pass?');
+    expect(section(doc)).toContain(record.quickCheck!.question);
+    expect(section(doc)).toContain(record.quickCheck!.answer);
   });
 });
 

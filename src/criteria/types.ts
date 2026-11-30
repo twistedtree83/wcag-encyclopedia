@@ -123,6 +123,19 @@ export type SeeAlso = {
   readonly reason: string;
 };
 
+/**
+ * The quick check (CONTEXT.md): one "Does this pass?" question built on the record's example,
+ * and its written answer. The page renders the answer in the static HTML behind a button and
+ * announces it when the reader reveals it. Never scored or remembered. The page states the
+ * `verdict` itself, in a word and a glyph ("Fails 1.4.3"), so `answer` is the reason why, in
+ * one to three plain sentences.
+ */
+export type QuickCheck = {
+  readonly question: string;
+  readonly answer: string;
+  readonly verdict: 'pass' | 'fail';
+};
+
 export type CriterionRecord = {
   /** Dotted triple, e.g. '1.4.3'. Also the URL fragment and the React key. */
   readonly num: string;
@@ -163,6 +176,11 @@ export type CriterionRecord = {
    * (`seeAlsoProblems` in the corpus module checks it).
    */
   readonly seeAlso?: readonly SeeAlso[];
+  /**
+   * The quick check, headed "Does this pass?" and rendered after "Broken, then fixed". Optional
+   * until every record has one (#98 phase 5), then required.
+   */
+  readonly quickCheck?: QuickCheck;
   readonly fail: Example;
   readonly pass: Example;
   readonly diff?: Diff;

@@ -37,12 +37,14 @@ data-integrity test asserts the exact set.
 **Criterion record** — the typed data for one criterion. The unit of authoring. Shape:
 
 ```
-{ num, name, level, guideline, since, plain, gist?, impact?, history?, seeAlso?, fail, pass, procedure, questions, diff?, demo?, labs? }
+{ num, name, level, guideline, since, plain, gist?, impact?, history?, seeAlso?, quickCheck?, fail, pass, procedure, questions, diff?, demo?, labs? }
 ```
 
 `impact`, `history` and `seeAlso` (`{ num, reason }` × 2–3) are optional while the records are
 rewritten for the newcomer (spec #98), and required once every record has them. The link that
 ends "Where it came from" is built from `understanding` in `src/criteria/manifest.ts`.
+`quickCheck` (`{ question, answer, verdict: 'pass' | 'fail' }`) is optional until every record
+has one (spec #98 phase 5); the six learning-path criteria have theirs.
 
 **Since** — the WCAG version that introduced a criterion: `2.0`, `2.1` or `2.2`. Six criteria in
 the corpus are new in 2.2.
@@ -69,6 +71,7 @@ reason to read it next. Replaces the computed "Also in this guideline" list.
 
 **Quick check** — one "Does this pass?" question on a criterion page, built on its fail or pass
 example, whose written answer is announced when the reader chooses. Never scored or remembered.
+The page states the verdict as a word and a glyph ("Passes 1.4.3"); `answer` gives the reason.
 
 **Test procedure** (`procedure`) — the ordered steps a reader follows to check their own
 interface against a criterion. On the page it is headed "How to test". Not the site's own tests.

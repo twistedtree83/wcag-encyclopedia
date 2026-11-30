@@ -818,6 +818,14 @@ export const G2_4: readonly CriterionRecord[] = [
       ],
       note: 'The CSS rule this page uses on every interactive element, verbatim.',
     },
+    quickCheck: {
+      question:
+        'A site removes the focus outline from its buttons. In its place, a focused button turns from white to dark blue with white text. Does it pass 2.4.7?',
+      answer:
+        '2.4.7 asks that you can see which element has focus, and a button that changes colour that much shows it. ' +
+        'Removing the outline is fine when something just as visible replaces it.',
+      verdict: 'pass',
+    },
     procedure: [
       'Click in the address bar and press Tab through the whole page. At each stop, check that you can see which element has focus without moving the mouse.',
       'Note any element where focus seems to vanish: nothing changes on screen, or the only change is too faint to spot.',

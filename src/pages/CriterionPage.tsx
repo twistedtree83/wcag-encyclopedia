@@ -11,6 +11,7 @@ import { IndexCard } from '../components/IndexCard';
 import { MarkupDiff } from '../components/MarkupDiff';
 import { Pager } from '../components/Pager';
 import { PathStep } from '../components/PathStep';
+import { QuickCheck } from '../components/QuickCheck';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
 import { understandingUrl } from '../criteria/manifest';
 import { neighbours, pathStep, related, seeAlso } from '../site/criterionNav';
@@ -21,12 +22,13 @@ import { criterionPath, postPath } from '../site/routes';
 
 /**
  * A criterion page, in the PRD's order: breadcrumb, head and facts, Why it matters, Broken then
- * fixed, the diff, the demos, How to test, Common questions, Where it came from, the labs,
- * "Further reading", "See also" (or the computed "Also in"), the learning-path step, and the
- * pager. The impact, history, diff, demo and lab sections appear only when the record has one,
- * "Further reading" only when a post in `posts` (`POSTS`, every post's frontmatter) discusses
- * the criterion, and the learning-path step only on a criterion on the path. Everything except
- * the demos' and labs' controls is readable in the static HTML, before any script runs.
+ * fixed, Does this pass? (the quick check), the diff, the demos, How to test, Common questions,
+ * Where it came from, the labs, "Further reading", "See also" (or the computed "Also in"), the
+ * learning-path step, and the pager. The impact, quick check, history, diff, demo and lab
+ * sections appear only when the record has one, "Further reading" only when a post in `posts`
+ * (`POSTS`, every post's frontmatter) discusses the criterion, and the learning-path step only
+ * on a criterion on the path. Everything except the demos' and labs' controls is readable in
+ * the static HTML, before any script runs.
  */
 export function CriterionPage({ record, posts = [] }: { record: CriterionRecord; posts?: readonly PostMeta[] }) {
   const { href } = useRoute();
@@ -91,6 +93,18 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         </div>
         <ExamplePair fail={record.fail} pass={record.pass} />
       </section>
+
+      {record.quickCheck ? (
+        <section className="band" aria-labelledby="quick-check-title">
+          <div className="bh">
+            <div>
+              <h2 id="quick-check-title">Does this pass?</h2>
+              <p>Decide for yourself, then check your answer.</p>
+            </div>
+          </div>
+          <QuickCheck num={record.num} check={record.quickCheck} />
+        </section>
+      ) : null}
 
       {record.diff ? (
         <section className="band" aria-labelledby="diff-title">

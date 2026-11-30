@@ -69,6 +69,7 @@ describe('Further reading on a criterion page', () => {
   it('comes after the labs and before the related criteria', () => {
     expect(h2s(page('1.4.3', posts))).toEqual([
       'Broken, then fixed',
+      'Does this pass?',
       'How to test',
       'Common questions',
       'Try it yourself',
