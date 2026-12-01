@@ -5,6 +5,8 @@ import { routeFor } from '../src/site/routes';
 import { SOURCE_DOMAINS } from './writing';
 import { GLOSSARY } from '../src/glossary/glossary';
 import { TERM_WORDS } from '../src/glossary/terms';
+import type { AxNode } from '../src/labs/shared/announce';
+import { find, findAll, labelled, parseMarkup, tag, textOf } from './markup';
 
 /**
  * Home as the build writes it (design guide §9.1): the static HTML a reader gets before any
@@ -24,19 +26,21 @@ const text = (s: string) =>
 const h2s = (html: string) =>
   [...main(html).matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => text(m[1]!));
 
-/** The hero: the first section in main. */
-const hero = (html: string) => {
-  const m = main(html);
-  const at = m.indexOf('<section class="hero"');
-  return m.slice(at, m.indexOf('</section>', at));
+/** Home's main content, read as markup (ADR 0003). */
+const page = () => parseMarkup(main(home().html));
+/** An element under `node` that `match` accepts; fails the test if there is none. */
+const one = (node: AxNode, match: (el: AxNode) => boolean, what: string) => {
+  const found = find(node, match);
+  if (!found) throw new Error(`Home has no ${what}`);
+  return found;
 };
-/** The section whose element has this id, up to its close. */
-const section = (html: string, id: string) => {
-  const m = main(html);
-  const at = m.indexOf(`id="${id}"`);
-  return m.slice(at, m.indexOf('</section>', at));
-};
-const lede = (html: string) => text(hero(html).match(/<p class="lede">(.*?)<\/p>/s)![1]!);
+const hasClass = (name: string) => (el: AxNode) => (el.attrs.class ?? '').split(' ').includes(name);
+/** The hero. */
+const hero = () => one(page(), labelled('home-title'), 'hero');
+/** The section with this id. */
+const section = (id: string) => one(page(), (el) => el.tag === 'section' && el.attrs.id === id, `section ${id}`);
+const lede = () => textOf(one(hero(), hasClass('lede'), 'lede'));
+const links = (node: AxNode) => findAll(node, tag('a')).map((a) => ({ href: a.attrs.href, text: textOf(a), a }));
 
 describe('the home route', () => {
   it('is published at the site root as the home page', () => {
@@ -66,14 +70,13 @@ describe('the home route', () => {
 
 describe('the home page', () => {
   it('has one h1, the hero headline, under the eyebrow', () => {
-    const html = main(home().html);
-    expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(text(html.match(/<h1[^>]*>(.*?)<\/h1>/)![1]!)).toBe('Build websites everyone can use');
-    expect(text(hero(home().html))).toContain('Web accessibility, explained');
+    const h1s = findAll(page(), tag('h1'));
+    expect(h1s.map(textOf)).toEqual(['Build websites everyone can use']);
+    expect(textOf(hero())).toContain('Web accessibility, explained');
   });
 
   it('opens by saying what web accessibility and WCAG are, before any jargon', () => {
-    const first = lede(home().html);
+    const first = lede();
     expect(first).toMatch(/^Web accessibility means /);
     // WCAG is spelt out the first time it appears.
     expect(first).toContain('Web Content Accessibility Guidelines (WCAG)');
@@ -93,14 +96,16 @@ describe('the home page', () => {
   });
 
   it('gives the WHO figure and links the WHO fact sheet as its source', () => {
-    expect(lede(home().html)).toContain('about one in six people worldwide');
-    expect(hero(home().html)).toContain(
-      'href="https://www.who.int/news-room/fact-sheets/detail/disability-and-health"',
+    expect(lede()).toContain('about one in six people worldwide');
+    expect(links(hero()).map((l) => l.href)).toContain(
+      'https://www.who.int/news-room/fact-sheets/detail/disability-and-health',
     );
   });
 
   it('cites only sources on the writing standard’s allowed domains', () => {
-    const external = [...main(home().html).matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]!);
+    const external = links(page())
+      .map((l) => l.href ?? '')
+      .filter((href) => /^https?:\/\//.test(href));
     expect(external.length).toBeGreaterThan(0);
     for (const href of external) {
       const host = new URL(href).hostname;
@@ -109,22 +114,22 @@ describe('the home page', () => {
   });
 
   it('says what the site does, with the count from the corpus', () => {
-    expect(lede(home().html)).toContain('the 55 checks');
-    expect(lede(home().html)).toContain('broken and then fixed');
+    expect(lede()).toContain('the 55 checks');
+    expect(lede()).toContain('broken and then fixed');
   });
 
   it('points the hero buttons at Start here and the index', () => {
-    const html = hero(home().html);
-    expect(html).toMatch(/<a class="btn p" href="#start">Start here/);
-    expect(html).toMatch(/<a class="btn o" href="criteria\/">Browse all 55 criteria/);
+    const buttons = links(hero()).map(({ a, href, text }) => [a.attrs.class, href, text]);
+    expect(buttons).toContainEqual(['btn p', '#start', 'Start here ↓']);
+    expect(buttons).toContainEqual(['btn o', 'criteria/', 'Browse all 55 criteria']);
   });
 
   it('holds no colour check in the hero, and keeps one lower down with the pairs', () => {
-    expect(hero(home().html)).not.toContain('class="chk');
-    const pairs = section(home().html, 'pairs');
-    expect(pairs).toContain('id="hc"');
-    expect(pairs).toContain('aria-label="Text colour hex code"');
-    expect(text(pairs)).toContain('Check a colour pair');
+    expect(find(hero(), hasClass('chk'))).toBeUndefined();
+    const pairs = section('pairs');
+    expect(find(pairs, (el) => el.attrs.id === 'hc')).toBeDefined();
+    expect(find(pairs, (el) => el.attrs['aria-label'] === 'Text colour hex code')).toBeDefined();
+    expect(textOf(pairs)).toContain('Check a colour pair');
   });
 
   it('renders the sections in the agreed order', () => {
@@ -141,23 +146,22 @@ describe('the home page', () => {
   });
 
   it('explains WCAG in four cards, with counts from the corpus', () => {
-    const basics = section(home().html, 'wcag');
-    const cards = [...basics.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => text(m[1]!));
+    const basics = section('wcag');
+    const cards = findAll(basics, tag('h3')).map(textOf);
     expect(cards).toEqual([
       'A success criterion is one check',
       'Levels A, AA and AAA',
       'AA is the usual target',
       'Laws point to WCAG',
     ]);
-    const t = text(basics);
+    const t = textOf(basics);
     expect(t).toContain('success criteria, the testable checks a web page has to pass');
     expect(t).toContain('31 at Level A and 24 at Level AA');
   });
 
   it('starts the learning path with its six criteria in order, each with what it teaches', () => {
-    const start = section(home().html, 'start');
-    const steps = [...start.matchAll(/<li><a href="([^"]+)"[^>]*>(.*?)<\/a><\/li>/g)];
-    expect(steps.map((s) => s[1])).toEqual([
+    const steps = findAll(section('start'), tag('li')).map((li) => one(li, tag('a'), 'step link'));
+    expect(steps.map((a) => a.attrs.href)).toEqual([
       'criteria/1.1.1/',
       'criteria/1.4.3/',
       'criteria/2.1.1/',
@@ -165,12 +169,9 @@ describe('the home page', () => {
       'criteria/1.3.1/',
       'criteria/3.3.2/',
     ]);
-    expect(text(steps[0]![2]!)).toContain('1.1.1');
-    expect(text(steps[0]![2]!)).toContain('Non-text Content');
-    for (const s of steps) {
-      const line = s[2]!.match(/<p>(.*?)<\/p>/)?.[1];
-      expect(line, s[1]).toBeTruthy();
-    }
+    expect(textOf(steps[0]!)).toContain('1.1.1');
+    expect(textOf(steps[0]!)).toContain('Non-text Content');
+    for (const a of steps) expect(textOf(one(a, tag('p'), 'line')), a.attrs.href).toBeTruthy();
   });
 
   it('makes each principle card one link to All criteria filtered to it, marked by its number', () => {
@@ -188,9 +189,7 @@ describe('the home page', () => {
   });
 
   it('says who each principle helps', () => {
-    const taglines = [
-      ...section(home().html, 'principles').matchAll(/<h3>.*?<\/h3><p>(.*?)<\/p>/g),
-    ].map((m) => text(m[1]!));
+    const taglines = findAll(section('principles'), tag('li')).map((li) => textOf(one(li, tag('p'), 'tagline')));
     expect(taglines).toHaveLength(4);
     for (const t of taglines) expect(t).toMatch(/\bpeople (who|with)\b/);
   });
@@ -202,10 +201,14 @@ describe('the home page', () => {
   });
 
   it('shows six index cards and a link to all 55', () => {
-    const index = section(home().html, 'index');
-    expect(index.match(/<li><a class="surf"/g)).toHaveLength(6);
-    expect(index).toContain('Showing 6 of 55 criteria.');
-    expect(index).toMatch(/<a class="btn o" href="criteria\/">See all 55 criteria<\/a>/);
+    const index = section('index');
+    expect(findAll(index, (el) => el.tag === 'a' && hasClass('surf')(el))).toHaveLength(6);
+    expect(textOf(index)).toContain('Showing 6 of 55 criteria.');
+    expect(links(index).map(({ a, href, text }) => [a.attrs.class, href, text])).toContainEqual([
+      'btn o',
+      'criteria/',
+      'See all 55 criteria',
+    ]);
   });
 
   it('lists the six criteria new in 2.2, each linking to its page', () => {
@@ -230,27 +233,34 @@ describe('the home page', () => {
   });
 
   it('names a deaf reader in the lede, beside the blind and keyboard examples', () => {
-    expect(lede(home().html)).toContain('who read captions instead of listening');
+    expect(lede()).toContain('who read captions instead of listening');
   });
 
   it('gives the laws card the current US and European standards, each with its source', () => {
-    const basics = section(home().html, 'wcag');
-    const laws = basics.slice(basics.indexOf('Laws point to WCAG'));
-    expect(text(laws)).toContain(
+    const laws = one(
+      section('wcag'),
+      (el) => el.tag === 'li' && textOf(one(el, tag('h3'), 'card title')) === 'Laws point to WCAG',
+      'laws card',
+    );
+    expect(textOf(laws)).toContain(
       'The 2024 US rule for state and local government websites names WCAG 2.1 Level AA. ' +
         'Europe’s standard, EN 301 549, used WCAG 2.1 Level AA until its 2026 edition moved to 2.2. ' +
         'A page that meets 2.2 at Level AA also meets 2.1.',
     );
     // The US rule, EN 301 549 V4.1.1, and W3C's statement that 2.2 is backwards compatible.
-    expect(laws).toContain('href="https://www.ada.gov/resources/2024-03-08-web-rule/"');
-    expect(laws).toContain('href="https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/"');
-    expect(laws).toMatch(
-      /<a href="https:\/\/www\.w3\.org\/WAI\/standards-guidelines\/wcag\/faq\/#parsing411">A page that meets 2\.2 at Level AA also meets 2\.1\.?<\/a>/,
-    );
+    const sources = links(laws).map(({ href, text }) => [href, text]);
+    expect(sources).toEqual([
+      ['https://www.ada.gov/resources/2024-03-08-web-rule/', 'The 2024 US rule for state and local government websites'],
+      ['https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/', '2026 edition'],
+      [
+        'https://www.w3.org/WAI/standards-guidelines/wcag/faq/#parsing411',
+        'A page that meets 2.2 at Level AA also meets 2.1.',
+      ],
+    ]);
   });
 
   it('says who the Operable and Robust principles help, in the owner’s words', () => {
-    const t = text(section(home().html, 'principles'));
+    const t = textOf(section('principles'));
     expect(t).toContain(
       'Makes every control work for people who use a keyboard, their voice or a switch instead of a mouse, and for people who need more time.',
     );
@@ -262,25 +272,29 @@ describe('the home page', () => {
   it('links the first use of every glossary term it uses, once, outside other links and headings', () => {
     // A term inside a link (a card that is one link) or a heading cannot carry a link, so its
     // first use elsewhere is the one linked. TERM_WORDS says which words mean which entry.
-    const html = main(home().html)
-      .replace(/<h[1-6][^>]*>.*?<\/h[1-6]>/gs, ' ')
-      .replace(/<a href="glossary\/#([a-z0-9-]+)">(.*?)<\/a>/g, '\u0000$1\u0001$2\u0000')
-      .replace(/<a\b[^>]*>.*?<\/a>/gs, ' ');
     const seen = new Set<string>();
     let before = '';
-    for (const part of html.split('\u0000')) {
-      const [id, words] = part.split('\u0001');
-      if (words === undefined) {
-        before += text(part);
-        continue;
+    const read = (node: AxNode | string): void => {
+      if (typeof node === 'string') {
+        before += node;
+        return;
       }
-      expect(GLOSSARY.map((e) => e.id), id).toContain(id);
-      expect(seen.has(id!), `${id} linked twice`).toBe(false);
-      const pattern = TERM_WORDS[id!];
-      if (pattern) expect(pattern.test(before), `${id} used before its link`).toBe(false);
-      seen.add(id!);
-      before += text(words);
-    }
+      const id = node.tag === 'a' ? /^glossary\/#([a-z0-9-]+)$/.exec(node.attrs.href ?? '')?.[1] : undefined;
+      // A heading or another link cannot carry a glossary link: skip it.
+      if (/^h[1-6]$/.test(node.tag) || (node.tag === 'a' && !id)) {
+        before += ' ';
+        return;
+      }
+      if (id) {
+        expect(GLOSSARY.map((e) => e.id), id).toContain(id);
+        expect(seen.has(id), `${id} linked twice`).toBe(false);
+        const pattern = TERM_WORDS[id];
+        if (pattern) expect(pattern.test(before), `${id} used before its link`).toBe(false);
+        seen.add(id);
+      }
+      node.children.forEach(read);
+    };
+    read(page());
     for (const [id, pattern] of Object.entries(TERM_WORDS))
       if (pattern.test(before)) expect(seen, `${id} used and never linked`).toContain(id);
     for (const id of ['wcag', 'success-criterion', 'level', 'principle', 'contrast-ratio', 'screen-reader'])

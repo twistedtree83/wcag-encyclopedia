@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { serverOnlyProse } from '../src/criteria/serverProse';
+import { clientModule } from '../src/criteria/serverProse';
 
 /**
  * What the client build makes of a guideline module (ADR 0009): the prose it never shows goes,
@@ -24,8 +24,8 @@ export const G9_9 = [
 ];
 `;
 
-describe('serverOnlyProse', () => {
-  const { code, removed, restatements } = serverOnlyProse(MODULE);
+describe('clientModule', () => {
+  const { code, removed, restatements } = clientModule(MODULE);
 
   it('stubs the prose the client never shows, keeping sections present', () => {
     expect(code).toContain("gist: '-'");
@@ -65,6 +65,6 @@ describe('serverOnlyProse', () => {
 
   it('leaves a module with no records as it is', () => {
     const plain = "export const X = { num: '1', impact: 'kept' };";
-    expect(serverOnlyProse(plain).code).toBe(plain);
+    expect(clientModule(plain).code).toBe(plain);
   });
 });

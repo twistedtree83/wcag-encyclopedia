@@ -3,9 +3,10 @@
  *
  * The prerender step writes every criterion page's prose into its static HTML, and the browser
  * hydrates the page around it (`Prose`, `src/components/Prose.tsx`). So the client build needs
- * none of that prose in its scripts. The `keepProseOut` Vite plugin rewrites each guideline module
- * (`src/criteria/g1-1.tsx` …) for the client build only, replacing the prose the client does not
- * need with stubs of the same shape:
+ * none of that prose in its scripts. The `clientProseStubs` Vite plugin rewrites each guideline
+ * module (`src/criteria/g1-1.tsx` …) for the client build only, replacing the prose the client
+ * does not need with stubs of the same shape. Which fields, and how, comes from `RECORD_PROSE`
+ * (`./recordProse.ts`):
  *
  *   gist, impact, history          '-' (still truthy, so a page renders the same sections)
  *   procedure, questions           []  (the page keeps the server's list as it is)
@@ -20,21 +21,20 @@
 
 import ts from 'typescript';
 import type { Plugin } from 'vite';
+import { RECORD_PROSE, pathParts } from './recordProse';
 
-/** A record property, and what the client gets in its place. */
-const STUB: Readonly<Record<string, string>> = {
-  gist: "'-'",
-  impact: "'-'",
-  history: "'-'",
-  procedure: '[]',
-  questions: '[]',
-};
-
-/** Properties of a record's nested objects that are stubbed inside them. */
-const NESTED: Readonly<Record<string, readonly string[]>> = {
-  quickCheck: ['question', 'answer'],
-  seeAlso: ['reason'],
-};
+/**
+ * What the client gets in place of each prose field, from `RECORD_PROSE`: a record property
+ * replaced whole (`STUB`), and the properties stubbed inside a record's nested objects (`NESTED`).
+ */
+const STUB: Record<string, string> = {};
+const NESTED: Record<string, string[]> = {};
+for (const { path, client } of RECORD_PROSE) {
+  const { key, part } = pathParts(path);
+  if (client === 'list') STUB[key] = '[]';
+  else if (client === 'text' && part) (NESTED[key] ??= []).push(part);
+  else if (client === 'text') STUB[key] = "'-'";
+}
 
 const GUIDELINE_MODULE = /[\\/]src[\\/]criteria[\\/]g\d-\d\.tsx$/;
 
@@ -64,7 +64,7 @@ function isRecord(node: ts.Node): node is ts.ObjectLiteralExpression {
  * (`removed`, one string literal each), and each record's restatement pieces (`restatements`),
  * which stay. A module with no records comes back unchanged.
  */
-export function serverOnlyProse(source: string): { code: string; removed: string[]; restatements: string[] } {
+export function clientModule(source: string): { code: string; removed: string[]; restatements: string[] } {
   const file = ts.createSourceFile('record.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const edits: { start: number; end: number; text: string }[] = [];
   const removed: string[] = [];
@@ -86,7 +86,7 @@ export function serverOnlyProse(source: string): { code: string; removed: string
       if (inner) {
         const objects = ts.isArrayLiteralExpression(p.initializer) ? p.initializer.elements : [p.initializer];
         for (const o of objects) {
-          if (!ts.isObjectLiteralExpression(o)) throw new Error(`serverOnlyProse: ${name} is not written as an object literal`);
+          if (!ts.isObjectLiteralExpression(o)) throw new Error(`clientModule: ${name} is not written as an object literal`);
           for (const q of o.properties) {
             if (ts.isPropertyAssignment(q) && inner.includes(nameOf(q) ?? '')) stub(q.initializer, "'-'");
           }
@@ -101,15 +101,15 @@ export function serverOnlyProse(source: string): { code: string; removed: string
   return { code, removed, restatements };
 }
 
-/** The Vite plugin: the client build reads each guideline module through `serverOnlyProse`. */
-export function keepProseOut(): Plugin {
+/** The Vite plugin: the client build reads each guideline module through `clientModule`. */
+export function clientProseStubs(): Plugin {
   return {
-    name: 'keep-prose-out',
+    name: 'client-prose-stubs',
     apply: 'build',
     enforce: 'pre',
     transform(code, id, options) {
       if (options?.ssr || !GUIDELINE_MODULE.test(id.split('?')[0] ?? '')) return null;
-      return { code: serverOnlyProse(code).code, map: null };
+      return { code: clientModule(code).code, map: null };
     },
   };
 }

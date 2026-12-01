@@ -1,6 +1,8 @@
 import { parsePost } from '../src/blog/parse';
 import type { Post, PostNode } from '../src/blog/post';
 import { EXPECTED } from '../src/criteria/manifest';
+import { proseIn } from '../src/criteria/recordProse';
+import type { CriterionRecord } from '../src/criteria/types';
 import { termText } from '../src/glossary/terms';
 
 /**
@@ -380,12 +382,7 @@ export function sentences(text: string): string[] {
 }
 
 /** The prose fields of a criterion record that carry their own limits (ADR 0008, #100). */
-type RecordFields = {
-  readonly plain?: string;
-  readonly impact?: string;
-  readonly history?: string;
-  readonly seeAlso?: readonly { readonly num: string; readonly reason: string }[];
-};
+type RecordFields = Partial<Pick<CriterionRecord, 'plain' | 'impact' | 'history' | 'seeAlso'>>;
 
 /** A see-also reason is under this many characters. */
 export const REASON_MAX = 90;
@@ -405,6 +402,9 @@ export type FieldRule = {
 
 const count = (text: string) => sentences(text).length;
 
+/** A word that names a group of people: "people who …", "keyboard users", "anyone who …". */
+const GROUP = /\b(?:people|person|users?|readers?|viewers?|anyone|someone|everyone)\b/i;
+
 export const FIELD_RULES: readonly FieldRule[] = [
   {
     id: 'restatement-length',
@@ -420,6 +420,14 @@ export const FIELD_RULES: readonly FieldRule[] = [
     example: { impact: 'Screen reader users need it.' },
     find: ({ impact }) =>
       impact !== undefined && (count(impact) < 2 || count(impact) > 4) ? [`impact has ${count(impact)} sentences`] : [],
+  },
+  {
+    id: 'impact-group',
+    name: 'impact that names no group of people',
+    reason:
+      'Impact says who the criterion helps. A sentence about the page alone leaves the reader to guess whom it fails.',
+    example: { impact: 'The page breaks when the text grows. Words are cut off.' },
+    find: ({ impact }) => (impact !== undefined && !GROUP.test(impact) ? ['impact names no group of people'] : []),
   },
   {
     id: 'history-length',
@@ -452,10 +460,10 @@ export const FIELD_RULES: readonly FieldRule[] = [
  * Every way a criterion record's prose falls short of docs/WRITING.md: the banned constructions
  * in all of it, and the limits on the restatement, impact, history and see-also reasons.
  */
-export function recordProblems(record: object): Problem[] {
+export function recordProblems(record: Partial<CriterionRecord>): Problem[] {
   return [
     ...recordProse(record).flatMap((text) => proseProblems(text)),
-    ...FIELD_RULES.flatMap((rule) => rule.find(asRead(record as RecordFields)).map((detail) => ({ rule: rule.id, detail }))),
+    ...FIELD_RULES.flatMap((rule) => rule.find(asRead(record)).map((detail) => ({ rule: rule.id, detail }))),
   ];
 }
 
@@ -471,34 +479,16 @@ function asRead(record: RecordFields): RecordFields {
 }
 
 /**
- * The prose of a criterion record (CONTEXT.md): the restatement, impact, history, every string
- * in its `procedure` and `questions` whatever shape they take, the see-also reasons, and the
- * quick check's question and answer (not its verdict, which is a value). A React element is
- * read through its children only, and a glossary link (`[words](glossary#id)`) as its words.
+ * The prose of a criterion record the writing test reads: every field `RECORD_PROSE`
+ * (`src/criteria/recordProse.ts`) marks `written`, in page order. That is the restatement,
+ * impact, quick check question and answer (not its verdict, which is a value), test procedure,
+ * common questions and answers, history and see-also reasons. A glossary link
+ * (`[words](glossary#id)`) reads as its words.
  */
-export function recordProse(record: object): string[] {
-  const out: string[] = [];
-  const walk = (value: unknown): void => {
-    if (typeof value === 'string') out.push(termText(value));
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === 'object') {
-      if ('$$typeof' in value) walk((value as { props?: { children?: unknown } }).props?.children);
-      else Object.values(value).forEach(walk);
-    }
-  };
-  const { plain, impact, history, procedure, questions, seeAlso, quickCheck } = record as RecordFields & {
-    procedure?: unknown;
-    questions?: unknown;
-    quickCheck?: { readonly question: string; readonly answer: string };
-  };
-  walk(plain);
-  walk(impact);
-  walk(history);
-  walk(procedure);
-  walk(questions);
-  walk((seeAlso ?? []).map((s) => s.reason));
-  if (quickCheck) walk([quickCheck.question, quickCheck.answer]);
-  return out;
+export function recordProse(record: Partial<CriterionRecord>): string[] {
+  return proseIn(record)
+    .filter(({ field }) => field.written)
+    .map(({ text }) => termText(text));
 }
 
 /** A glossary definition is one or two sentences (docs/WRITING.md, "Length"). */

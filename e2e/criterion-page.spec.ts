@@ -69,7 +69,7 @@ test('logs no hydration errors', async ({ page }) => {
 // ADR 0009: the client build has none of this prose, so hydration must keep the server's HTML.
 // The learning-path records have every kind (impact, history, procedure, questions, quick check
 // and see-also reasons). The quick check's answer leaves the page on hydration, until revealed.
-for (const num of LEARNING_PATH) {
+for (const { num } of LEARNING_PATH) {
   test(`${num} keeps its record prose through hydration, with no errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (msg) => {

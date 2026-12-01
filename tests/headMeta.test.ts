@@ -64,6 +64,12 @@ describe('head metadata on every built page', () => {
   it('leads the home title with the brand', () => {
     expect(pageMeta(routeFor(PATHS.home)!).title.startsWith(BRAND)).toBe(true);
   });
+
+  it('gives the home title the site’s real scope, as the share card does: the 55 at A and AA, not every criterion', () => {
+    const { title } = pageMeta(routeFor(PATHS.home)!);
+    expect(title).not.toMatch(/every criterion/i);
+    expect(title).toContain('55 A and AA criteria');
+  });
 });
 
 describe('criterion page titles and descriptions, built from the record', () => {

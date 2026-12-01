@@ -7,7 +7,7 @@ bundle budget only recorded each rise (760 kB to 778 kB for the first six). A si
 should not make people on low-end devices download every page's prose to read one.
 
 The prose a page only displays is now written into the static HTML and never shipped as script.
-The client build reads each guideline module through the `keepProseOut` Vite plugin
+The client build reads each guideline module through the `clientProseStubs` Vite plugin
 (`src/criteria/serverProse.ts`), which replaces a record's `gist`, `impact`, `history`,
 `procedure`, `questions`, quick-check `question` and `answer`, and see-also `reason`s with stubs
 of the same shape. The page renders those inside `Prose` (`src/components/Prose.tsx`), marked

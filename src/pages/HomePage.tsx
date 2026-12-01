@@ -6,7 +6,7 @@ import { CriteriaResults } from '../components/CriteriaResults';
 import { PairCard } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
-import { CORPUS, criteriaInPrinciple, criterion } from '../criteria/corpus';
+import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
 import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
@@ -39,27 +39,13 @@ const US_RULE = 'https://www.ada.gov/resources/2024-03-08-web-rule/';
 const EN_301_549 = 'https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/';
 const BACKWARDS_COMPATIBLE = 'https://www.w3.org/WAI/standards-guidelines/wcag/faq/#parsing411';
 
-/** What each learning-path step teaches, one line each, keyed by criterion number. */
-const PATH_LINES: Readonly<Record<string, string>> = {
-  '1.1.1': 'Images need words that stand in for them when someone can’t see them.',
-  '1.4.3': 'Text needs enough contrast with its background to stay readable, and you can measure it.',
-  '2.1.1': 'Everything you can do with a mouse has to work from the keyboard too.',
-  '2.4.7': 'People using a keyboard need to see where they are on the page.',
-  '1.3.1': 'Headings, lists and labels have to be in the code, not only in how the page looks.',
-  '3.3.2': 'Every form field needs a label or instructions that say what to enter.',
-};
-
 const TOTAL = CORPUS.length;
 const LEVEL_A = CORPUS.filter((c) => c.level === 'A').length;
 const LEVEL_AA = CORPUS.filter((c) => c.level === 'AA').length;
 const NEW_IN_22 = CORPUS.filter((c) => c.since === '2.2');
 
 /** A corpus record, or a build failure naming the section that wanted it. */
-function record(num: string, where: string): CriterionRecord {
-  const found = criterion(num);
-  if (!found) throw new Error(`Home ${where}: no record for ${num}`);
-  return found;
-}
+const record = (num: string, where: string): CriterionRecord => criterionOrThrow(num, `Home ${where}`);
 
 /**
  * Home (design guide §9.1), written for the newcomer (ADR 0008). The hero says what web
@@ -192,10 +178,8 @@ function StartHere() {
         </div>
       </div>
       <ol className="path">
-        {LEARNING_PATH.map((num, i) => {
+        {LEARNING_PATH.map(({ num, line }, i) => {
           const step = record(num, 'Start here');
-          const line = PATH_LINES[num];
-          if (!line) throw new Error(`Home Start here: no line for ${num}`);
           return (
             <li key={num}>
               <a href={href(criterionPath(num))} className="surf">

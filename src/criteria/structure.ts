@@ -51,9 +51,17 @@ export const GUIDELINES: readonly Guideline[] = [
 
 /**
  * The learning path (CONTEXT.md): the one order of six criteria a newcomer starts with, each
- * building on the last. Home's "Start here" renders it; a criterion page on it names its step.
+ * building on the last, with the line Home's "Start here" shows for it: what that step teaches.
+ * A criterion page on it names its step.
  */
-export const LEARNING_PATH: readonly string[] = ['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2'];
+export const LEARNING_PATH: readonly { readonly num: string; readonly line: string }[] = [
+  { num: '1.1.1', line: 'Images need words that stand in for them when someone can’t see them.' },
+  { num: '1.4.3', line: 'Text needs enough contrast with its background to stay readable, and you can measure it.' },
+  { num: '2.1.1', line: 'Everything you can do with a mouse has to work from the keyboard too.' },
+  { num: '2.4.7', line: 'People using a keyboard need to see where they are on the page.' },
+  { num: '1.3.1', line: 'Headings, lists and labels have to be in the code, not only in how the page looks.' },
+  { num: '3.3.2', line: 'Every form field needs a label or instructions that say what to enter.' },
+];
 
 export function guidelineFor(num: string): Guideline | undefined {
   return GUIDELINES.find((g) => g.num === num);

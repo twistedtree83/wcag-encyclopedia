@@ -3,6 +3,7 @@ import { render } from '../src/entry-server';
 import { GLOSSARY } from '../src/glossary/glossary';
 import { NOT_FOUND, ROUTES, linkFrom, routeFor } from '../src/site/routes';
 import { shareCard } from '../src/site/share';
+import { find, findAll, parseMarkup, tag, textOf } from './markup';
 
 /**
  * The glossary page (`/glossary/`, CONTEXT.md "Glossary"): the words a newcomer meets, one
@@ -10,7 +11,9 @@ import { shareCard } from '../src/site/share';
  */
 
 const html = () => render(routeFor('glossary/')!).html;
-const text = (s: string) => s.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
+/** The part of a page from `<tag` to `</tag>`, read as markup (ADR 0003). */
+const part = (doc: string, name: string) =>
+  parseMarkup(doc.slice(doc.indexOf(`<${name}`), doc.indexOf(`</${name}>`) + name.length + 3));
 
 describe('the glossary page', () => {
   it('is published at glossary/', () => {
@@ -18,14 +21,17 @@ describe('the glossary page', () => {
   });
 
   it('lands /glossary/#screen-reader on the screen reader definition', () => {
-    const entry = html().match(/<dt id="screen-reader"[^>]*>(.*?)<\/dt>\s*<dd>(.*?)<\/dd>/s);
-    expect(entry).not.toBeNull();
-    expect(text(entry![1]!)).toBe('Screen reader');
-    expect(text(entry![2]!)).toMatch(/reads/i);
+    // The element holding the entry's term and its definition.
+    const entry = find(part(html(), 'main'), (el) =>
+      el.children.some((c) => typeof c !== 'string' && c.tag === 'dt' && c.attrs.id === 'screen-reader'),
+    );
+    expect(entry).toBeDefined();
+    expect(textOf(find(entry!, tag('dt'))!)).toBe('Screen reader');
+    expect(textOf(find(entry!, tag('dd'))!)).toMatch(/reads/i);
   });
 
   it('lists every entry, in order, each under its own id', () => {
-    const ids = [...html().matchAll(/<dt id="([^"]+)"/g)].map((m) => m[1]);
+    const ids = findAll(part(html(), 'main'), tag('dt')).map((dt) => dt.attrs.id);
     expect(ids).toEqual(GLOSSARY.map((e) => e.id));
   });
 });
@@ -47,9 +53,10 @@ describe('the glossary entries', () => {
 
 describe('the glossary page, found and shared', () => {
   it('draws its breadcrumb: Home, then Glossary as the current page', () => {
-    const trail = html().match(/<nav class="trail" aria-label="Breadcrumb">(.*?)<\/nav>/s)?.[1] ?? '';
-    expect(trail).toContain('>Home</a>');
-    expect(trail).toContain('<span aria-current="page">Glossary</span>');
+    const trail = find(part(html(), 'main'), (el) => el.attrs['aria-label'] === 'Breadcrumb')!;
+    expect(findAll(trail, tag('a')).map(textOf)).toEqual(['Home']);
+    const current = find(trail, (el) => el.attrs['aria-current'] === 'page')!;
+    expect([current.tag, textOf(current)]).toEqual(['span', 'Glossary']);
   });
 
   it('carries the site share card', () => {
@@ -61,8 +68,11 @@ describe('the site navigation', () => {
   // Renders every route, which can pass vitest's 5 s default on a loaded machine.
   it('links to the glossary from the footer of every page', { timeout: 60_000 }, () => {
     for (const route of [...ROUTES, NOT_FOUND]) {
-      const footer = render(route).html.split('<footer')[1] ?? '';
-      expect(footer, route.path).toContain(`href="${linkFrom(route, 'glossary/')}">Glossary</a>`);
+      const links = findAll(part(render(route).html, 'footer'), tag('a'));
+      expect(
+        links.map((a) => [a.attrs.href, textOf(a)]),
+        route.path,
+      ).toContainEqual([linkFrom(route, 'glossary/'), 'Glossary']);
     }
   });
 });

@@ -204,6 +204,7 @@ row here under the same name.
 | --- | --- |
 | a restatement over three sentences | The restatement is the first thing a newcomer reads on the page. Past three sentences it stops being a summary. |
 | impact outside two to four sentences | One sentence cannot name who is affected and what happens to them; five is an essay above the examples. |
+| impact that names no group of people | Impact says who the criterion helps. A sentence about the page alone leaves the reader to guess whom it fails. |
 | history over four sentences | History is context, not the lesson. Where there is little to say, one sentence is enough; four is the most. |
 | history without a year | A version number alone means nothing to a newcomer. The year says how long the criterion has been expected. |
 | a see-also reason over one sentence or 90 characters | The reason sits under a card and is read at a glance. One short sentence says why to click; more is a paragraph. |

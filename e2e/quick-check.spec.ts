@@ -81,7 +81,7 @@ test('nothing about the quick check is kept: no storage, no URL, closed again on
   await expect(section(page).locator('[aria-live="polite"]')).toBeEmpty();
 });
 
-for (const num of LEARNING_PATH) {
+for (const { num } of LEARNING_PATH) {
   test(`${num} passes axe with its answer revealed`, async ({ page }) => {
     await open(page, `/criteria/${num}/`);
     await button(page).press('Enter');

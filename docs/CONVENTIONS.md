@@ -47,15 +47,21 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   target record); and the quick check's `verdict` (the page writes "Passes 1.4.3"). Everything
   else is read only by the prerender step: `gist` (the description), `impact`, `history`,
   `procedure`, `questions`, the quick check's `question` and `answer`, and see-also `reason`s.
-  The `keepProseOut` plugin (`src/criteria/serverProse.ts`) stubs those in the client build of
+  The `clientProseStubs` plugin (`src/criteria/serverProse.ts`) stubs those in the client build of
   each `src/criteria/g*.tsx` (`'-'` for a string, `[]` for a list, so the page draws the same
   sections), and the page renders them inside `Prose` (`src/components/Prose.tsx`), which the
   client entry fills with the server's HTML before `hydrateRoot`. So **adding or rewriting a
   record's impact, history, gist, test procedure, common questions, quick check or see-also
   reasons does not grow the bundle**; only the restatement, captions, examples and diffs do.
   New record prose the page shows goes in a `Prose` with a key unique on the page, and its field
-  in `STUB` or `NESTED` there; e2e/bundle.spec.ts fails if any of it reaches `dist/assets`, and
+  in `RECORD_PROSE`; e2e/bundle.spec.ts fails if any of it reaches `dist/assets`, and
   e2e/criterion-page.spec.ts checks the learning-path pages keep it through hydration.
+- **One list of record prose fields**: `RECORD_PROSE` in `src/criteria/recordProse.ts`, in page
+  order, says for each field what the client build gets in its place, whether the page shows it
+  and draws glossary links in it, and whether the writing test reads it. The client stubs
+  (`serverProse.ts`), the glossary checks (`src/glossary/terms.ts`) and the writing test
+  (`recordProse` in `tests/writing.ts`) all read it through `proseIn(record)`, so a new prose
+  field is one entry there and no check skips it.
 - The prerender step rewrites `./assets/` to `../` repeated once per directory level, so the
   relative base works at any depth and under the GitHub Pages sub-path.
 - **Canonical tag and crawl files** (ADR 0006). The only absolute addresses the site writes are

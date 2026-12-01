@@ -16,7 +16,7 @@ import { QuickCheck } from '../components/QuickCheck';
 import { Terms } from '../components/Terms';
 import { LevelTag, Marker, NewTag } from '../components/Tags';
 import { understandingUrl } from '../criteria/manifest';
-import { neighbours, pathStep, seeAlso } from '../site/criterionNav';
+import { neighbours, pathStep, seeAlsoCards } from '../site/criterionNav';
 import { trailFor } from '../site/breadcrumbs';
 import { pageName } from '../site/meta';
 import { useRoute } from '../site/RouteContext';
@@ -241,7 +241,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
           </div>
         </div>
         <ul className="grid">
-          {seeAlso(record).map(({ record: r, reason }) => (
+          {seeAlsoCards(record).map(({ record: r, reason }) => (
             <IndexCard key={r.num} record={r} reason={reason} />
           ))}
         </ul>

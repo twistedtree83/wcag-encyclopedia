@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { POST_SLUGS } from '../src/blog/slugs';
-import { serverOnlyProse } from '../src/criteria/serverProse';
+import { clientModule } from '../src/criteria/serverProse';
 
 /**
  * The client bundle's size budget (docs/PRD-seo.md S-03: "no new runtime dependency: the
@@ -51,7 +51,7 @@ test('record prose the client does not need is in no built script', () => {
   let restatements = 0;
   const leaked: string[] = [];
   for (const file of guidelines) {
-    const prose = serverOnlyProse(readFileSync(join(ROOT, 'src/criteria', file), 'utf8'));
+    const prose = clientModule(readFileSync(join(ROOT, 'src/criteria', file), 'utf8'));
     expect(prose.removed.length, `${file} has record prose to keep out`).toBeGreaterThan(0);
     for (const text of prose.removed) if (found(text)) leaked.push(`${file}: ${run(text)}`);
     restatements += prose.restatements.filter(found).length;

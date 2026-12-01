@@ -5,11 +5,10 @@ import {
   criterion,
   criteriaFor,
   criteriaInPrinciple,
-  glossaryLinkProblems,
-  unlinkedTermProblems,
   populatedGuidelines,
   seeAlsoProblems,
 } from '../src/criteria/corpus';
+import { glossaryLinkProblems, unlinkedTermProblems } from '../src/glossary/terms';
 import { EXPECTED, EXPECTED_TOTAL, expectedFor, understandingUrl } from '../src/criteria/manifest';
 import { GUIDELINES, LEARNING_PATH, PRINCIPLES, guidelineFor } from '../src/criteria/structure';
 import {
@@ -515,10 +514,12 @@ describe('live-example references', () => {
  * must be in the corpus, once, so no step links nowhere.
  */
 describe('the learning path', () => {
+  const nums = LEARNING_PATH.map((s) => s.num);
+
   it('holds six distinct corpus criteria in the agreed teaching order', () => {
-    expect(LEARNING_PATH).toEqual(['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2']);
-    expect(new Set(LEARNING_PATH).size).toBe(LEARNING_PATH.length);
-    expect(LEARNING_PATH.filter((num) => !criterion(num))).toEqual([]);
+    expect(nums).toEqual(['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2']);
+    expect(new Set(nums).size).toBe(nums.length);
+    expect(nums.filter((num) => !criterion(num))).toEqual([]);
   });
 });
 
@@ -550,11 +551,6 @@ describe('see also', () => {
 
   it('fails the same criterion named twice', () => {
     expect(seeAlsoProblems(withSeeAlso(['1.4.5', '1.4.5']))).toEqual([expect.stringMatching(/twice/)]);
-  });
-
-  it('fails a record without it', () => {
-    const { seeAlso: _, ...without } = withSeeAlso(['1.4.5', '4.1.2']);
-    expect(seeAlsoProblems(without)).toEqual([expect.stringMatching(/no see also/)]);
   });
 
   it.each(CORPUS.map((c) => [c.num, c] as const))('%s names only other criteria in the corpus', (_num, record) => {

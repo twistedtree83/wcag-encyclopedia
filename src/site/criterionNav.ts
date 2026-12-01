@@ -4,7 +4,7 @@
  * not after 1.4.1).
  */
 
-import { CORPUS, criterion } from '../criteria/corpus';
+import { CORPUS, criterionOrThrow } from '../criteria/corpus';
 import { LEARNING_PATH } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
 
@@ -25,25 +25,23 @@ export function neighbours(num: string): { prev?: CriterionRecord; next?: Criter
 export function pathStep(
   num: string,
 ): { step: number; total: number; next?: CriterionRecord } | undefined {
-  const i = LEARNING_PATH.indexOf(num);
+  const i = LEARNING_PATH.findIndex((s) => s.num === num);
   if (i === -1) return undefined;
-  const nextNum = LEARNING_PATH[i + 1];
+  const nextNum = LEARNING_PATH[i + 1]?.num;
   if (nextNum === undefined) return { step: i + 1, total: LEARNING_PATH.length };
-  const next = criterion(nextNum);
-  if (!next) throw new Error(`pathStep: no criterion ${nextNum}`);
-  return { step: i + 1, total: LEARNING_PATH.length, next };
+  return { step: i + 1, total: LEARNING_PATH.length, next: criterionOrThrow(nextNum, 'The learning path') };
 }
 
 /**
- * The record's own "See also" (CONTEXT.md), each criterion resolved with its reason. Throws on
- * a number outside the corpus, which `seeAlsoProblems` already fails in the data-integrity test.
+ * The cards for the record's own "See also" (CONTEXT.md): each criterion resolved with its
+ * reason. Throws on a number outside the corpus, which `seeAlsoProblems` already fails in the
+ * data-integrity test.
  */
-export function seeAlso(
+export function seeAlsoCards(
   record: CriterionRecord,
 ): readonly { readonly record: CriterionRecord; readonly reason: string }[] {
-  return record.seeAlso.map(({ num, reason }) => {
-    const target = criterion(num);
-    if (!target) throw new Error(`${record.num}: see also names ${num}, which is not in the corpus`);
-    return { record: target, reason };
-  });
+  return record.seeAlso.map(({ num, reason }) => ({
+    record: criterionOrThrow(num, `${record.num}: see also`),
+    reason,
+  }));
 }

@@ -9,6 +9,8 @@ import { termText } from '../src/glossary/terms';
 import { CriterionPage } from '../src/pages/CriterionPage';
 import { RouteProvider } from '../src/site/RouteContext';
 import { criterionPath } from '../src/site/routes';
+import type { AxNode } from '../src/labs/shared/announce';
+import { find, findAll, labelled, parseMarkup, tag, textOf } from './markup';
 
 /**
  * The criterion page as the build writes it: the static HTML a reader gets before any script
@@ -214,32 +216,38 @@ describe('the anatomy', () => {
 });
 
 describe('the learning path step (#101)', () => {
-  /** The step indicator, from its start to the pager that follows it. */
-  const step = (num: string) => {
-    const html = page(num);
-    const at = html.search(/class="path-step[ "]/);
-    return at === -1 ? null : html.slice(at, html.indexOf('class="pager"'));
-  };
-  const text = (block: string) => decode(block.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  /** The page's main content, read as markup (ADR 0003). */
+  const doc = (num: string) => parseMarkup(main(page(num)));
+  /** The step indicator, if the page has one. */
+  const step = (num: string) => find(doc(num), (el) => el.attrs['aria-label'] === 'Learning path');
 
   it('names the step and links to the next one, above the pager', () => {
     const block = step('2.1.1');
-    expect(block).not.toBeNull();
-    expect(text(block!)).toContain('Step 3 of 6');
-    expect(block).toMatch(/href="\.\.\/2\.4\.7\/"/);
+    expect(block).toBeDefined();
+    expect(textOf(block!)).toContain('Step 3 of 6');
+    expect(findAll(block!, tag('a')).map((a) => a.attrs.href)).toEqual(['../2.4.7/']);
+    const navs = findAll(doc('2.1.1'), tag('nav')).map((n) => n.attrs['aria-label']);
+    expect(navs.indexOf('Learning path')).toBe(navs.indexOf('Previous and next criteria') - 1);
   });
 
   it('sends the last step on to the all-criteria index', () => {
     const block = step('3.3.2');
-    expect(block).not.toBeNull();
-    expect(text(block!)).toContain('Step 6 of 6');
-    expect(block).toMatch(/href="\.\.\/"/);
+    expect(block).toBeDefined();
+    expect(textOf(block!)).toContain('Step 6 of 6');
+    expect(findAll(block!, tag('a')).map((a) => a.attrs.href)).toEqual(['../']);
   });
 
   it('shows nothing on a criterion off the path', () => {
-    expect(step('1.4.4')).toBeNull();
+    expect(step('1.4.4')).toBeUndefined();
   });
 });
+
+/** A page's section labelled by the heading with this id, read as markup (ADR 0003). */
+const sectionOf = (html: string, id: string) => {
+  const found = find(parseMarkup(main(html)), labelled(id));
+  if (!found) throw new Error(`no section ${id}`);
+  return found;
+};
 
 describe('why it matters, where it came from, and see also (#100)', () => {
   const fixture = {
@@ -251,53 +259,51 @@ describe('why it matters, where it came from, and see also (#100)', () => {
       { num: '1.4.10', reason: 'Zoomed pages are where sticky bars cover the most.' },
     ],
   };
-  const html = () => decode(main(`<main>${renderPage(fixture)}</main>`));
-  const section = (doc: string, id: string) => {
-    const start = doc.lastIndexOf('<section', doc.indexOf(`id="${id}"`));
-    return doc.slice(start, doc.indexOf('</section>', start));
-  };
+  const html = () => `<main>${renderPage(fixture)}</main>`;
+  const hrefs = (el: AxNode) => findAll(el, tag('a')).map((a) => a.attrs.href);
 
   it('puts Why it matters after the restatement and before Broken, then fixed', () => {
     const doc = html();
-    expect(h2s(doc)[0]).toBe('Why it matters');
-    expect(h2s(doc)[1]).toBe('Broken, then fixed');
-    expect(doc.indexOf(fixture.plain)).toBeLessThan(doc.indexOf('Why it matters'));
-    expect(section(doc, 'impact-title')).toContain(fixture.impact);
+    expect(h2s(doc).slice(0, 2)).toEqual(['Why it matters', 'Broken, then fixed']);
+    const text = textOf(parseMarkup(main(doc)));
+    expect(text.indexOf(fixture.plain)).toBeLessThan(text.indexOf('Why it matters'));
+    expect(textOf(sectionOf(doc, 'impact-title'))).toContain(fixture.impact);
   });
 
   it('puts Where it came from straight after Common questions, ending with the Understanding page', () => {
     const doc = html();
     const heads = h2s(doc);
     expect(heads[heads.indexOf('Common questions') + 1]).toBe('Where it came from');
-    const history = section(doc, 'history-title');
-    expect(history).toContain(fixture.history);
-    expect(history).toContain(
-      'href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"',
-    );
-    expect(history.indexOf(fixture.history)).toBeLessThan(history.indexOf('w3.org/WAI/WCAG22/Understanding/'));
+    const history = sectionOf(doc, 'history-title');
+    const understanding = 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html';
+    expect(hrefs(history)).toContain(understanding);
+    const text = textOf(history);
+    const link = textOf(find(history, (el) => el.attrs.href === understanding)!);
+    expect(text).toContain(fixture.history);
+    expect(text.indexOf(fixture.history)).toBeLessThan(text.lastIndexOf(link));
   });
 
   it('shows each see-also criterion as a card with its reason, and no computed list', () => {
     const doc = html();
     expect(h2s(doc).at(-1)).toBe('See also');
-    expect(doc).not.toContain('Also in guideline');
-    const cards = [...section(doc, 'also-title').matchAll(/<li><a class="surf" href="([^"]+)"[\s\S]*?<\/li>/g)];
-    expect(cards.map((m) => m[1])).toEqual(['../2.4.7/', '../1.4.10/']);
-    expect(cards[0]![0]).toContain(fixture.seeAlso[0]!.reason);
-    expect(cards[1]![0]).toContain(fixture.seeAlso[1]!.reason);
+    expect(textOf(parseMarkup(main(doc)))).not.toContain('Also in guideline');
+    const cards = findAll(sectionOf(doc, 'also-title'), tag('li'));
+    expect(cards.map((li) => hrefs(li)[0])).toEqual(['../2.4.7/', '../1.4.10/']);
+    expect(textOf(cards[0]!)).toContain(fixture.seeAlso[0]!.reason);
+    expect(textOf(cards[1]!)).toContain(fixture.seeAlso[1]!.reason);
   });
 
   it('renders 1.1.1 with all three, linking its Understanding page', () => {
     const record = criterion('1.1.1')!;
-    const doc = decode(main(page('1.1.1')));
+    const doc = page('1.1.1');
     const heads = h2s(doc);
     expect(heads.slice(0, 2)).toEqual(['Why it matters', 'Broken, then fixed']);
     expect(heads[heads.indexOf('Common questions') + 1]).toBe('Where it came from');
     expect(heads.at(-1)).toBe('See also');
-    expect(section(doc, 'history-title')).toContain(
-      'href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"',
+    expect(hrefs(sectionOf(doc, 'history-title'))).toContain(
+      'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html',
     );
-    for (const { reason } of record.seeAlso) expect(section(doc, 'also-title')).toContain(reason);
+    for (const { reason } of record.seeAlso) expect(textOf(sectionOf(doc, 'also-title'))).toContain(reason);
     expect(record.seeAlso.length).toBeGreaterThanOrEqual(2);
   });
 });
@@ -309,11 +315,10 @@ describe('the quick check (#116)', () => {
     verdict: 'fail' as const,
   };
   const fixture = { ...criterion('2.4.11')!, quickCheck };
-  const html = (record: CriterionRecord) => decode(main(`<main>${renderPage(record)}</main>`));
-  const section = (doc: string) => {
-    const start = doc.lastIndexOf('<section', doc.indexOf('id="quick-check-title"'));
-    return doc.slice(start, doc.indexOf('</section>', start));
-  };
+  const html = (record: CriterionRecord) => `<main>${renderPage(record)}</main>`;
+  const section = (doc: string) => sectionOf(doc, 'quick-check-title');
+  const button = (el: AxNode) => find(el, tag('button'))!;
+  const verdict = (el: AxNode) => find(el, (p) => p.attrs.class?.split(' ').includes('quick__verdict') ?? false)!;
 
   it('puts Does this pass? straight after Broken, then fixed', () => {
     const heads = h2s(html(fixture));
@@ -322,38 +327,41 @@ describe('the quick check (#116)', () => {
 
   it('pre-renders the question and the answer, behind a button that controls it', () => {
     const doc = section(html(fixture));
-    expect(doc).toContain(quickCheck.question);
-    expect(doc).toContain(quickCheck.answer);
-    const button = doc.match(/<button[^>]*>/)?.[0] ?? '';
-    expect(button).toContain('type="button"');
-    expect(button).toContain('aria-expanded="false"');
-    const controls = button.match(/aria-controls="([^"]+)"/)?.[1];
-    expect(controls).toBeTruthy();
-    const region = doc.slice(doc.indexOf(`id="${controls}"`));
-    expect(region.slice(0, region.indexOf('>'))).toContain('aria-live="polite"');
-    expect(region).toContain(quickCheck.answer);
-    expect(doc.indexOf(quickCheck.question)).toBeLessThan(doc.indexOf('<button'));
+    expect(textOf(doc)).toContain(quickCheck.question);
+    expect(textOf(doc)).toContain(quickCheck.answer);
+    const { attrs } = button(doc);
+    expect(attrs.type).toBe('button');
+    expect(attrs['aria-expanded']).toBe('false');
+    expect(attrs['aria-controls']).toBeTruthy();
+    const region = find(doc, (el) => el.attrs.id === attrs['aria-controls'])!;
+    expect(region.attrs['aria-live']).toBe('polite');
+    expect(textOf(region)).toContain(quickCheck.answer);
+    // The question comes before the button.
+    const order = findAll(doc, (el) => el.tag === 'button' || el.attrs['data-prose'] === 'quick-check-question');
+    expect(order.map((el) => el.tag)).toEqual(['p', 'button']);
   });
 
   it('hides the button until the script runs, so the static page shows the answer and no dead control', () => {
-    const button = section(html(fixture)).match(/<button[^>]*>/)?.[0] ?? '';
-    expect(button).toMatch(/\shidden=""/);
+    expect(button(section(html(fixture))).attrs).toHaveProperty('hidden');
   });
 
   it('states the verdict in words beside a glyph, not in colour alone', () => {
-    expect(section(html(fixture))).toMatch(/<svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Fails 2\.4\.11/);
+    const fails = verdict(section(html(fixture)));
+    expect(fails.children[0]).toMatchObject({ tag: 'svg', attrs: { 'aria-hidden': 'true' } });
+    expect(textOf(fails)).toBe('Fails 2.4.11');
     const pass = section(html({ ...fixture, quickCheck: { ...quickCheck, verdict: 'pass' } }));
-    expect(pass).toMatch(/<svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>Passes 2\.4\.11/);
-    expect(pass).not.toContain('Fails');
+    expect(verdict(pass).children[0]).toMatchObject({ tag: 'svg', attrs: { 'aria-hidden': 'true' } });
+    expect(textOf(verdict(pass))).toBe('Passes 2.4.11');
+    expect(textOf(pass)).not.toContain('Fails');
   });
 
   it('renders 1.4.3’s near the examples, with the answer in the built page', () => {
     const record = criterion('1.4.3')!;
-    const doc = decode(main(page('1.4.3')));
+    const doc = page('1.4.3');
     const heads = h2s(doc);
     expect(heads[heads.indexOf('Broken, then fixed') + 1]).toBe('Does this pass?');
-    expect(section(doc)).toContain(record.quickCheck.question);
-    expect(section(doc)).toContain(record.quickCheck.answer);
+    expect(textOf(section(doc))).toContain(record.quickCheck.question);
+    expect(textOf(section(doc))).toContain(record.quickCheck.answer);
   });
 });
 
@@ -366,19 +374,19 @@ describe('glossary links in criterion prose (#103)', () => {
     questions: [{ question: 'Does it?', answer: 'Yes. Its [accessible name](glossary#accessible-name) counts.' }],
     history: 'WCAG 2.2 added it in 2023, after [WCAG](glossary#wcag) 2.1.',
   };
-  const doc = () => decode(main(`<main>${renderPage(fixture)}</main>`));
+  const doc = () => parseMarkup(main(`<main>${renderPage(fixture)}</main>`));
 
   it('links each marked term to its glossary entry, relative to the page', () => {
-    const html = doc();
-    expect(html).toContain('<a href="../../glossary/#screen-reader">screen reader</a>');
-    expect(html).toContain('<a href="../../glossary/#keyboard-focus">keyboard focus</a>');
-    expect(html).toContain('<a href="../../glossary/#voice-control">voice control</a>');
-    expect(html).toContain('<a href="../../glossary/#accessible-name">accessible name</a>');
-    expect(html).toContain('<a href="../../glossary/#wcag">WCAG</a>');
+    const links = findAll(doc(), tag('a')).map((a) => [a.attrs.href, textOf(a)]);
+    expect(links).toContainEqual(['../../glossary/#screen-reader', 'screen reader']);
+    expect(links).toContainEqual(['../../glossary/#keyboard-focus', 'keyboard focus']);
+    expect(links).toContainEqual(['../../glossary/#voice-control', 'voice control']);
+    expect(links).toContainEqual(['../../glossary/#accessible-name', 'accessible name']);
+    expect(links).toContainEqual(['../../glossary/#wcag', 'WCAG']);
   });
 
   it('shows none of the markup to the reader', () => {
-    expect(doc()).not.toContain('](glossary#');
+    expect(textOf(doc())).not.toContain('](glossary#');
   });
 });
 

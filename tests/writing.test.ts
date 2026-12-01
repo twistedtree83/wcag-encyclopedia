@@ -163,13 +163,13 @@ describe('every post', () => {
 });
 
 describe('every test procedure and common question', () => {
-  it('reads the procedure and questions of a record, whatever their shape', () => {
+  it('reads the procedure, questions and answers of a record, in page order', () => {
     const record = {
       num: '9.9.9',
       procedure: ['Open the page.', 'Tab to the field.'],
-      questions: [{ q: 'Is it?', a: 'It is.' }],
+      questions: [{ question: 'Is it?', answer: 'It is.' }],
     };
-    expect(recordProse(record)).toEqual(['Open the page.', 'Tab to the field.', 'Is it?', 'It is.']);
+    expect(recordProse(record)).toEqual(['Open the page.', 'Tab to the field.', 'It is.', 'Is it?']);
   });
 
   it('reads a glossary link as the words the reader sees', () => {
@@ -272,9 +272,16 @@ describe('the restatement, impact, history and see-also reasons (#100)', () => {
   });
 
   it('hold impact to two to four sentences', () => {
-    expect(rulesOf({ ...clean, impact: 'One sentence.' })).toEqual(['impact-length']);
-    expect(rulesOf({ ...clean, impact: 'One. Two. Three. Four.' })).toEqual([]);
-    expect(rulesOf({ ...clean, impact: 'One. Two. Three. Four. Five.' })).toEqual(['impact-length']);
+    expect(rulesOf({ ...clean, impact: 'People miss it.' })).toEqual(['impact-length']);
+    expect(rulesOf({ ...clean, impact: 'People miss it. Two. Three. Four.' })).toEqual([]);
+    expect(rulesOf({ ...clean, impact: 'People miss it. Two. Three. Four. Five.' })).toEqual(['impact-length']);
+  });
+
+  it('name at least one group of people in the impact', () => {
+    expect(rulesOf({ ...clean, impact: 'The page breaks. Words are cut off.' })).toEqual(['impact-group']);
+    expect(rulesOf({ ...clean, impact: 'The page breaks. Anyone who zooms loses words.' })).toEqual([]);
+    expect(rulesOf({ ...clean, impact: 'The page breaks. Keyboard users lose their place.' })).toEqual([]);
+    expect(rulesOf({ ...clean, impact: 'The page breaks. A reader who zooms loses words.' })).toEqual([]);
   });
 
   it('hold history to one to four sentences with a year', () => {
@@ -306,7 +313,7 @@ describe('the quick check (#116)', () => {
   const rulesOf = (r: object) => recordProblems(r).map((p) => p.rule);
 
   it('reads the question and the answer, not the verdict', () => {
-    expect(recordProse(record)).toEqual(['Open the page.', quickCheck.question, quickCheck.answer]);
+    expect(recordProse(record)).toEqual([quickCheck.question, quickCheck.answer, 'Open the page.']);
     expect(rulesOf(record)).toEqual([]);
   });
 
