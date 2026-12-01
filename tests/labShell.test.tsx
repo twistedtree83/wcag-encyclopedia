@@ -29,28 +29,69 @@ describe('the verdict', () => {
     expect(verdictText({ criterion: '2.5.8', passes: true })).toBe('2.5.8 passes');
   });
 
-  it('judges fade-the-text on 1.4.3 body text', () => {
-    expect(fadeState(18).verdict).toEqual({ criterion: '1.4.3', passes: true });
-    expect(fadeState(75).verdict).toEqual({ criterion: '1.4.3', passes: false });
+  it('adds the scope when the lab judges one of several thresholds', () => {
+    expect(verdictText({ criterion: '1.4.3', passes: false, scope: 'body text' })).toBe(
+      '1.4.3 fails for body text',
+    );
+    expect(verdictText({ criterion: '1.4.11', passes: true, scope: 'borders, icons and controls' })).toBe(
+      '1.4.11 passes for borders, icons and controls',
+    );
   });
 
-  it('judges the colour check by the criterion of the page it is on', () => {
-    const grey = { fg: '#777777', bg: '#FFFFFF' };
-    expect(pairVerdict(grey, '1.4.3')).toEqual({ criterion: '1.4.3', passes: false });
-    // Non-text contrast needs 3 : 1, which 4.47 : 1 clears.
-    expect(pairVerdict(grey, '1.4.11')).toEqual({ criterion: '1.4.11', passes: true });
-    // Use of colour has no ratio of its own: the check judges text contrast there, as 1.4.1.
-    expect(pairVerdict(grey, '1.4.1')).toEqual({ criterion: '1.4.1', passes: false });
+  it('judges fade-the-text on 1.4.3 body text, and says so', () => {
+    expect(fadeState(18).verdict).toEqual({ criterion: '1.4.3', passes: true, scope: 'body text' });
+    expect(fadeState(75).verdict).toEqual({ criterion: '1.4.3', passes: false, scope: 'body text' });
+  });
+
+  it('judges the colour check by the criterion of the page it is on, scoped to its threshold', () => {
+    // Ratios either side of 3, 4.5 and 7, from the design guide's measured pairs.
+    const pairs = {
+      under3: { fg: '#999999', bg: '#FFFFFF' }, // 2.84 : 1
+      grey: { fg: '#777777', bg: '#FFFFFF' }, // 4.47 : 1, between 3 and 4.5
+      over45: { fg: '#5E5E5E', bg: '#FFFFFF' }, // 6.5 : 1
+      over7: { fg: '#1A1C1C', bg: '#F4F3EF' }, // over 7 : 1
+    };
+    const body = (passes: boolean) => ({ criterion: '1.4.3', passes, scope: 'body text' });
+    const ui = (passes: boolean) => ({
+      criterion: '1.4.11',
+      passes,
+      scope: 'borders, icons and controls',
+    });
+    expect(pairVerdict(pairs.under3, '1.4.3')).toEqual(body(false));
+    expect(pairVerdict(pairs.grey, '1.4.3')).toEqual(body(false));
+    expect(pairVerdict(pairs.over45, '1.4.3')).toEqual(body(true));
+    expect(pairVerdict(pairs.over7, '1.4.3')).toEqual(body(true));
+    // Non-text contrast needs 3 : 1, which 4.47 : 1 clears and 2.84 : 1 does not.
+    expect(pairVerdict(pairs.under3, '1.4.11')).toEqual(ui(false));
+    expect(pairVerdict(pairs.grey, '1.4.11')).toEqual(ui(true));
+    expect(pairVerdict(pairs.over7, '1.4.11')).toEqual(ui(true));
+    // Use of colour has no ratio of its own, so no threshold to name: the check judges text
+    // contrast there, as 1.4.1, unscoped.
+    expect(pairVerdict(pairs.grey, '1.4.1')).toEqual({ criterion: '1.4.1', passes: false });
+    expect(verdictText(pairVerdict(pairs.grey, '1.4.3'))).toBe('1.4.3 fails for body text');
   });
 });
 
 describe('every lab in the shell, before any script runs', () => {
   const pages = [
     { path: criterionPath('1.4.1'), labs: 2, verdicts: ['1.4.1 passes', '1.4.1 fails'] },
-    { path: criterionPath('1.4.3'), labs: 2, verdicts: ['1.4.3 passes', '1.4.3 passes'] },
-    { path: criterionPath('1.4.11'), labs: 2, verdicts: ['1.4.11 passes', '1.4.11 passes'] },
-    { path: PATHS.colourCheck, labs: 1, verdicts: ['1.4.3 passes'] },
-    { path: PATHS.home, labs: 2, verdicts: ['1.4.3 passes', '1.4.3 passes'] },
+    {
+      path: criterionPath('1.4.3'),
+      labs: 2,
+      verdicts: ['1.4.3 passes for body text', '1.4.3 passes for body text'],
+    },
+    {
+      path: criterionPath('1.4.11'),
+      labs: 2,
+      // The colour check names its threshold; the fade-the-edges lab is unchanged.
+      verdicts: ['1.4.11 passes for borders, icons and controls', '1.4.11 passes'],
+    },
+    { path: PATHS.colourCheck, labs: 1, verdicts: ['1.4.3 passes for body text'] },
+    {
+      path: PATHS.home,
+      labs: 2,
+      verdicts: ['1.4.3 passes for body text', '1.4.3 passes for body text'],
+    },
   ];
 
   for (const { path, labs, verdicts } of pages) {

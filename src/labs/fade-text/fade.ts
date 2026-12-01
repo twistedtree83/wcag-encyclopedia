@@ -17,7 +17,7 @@ import {
 } from '../../color/contrast';
 import { dark } from '../../theme/tokens';
 import type { Verdict } from '../shared/LabShell';
-import { TEXT_CHECKS, checkSentence } from '../shared/thresholds';
+import { TEXT_CHECKS, checkJudgedOn, checkSentence } from '../shared/thresholds';
 
 export const FADE_DEFAULT = 18;
 export const EXHIBIT_BG = dark.exhibit;
@@ -41,7 +41,7 @@ export type FadeState = {
   /** "11.94 : 1" — two decimals, truncated so it never over-claims. */
   readonly ratioText: string;
   readonly results: readonly FadeResult[];
-  /** The lab's verdict: 1.4.3, judged on body text (4.5 : 1). */
+  /** The lab's verdict: 1.4.3, judged on body text (4.5 : 1), and saying so. */
   readonly verdict: Verdict;
   /** One sentence for the polite live region. */
   readonly announcement: string;
@@ -69,7 +69,11 @@ export function fadeState(faded: number): FadeState {
     ratio,
     ratioText,
     results,
-    verdict: { criterion: '1.4.3', passes: passesThreshold(ratio, AA_BODY) },
+    verdict: {
+      criterion: '1.4.3',
+      passes: passesThreshold(ratio, AA_BODY),
+      scope: checkJudgedOn('1.4.3')!.scope,
+    },
     announcement: `${faded}% faded. Contrast ratio ${ratioText}. ${sentence[0]!.toUpperCase()}${sentence.slice(1)}.`,
   };
 }

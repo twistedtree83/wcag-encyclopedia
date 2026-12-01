@@ -16,6 +16,11 @@ export type ThresholdCheck = {
   readonly needs: string;
   /** How a live region says it, e.g. "body text AA". */
   readonly spoken: string;
+  /**
+   * The threshold's name as a verdict's scope (CONTEXT.md, "Verdict"): "1.4.3 fails for body
+   * text". Lower case, as it is read inside a sentence.
+   */
+  readonly scope: string;
   /** A text threshold. The fade lab shows text, so it checks only these. */
   readonly text: boolean;
 };
@@ -27,6 +32,7 @@ export const THRESHOLD_CHECKS: readonly ThresholdCheck[] = [
     level: 'AA · 1.4.3',
     needs: 'Body text needs at least',
     spoken: 'body text AA',
+    scope: 'body text',
     text: true,
   },
   {
@@ -35,6 +41,7 @@ export const THRESHOLD_CHECKS: readonly ThresholdCheck[] = [
     level: 'AA · 1.4.3',
     needs: 'Large text needs at least',
     spoken: 'large text AA',
+    scope: 'large text',
     text: true,
   },
   {
@@ -43,6 +50,7 @@ export const THRESHOLD_CHECKS: readonly ThresholdCheck[] = [
     level: 'AAA · 1.4.6',
     needs: 'Body text at AAA needs at least',
     spoken: 'body text AAA',
+    scope: 'enhanced text',
     text: true,
   },
   {
@@ -51,6 +59,7 @@ export const THRESHOLD_CHECKS: readonly ThresholdCheck[] = [
     level: 'AA · 1.4.11',
     needs: 'Borders and icons need at least',
     spoken: 'borders and icons AA',
+    scope: 'borders, icons and controls',
     text: false,
   },
 ];
@@ -64,4 +73,13 @@ export const TEXT_CHECKS: readonly ThresholdCheck[] = THRESHOLD_CHECKS.filter((c
  */
 export function checkSentence(check: ThresholdCheck, ratio: number, has: string): string {
   return `${check.needs} ${check.threshold} : 1. ${has} ${formatScore(ratio)} : 1.`;
+}
+
+/**
+ * The threshold a contrast lab judges on a criterion: the first listed for it, so body text
+ * (4.5 : 1) on 1.4.3 and borders, icons and controls (3 : 1) on 1.4.11. `undefined` for a
+ * criterion with no threshold here (1.4.1).
+ */
+export function checkJudgedOn(criterion: string): ThresholdCheck | undefined {
+  return THRESHOLD_CHECKS.find((c) => c.level.endsWith(` · ${criterion}`));
 }

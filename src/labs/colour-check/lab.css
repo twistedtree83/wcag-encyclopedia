@@ -68,12 +68,13 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
-.cf:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
+/* Each input draws its own ring, inside the frame that clips it (overflow: hidden), so the
+   reader can tell the picker from the hex code field. The ring sits on the frame's --bg: on the
+   picker, a band of --bg lies between it and the swatch (the swatch wrapper's padding). */
 .cf input:focus-visible {
-  outline: 0;
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--rad-sm);
 }
 .prev .pvh {
   font: 700 calc(26px * var(--ts)) / 1.1 var(--fh), sans-serif;

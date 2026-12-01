@@ -323,6 +323,7 @@ Anatomy, top to bottom:
    - The hex field accepts 3- or 6-digit codes, with or without `#`.
    - A partly typed code is ignored until it is valid, and restored when the field loses focus.
    - A round **swap** button between them has the label "Swap text and background colours".
+   - **Focus:** the picker and the hex field each draw their own 3px `--focus` ring, inset inside the shared frame so the frame does not clip it. There is no ring on the frame round both, so a keyboard user can tell which of the two has focus. The ring sits on the frame's `--bg` (3:1 or more in both themes, in the token audit as "focus ring on the page"); on the picker a band of `--bg` separates it from the swatch, whatever colour the swatch is.
 3. **Preview:** drawn entirely in the two chosen colours, so you see the pair in use and not as a swatch. It contains:
    - a 26px heading ("Opening hours")
    - a body sentence with an underlined link
@@ -338,9 +339,10 @@ Anatomy, top to bottom:
    - Borders and icons AA, 3:1 (1.4.11)
 6. **Fix suggestion:** appears when body text fails.
    - It finds the closest colour of the same hue that reaches 4.5:1 by mixing towards black and towards white, and keeps the smaller change.
-   - A button applies it, for example "Use #767676".
+   - A button applies it, for example "Use #767676". The row goes once the pair passes, so pressing it moves focus to the text colour's hex field.
 7. **Preview in greyscale** checkbox.
-8. **Live verdict** for screen readers, announced half a second after the last change: "2.84 to 1. Fails for text and for controls."
+8. **Live verdict** for screen readers, announced half a second after the last change: "2.84 to 1. Fails for text and for controls." Swap names itself first ("Colours swapped. 11.74 to 1. …"), and is spoken again on a second press although the words are the same. Reset is announced by the lab shell, as in every lab: "Lab reset. 1.4.3 passes for body text." The starting pair and a pair loaded from the URL are not announced.
+9. **Verdict line** under the lab names the threshold it judged: "1.4.3 fails for body text" on Home, the Colour check page, 1.4.3 (and unscoped on 1.4.1, which has no ratio of its own); "1.4.11 fails for borders, icons and controls" on 1.4.11. So a pair between 3:1 and 4.5:1 fails body text beside a tile that says large text passes, and the two do not contradict each other.
 
 On the Colour check page the card is wide: inputs and results on the left, a large preview on the right. Quick-start chips above it load common pairs ("Ink on paper", "Grey on white", and so on). Each chip shows two overlapping dots.
 
