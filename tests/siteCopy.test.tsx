@@ -16,14 +16,16 @@ const footer = (html: string) => text(html.slice(html.indexOf('<footer')));
 describe('what a success criterion is', () => {
   it('is said plainly on All criteria, before the one-sentence summaries', () => {
     const said = lede(page('criteria/'));
-    expect(said).toMatch(/^These are the WCAG 2\.2 success criteria at Levels A and AA:/);
-    expect(said).toContain(DEFINITION);
-    expect(said.indexOf(DEFINITION)).toBeLessThan(said.indexOf('Each one in a sentence'));
+    expect(said).toMatch(/^WCAG, the Web Content Accessibility Guidelines, is the standard/);
+    expect(said).toContain(`success criteria, ${DEFINITION}`);
+    expect(said.indexOf(DEFINITION)).toBeLessThan(said.indexOf('Each card says in a sentence'));
   });
 
-  it('is said the same way on Home and in the footer', () => {
-    expect(lede(page(''))).toContain(`Level A and AA success criteria, ${DEFINITION}`);
-    expect(footer(page(''))).toContain(`Level A and AA success criteria, ${DEFINITION}`);
+  it('is said the same way on Home, under What is WCAG?, and in the footer', () => {
+    const html = page('');
+    const wcag = text(html.slice(html.indexOf('id="wcag"'), html.indexOf('</section>', html.indexOf('id="wcag"'))));
+    expect(wcag).toContain(`success criteria, ${DEFINITION}`);
+    expect(footer(html)).toContain(`Level A and AA success criteria, ${DEFINITION}`);
   });
 
   it('shows each criterion broken and then fixed, in all three places', () => {

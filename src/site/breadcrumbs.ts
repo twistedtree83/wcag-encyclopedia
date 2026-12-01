@@ -1,6 +1,6 @@
 /**
  * A page's breadcrumb trail: Home first, the page itself last, named by `pageName` (meta.ts).
- * The criterion page and the post page draw it (`components/Breadcrumb.tsx`) and the structured
+ * The criterion, post and glossary pages draw it (`components/Breadcrumb.tsx`) and the structured
  * data writes it as a `BreadcrumbList` (`jsonLd.ts`), so the two cannot disagree. Home and the
  * 404 page have no trail.
  *
@@ -31,6 +31,7 @@ export function trailFor(route: Route, name: string): readonly Crumb[] {
     case 'blog':
     case 'colour-check':
     case 'criteria':
+    case 'glossary':
       return [HOME, own];
   }
 }

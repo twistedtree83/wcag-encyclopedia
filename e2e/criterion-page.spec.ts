@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { EXPECTED } from '../src/criteria/manifest';
+import { LEARNING_PATH } from '../src/criteria/structure';
 import { open as openPage } from './support/open';
 
 /**
@@ -64,6 +65,33 @@ test('logs no hydration errors', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+// ADR 0009: the client build has none of this prose, so hydration must keep the server's HTML.
+// The learning-path records have every kind (impact, history, procedure, questions, quick check
+// and see-also reasons). The quick check's answer leaves the page on hydration, until revealed.
+for (const { num } of LEARNING_PATH) {
+  test(`${num} keeps its record prose through hydration, with no errors`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('pageerror', (err) => errors.push(err.message));
+    await openPage(page, `/criteria/${num}/`);
+    const { server, hydrated } = await page.evaluate(async () => {
+      const prose = (root: ParentNode): Record<string, string> =>
+        Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-prose]')].map((el) => [el.dataset.prose, el.innerHTML]));
+      const raw = await (await fetch(location.href)).text();
+      return { server: prose(new DOMParser().parseFromString(raw, 'text/html')), hydrated: prose(document) };
+    });
+    const keys = ['impact', 'quick-check-question', 'quick-check-answer', 'procedure', 'questions', 'history'];
+    expect(Object.keys(server)).toEqual(expect.arrayContaining(keys));
+    expect(Object.keys(server).filter((k) => k.startsWith('reason-')).length).toBeGreaterThanOrEqual(2);
+    const { ['quick-check-answer']: _answer, ...rest } = server;
+    expect(hydrated).toEqual(rest);
+    for (const html of Object.values(server)) expect(html.length).toBeGreaterThan(20);
+    expect(errors).toEqual([]);
+  });
+}
 
 test.describe('the shell', () => {
   test('has a header with the logo and the main nav, current page marked', async ({ page }) => {
@@ -183,4 +211,17 @@ test('loads only Figtree and Onest, from the site itself', async ({ page }) => {
     const loaded = await page.evaluate(async (f) => (await document.fonts.load(f)).length, font);
     expect(loaded, font).toBeGreaterThan(0);
   }
+});
+
+test('the learning-path step reflows above the pager at 320px (#101)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await open(page);
+  const step = page.getByRole('navigation', { name: 'Learning path' });
+  await expect(step).toContainText('Step 2 of 6');
+  await expect(step.getByRole('link', { name: /Next step: 2\.1\.1/ })).toBeVisible();
+  const box = (await step.boundingBox())!;
+  const pager = (await page.getByRole('navigation', { name: 'Previous and next criteria' }).boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  expect(box.y + box.height).toBeLessThanOrEqual(pager.y);
 });

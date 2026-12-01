@@ -56,11 +56,23 @@ export const G2_3: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.3',
     labs: ['flash-rate'],
-    gist: 'No large, bright area may flash more than three times in one second.',
+    gist: 'Nothing may flash more than three times a second, unless the flash is too small or faint to harm.',
     plain:
-      'Nothing may flash more than three times per second, unless the flashing area is very ' +
-      'small or the flash is low-contrast. Red flashes are held to a stricter limit, because ' +
-      'saturated red triggers photosensitive seizures at intensities other colours do not.',
+      'Nothing on a page may flash more than three times in any one second, unless the flashing area is small or the change in brightness is faint. ' +
+      'A flash is a quick change from light to dark and back, and flashing can cause seizures in some people. ' +
+      'Flashes to and from a strong red have a separate, stricter test, because people are more sensitive to red.',
+    impact:
+      'Content that flashes at certain rates can trigger a seizure in people with photosensitive epilepsy and other photosensitive seizure disorders. ' +
+      'The seizure can start faster than they could turn the flashing off, so a pause button or a warning does not protect them, and 2.3.1 covers everything on the page. ' +
+      'When flashing stays within the limits, they can view the whole site safely instead of relying only on its text alternatives.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked authors not to make the screen flicker at all, since rates from 4 to 59 flashes a second can trigger seizures. ' +
+      'WCAG 2.0 (2008) replaced that with [success criterion](glossary#success-criterion) 2.3.1, at [Level A](glossary#level), with limits based on television broadcast standards used in the UK and elsewhere. ' +
+      'WCAG 2.2 (2023) added a more exact definition of what counts as a red flash.',
+    seeAlso: [
+      { num: '2.2.2', reason: 'Blinking too slow to count as flashing still needs a way to stop it.' },
+      { num: '1.4.2', reason: 'Video that starts by itself with sound needs a way to stop the sound too.' },
+    ],
     fail: {
       caption: 'A full-width banner strobing several times a second.',
       live: { Example: () => <Banner rate={8} />, ...FLASH_LIVE },
@@ -82,8 +94,8 @@ export const G2_3: readonly CriterionRecord[] = [
             8 Hz.
           </p>
           <p className="example-note">
-            Around one in four thousand people has photosensitive epilepsy. For them this is
-            not an annoyance; it is a medical event caused by a website.
+            For someone with photosensitive epilepsy this is not an annoyance; it can trigger
+            a seizure.
           </p>
         </>
       ),
@@ -116,6 +128,14 @@ export const G2_3: readonly CriterionRecord[] = [
       note:
         'If a flash is unavoidable, the safe envelope is under three per second, in a small ' +
         'area, and never saturated red.',
+    },
+    quickCheck: {
+      question:
+        'A video shows two camera flashes in one second: the whole frame turns white and back to dark, twice. Nothing else in the video flashes. Does it pass 2.3.1?',
+      answer:
+        'A flash is one change to bright and back again, and 2.3.1 allows up to three in any one second, however large or bright they are. ' +
+        'Two pass. Step through the busiest second frame by frame to count them, rather than judging by eye.',
+      verdict: 'pass',
     },
     procedure: [
       'List everything on the page that can flash: videos, animated images, adverts, games, and effects in the interface such as a flashing alert.',

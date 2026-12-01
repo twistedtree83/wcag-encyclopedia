@@ -286,10 +286,24 @@ export const G2_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.4',
     labs: ['skip-link'],
+    gist: 'Pages need a way, such as a skip link, past the menu and header repeated on each one.',
     plain:
-      'Give people a way past the things that repeat on every page. A skip link is the usual ' +
-      'answer; real landmarks and a sane heading structure also count, because screen reader ' +
-      'users navigate by those.',
+      'Most sites repeat the same blocks at the top of every page, such as a logo, a menu and a search box. ' +
+      'Give people a way to jump past them to the main content, usually a skip link that is the first thing the Tab key reaches. ' +
+      'Landmarks, page regions marked in the code such as a main element, also count, because people listening with a [screen reader](glossary#screen-reader) can jump straight to them.',
+    impact:
+      'People who use a keyboard move through a page one link at a time, so without a way past the menu they press Tab dozens of times on every page before they reach the content. ' +
+      'People who use a screen reader hear the header and every menu link read out again on each new page. ' +
+      'People who use a [screen magnifier](glossary#screen-magnifier), software that enlarges a small part of the screen, have to search the repeated header to find where the content starts.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its lowest priority, for groups of related links to be marked as groups with a way to skip past them. ' +
+      'WCAG 2.0 (2008) made a way past blocks that repeat across pages [success criterion](glossary#success-criterion) 2.4.1, at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.4.3', reason: 'Once someone skips the menu, focus has to move on in a sensible order.' },
+      { num: '1.3.1', reason: 'The landmarks and headings people jump to must be real in the code.' },
+      { num: '2.4.7', reason: 'A skip link hidden until focused has to show when Tab reaches it.' },
+    ],
     fail: {
       caption: 'Every menu link stands between the reader and the article.',
       live: {
@@ -337,6 +351,15 @@ export const G2_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A site has no skip link. The header and menu repeat on every page, and the content below them is marked up in a main element. Does it pass 2.4.1?',
+      answer:
+        'A main element is a landmark, and a screen reader can jump straight to it, past the repeated blocks, so it is one of the ways to pass. ' +
+        'A tester pressing Tab from the address bar will still go through every menu link, because the browser has no key of its own for landmarks. ' +
+        'Add a skip link as well, so keyboard users get the same jump.',
+      verdict: 'pass',
+    },
     procedure: [
       'Open two or three pages of the site and note the blocks that repeat on each: the header, the main navigation, a search bar, a sidebar.',
       'Load a page, click in the address bar and press Tab once. Check whether a skip link appears and becomes visible when it receives focus.',
@@ -370,9 +393,23 @@ export const G2_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.4',
     labs: ['page-title'],
+    gist: 'Every page needs a title that says what it is about, not only the site name.',
     plain:
-      'Every page needs a title that describes it. It is the first thing a screen reader ' +
-      'announces, and the only thing distinguishing twenty open tabs or twenty history entries.',
+      'Every page needs a title that says what it is about: the text in its title element, which the browser shows in the tab, in bookmarks and in search results. ' +
+      'A [screen reader](glossary#screen-reader), software that reads the page aloud, reads the title first when a page loads. ' +
+      'A title that names the page, such as "Delivery", before the site name passes; the site name alone on every page does not.',
+    impact:
+      'People who use a screen reader hear the title first, and it tells them which page they have landed on without reading any of it. ' +
+      'People with visual disabilities who keep several pages open tell them apart by their titles, and people with memory or reading disabilities use the title to recognise a page. ' +
+      'Everyone else uses titles too, to decide which search result, bookmark or tab to open.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for a title on each frame, one of the separate panes some pages were then split into. ' +
+      'WCAG 2.0 (2008) added a title that describes every page as a new [success criterion](glossary#success-criterion), 2.4.2, at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.4.6', reason: 'The headings inside the page need the same care as its title.' },
+      { num: '2.4.4', reason: 'Link text, like a title, has to make sense heard on its own.' },
+    ],
     fail: {
       caption: 'The same title on every page.',
       live: { Example: SameTitles, keys: TITLE_KEYS, instruments: ['announcement-log'] },
@@ -407,6 +444,14 @@ export const G2_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'Each page of a shop has its own h1, such as "Delivery" or "Basket", but the title element on every page reads "Acme shop". Does it pass 2.4.2?',
+      answer:
+        '2.4.2 is about the title element, the text in the browser tab, and the same title on every page does not say which page you are on. ' +
+        'The h1 does not count for it. Put the page’s own words first: "Delivery | Acme shop".',
+      verdict: 'fail',
+    },
     procedure: [
       'Open the page and read the title in the browser tab. Hover over the tab if it is cut off.',
       'Check that the title says what the page is about or what it is for, such as the article headline or the step of a form, and not only the site name.',
@@ -440,10 +485,24 @@ export const G2_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.4',
     labs: ['focus-order'],
+    gist: 'Tab must move through a page in an order that keeps its meaning and lets it work.',
     plain:
-      'Focus has to move in an order that preserves meaning. Usually that means source order — ' +
-      'and when something opens on top, like a dialog, focus goes into it and comes back out ' +
-      'where it started.',
+      'When someone moves through a page with the Tab key, [keyboard focus](glossary#keyboard-focus), the marker for the control their next key press acts on, has to move in an order that keeps the page’s meaning and lets it work. ' +
+      'Usually that is the order of the content in the code. ' +
+      'When a dialog opens on top of the page, focus moves into it, and goes back to where it was when the dialog closes.',
+    impact:
+      'People who rely on the keyboard, often because a disability makes a mouse hard to use, need focus to go where they expect, or the page stops making sense. ' +
+      'When focus jumps somewhere unexpected, people with reading disabilities and people who are blind or have low vision lose their place. ' +
+      'People who use a [screen magnifier](glossary#screen-magnifier), software that enlarges a small part of the screen, see little of the page at once, so a field reached out of order can look as though it belongs to the wrong question.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its lowest priority, for a logical tab order through links, form fields and other controls. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 2.4.3, at [Level A](glossary#level), and asked for an order that keeps meaning and operation intact rather than one exact order. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.3.2', reason: 'The order of the code sets the focus order, so get the reading order right first.' },
+      { num: '2.1.2', reason: 'A dialog that takes focus must also let the keyboard back out of it.' },
+      { num: '2.4.7', reason: 'People can follow the focus order only if they can see where focus is.' },
+    ],
     fail: {
       caption: 'A dialog opens and focus stays behind it.',
       live: {
@@ -485,10 +544,18 @@ export const G2_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'An "Account" button opens a menu that appears just below it, but the menu’s links come at the end of the page’s code. After you open it, Tab goes through the rest of the page before it reaches the menu. Does it pass 2.4.3?',
+      answer:
+        'The menu shows next to its button, but focus reaches it only after everything else on the page, so a keyboard user cannot find it. ' +
+        'Put the menu’s code straight after the button, or move focus into the menu when it opens.',
+      verdict: 'fail',
+    },
     procedure: [
       'Click in the address bar and press Tab through the whole page. Note the order in which each control receives focus.',
       'Compare that order with the order in which the page reads, top to bottom and in reading direction. Check that no jump changes what the content means or how it is used, such as a form field reached after its submit button.',
-      'Search the page source for tabindex values greater than 0. Check that any order they force still makes sense.',
+      'Search the page source for tabindex values greater than 0. tabindex is an attribute that changes the Tab order, and a positive value moves its element ahead of the rest. Check that any order it forces still makes sense.',
       'Open each dialog, menu and disclosure. Check that focus moves into it when it opens and goes back to the control that opened it when it closes.',
       'Where content appears after an action, such as an error message or a new set of fields, check that the next Tab press reaches it, not the page footer.',
     ],
@@ -520,9 +587,23 @@ export const G2_4: readonly CriterionRecord[] = [
     labs: ['link-purpose'],
     gist: 'A link’s purpose must be clear from its text or the sentence around it.',
     plain:
-      'What a link does has to be clear from its text, or from the sentence, list item, cell, ' +
-      'or paragraph around it. Screen reader users often pull up a list of every link on the ' +
-      'page, where that surrounding context is gone.',
+      'Where a link goes, or what it does, must be clear from its text, or from its text together with the sentence, paragraph, list item or table cell it sits in. ' +
+      '"Read the annual report" is clear alone; "read more" is clear only when its sentence names the report. ' +
+      'Text that is clear alone is better still, because a [screen reader](glossary#screen-reader), which reads the page aloud, can list every link on a page without the words around them.',
+    impact:
+      'People who are blind often move from link to link, or call up a list of the links, to decide where to go, and "read more" heard five times tells them nothing. ' +
+      'People with motor disabilities can skip the links they do not need, saving the key presses it takes to follow a link and come back. ' +
+      'People with cognitive disabilities are less likely to land on a page they did not want and lose their way.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for the target of each link to be clearly identified. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 2.4.4, at [Level A](glossary#level), and said the sentence or list item around a link can make its purpose clear. ' +
+      'It also added 2.4.9 Link Purpose (Link Only), at Level AAA, which asks for link text that is clear alone. ' +
+      'Both read the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.5.3', reason: 'Hidden link text must still start with the words people can see.' },
+      { num: '1.1.1', reason: 'An image used as a link needs alt text that says where it goes.' },
+      { num: '2.4.6', reason: 'Headings and labels need the same plain description as link text.' },
+    ],
     fail: {
       caption: 'Three “read more” links, with their titles in a separate column.',
       live: { Example: ReadMoreLinks, keys: LINK_KEYS, instruments: ['announcement-log'] },
@@ -584,6 +665,14 @@ export const G2_4: readonly CriterionRecord[] = [
         'Hiding the context in aria-label is a second-best fix: it desynchronises what is seen ' +
         'from what is announced, and voice-control users say what they see.',
     },
+    quickCheck: {
+      question:
+        'A news page lists its stories, each in its own list item: the headline, then a link reading "Read more". A screen reader’s list of links shows "Read more" five times. Does it pass 2.4.4?',
+      answer:
+        '2.4.4 lets the context explain a link, and each "Read more" shares a list item with the headline it belongs to, which a screen reader can read out with it. ' +
+        'The links list a tester sees is less useful, which is why the stricter 2.4.9 Link Purpose (Link Only) asks for link text that is clear alone.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every link on the page. A screen reader’s links list does this for you: Insert+F7 in NVDA, or the Links menu of the VoiceOver rotor on a Mac.',
       'Read each link text on its own and note any that does not say where it goes, such as "Read more", "Click here" or "Details".',
@@ -600,7 +689,7 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Can I fix vague link text with aria-label or hidden text?',
         answer:
-          'Yes, both count. Keep the visible words at the start of the name, though, or a person using voice control cannot say what they see. That is 2.5.3 Label in Name.',
+          'Yes, both count. aria-label is an attribute that gives an element a name for assistive software to read in place of its text. Keep the visible words at the start of the name, though, or a person using [voice control](glossary#voice-control) cannot say what they see. That is 2.5.3 Label in Name.',
       },
       {
         question: 'Is a link whose purpose nobody can guess allowed?',
@@ -616,10 +705,24 @@ export const G2_4: readonly CriterionRecord[] = [
     level: 'AA',
     since: '2.0',
     guideline: '2.4',
+    gist: 'Each page of a site needs more than one way to find it, such as a menu and search.',
     plain:
-      'Offer more than one route to each page — navigation plus search, or a sitemap, or an ' +
-      'index. People navigate differently; some scan structure, others go straight to search. ' +
-      'Steps within a process are exempt.',
+      'Give people more than one way to find each page of a site, such as the menu plus a search box, a site map or an A to Z index. ' +
+      'Some people find a page by browsing a menu, others by searching. ' +
+      'A page that is a step in a process, or its result, such as a checkout step or an order confirmation, needs only one way in.',
+    impact:
+      'People who are blind or have low vision can search for a page instead of working through a long menu with a [screen reader](glossary#screen-reader) or a [screen magnifier](glossary#screen-magnifier), software that reads the page aloud or enlarges part of it. ' +
+      'People with cognitive disabilities may find a site map or table of contents easier, because it shows the whole site at once, or find search easier than a menu with many levels. ' +
+      'When a page can be reached only by walking down the menu, anyone who finds that hard cannot get to it.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for information about how a site is laid out, such as a site map or a table of contents. ' +
+      'WCAG 2.0 (2008) turned that into [success criterion](glossary#success-criterion) 2.4.5, at [Level AA](glossary#level): more than one way to find each page. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '3.2.3', reason: 'A menu is a reliable way in only if it stays in the same order on every page.' },
+      { num: '2.4.2', reason: 'Search results and site maps list pages by title, so titles must say what they are.' },
+      { num: '2.4.1', reason: 'The menu that leads to every page is also the block people need to skip.' },
+    ],
     labs: ['multiple-ways'],
     fail: {
       caption: 'A deep hierarchy and nothing else.',
@@ -651,6 +754,14 @@ export const G2_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A help centre’s articles are reached through its menu. Its search box finds products only, so searching for an article’s title returns nothing. Does it pass 2.4.5?',
+      answer:
+        'A search box counts as a way to reach a page only when it finds that page, and this one finds no article, so the menu is the only way in. ' +
+        'Make the search cover the articles, or add a site map or an index of them.',
+      verdict: 'fail',
     },
     procedure: [
       'Pick a page deep inside the site, not the home page, and list the ways it can be reached: the main navigation, a search box, a site map, a table of contents, links from related pages.',
@@ -685,10 +796,24 @@ export const G2_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.4',
     labs: ['headings-labels'],
+    gist: 'Headings and labels must say what their section or field is about.',
     plain:
-      'Where headings and labels exist, they have to describe the topic or purpose. This is ' +
-      'about being informative, not merely present — 1.3.1 asks whether a heading is marked up ' +
-      'as one; this asks whether it says anything.',
+      'Headings and [labels](glossary#label) must describe what they introduce: a heading says what its section is about, and a label says what a form field or control is for. ' +
+      '"Returns and refunds" describes a section; "More" does not. ' +
+      'This criterion asks only that the words describe; whether a heading is marked up as one in the code is 1.3.1.',
+    impact:
+      'People who read slowly or have a limited short-term memory use headings to guess what each section holds, and go straight to the one they need. ' +
+      'People who use a [screen reader](glossary#screen-reader), software that reads the page aloud, often call up a list of a page’s headings to find their way, and a list reading "More", "Information", "Details" tells them nothing. ' +
+      'Clear labels tell everyone filling in a form what to enter.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its lowest priority, only that headings and paragraphs start with the words that tell them apart. ' +
+      'WCAG 2.0 (2008) added descriptive headings and labels as a new [success criterion](glossary#success-criterion), 2.4.6, at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.3.1', reason: 'A heading must also be marked up as one, so a screen reader can list it.' },
+      { num: '3.3.2', reason: 'Fields need labels in the first place; 2.4.6 asks that they say what to enter.' },
+      { num: '2.5.3', reason: 'A control’s hidden name has to include the words of its visible label.' },
+    ],
     fail: {
       caption: 'Headings that describe nothing.',
       live: { Example: VagueHeadings, keys: HEADING_KEYS, instruments: ['announcement-log'] },
@@ -723,6 +848,14 @@ export const G2_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A contact form labels its two fields "Field 1" and "Field 2". Placeholder text inside them says "Email" and "Phone", and disappears as you type. Does it pass 2.4.6?',
+      answer:
+        'The labels say nothing about what to enter, and the placeholder that does vanishes as soon as someone starts typing. ' +
+        'Put "Email" and "Phone" in the labels themselves.',
+      verdict: 'fail',
+    },
     procedure: [
       'List the headings on the page. A screen reader’s headings list does this for you: Insert+F7 in NVDA, or the Headings menu of the VoiceOver rotor on a Mac.',
       'Read each heading on its own and check that it says what the section under it is about. "Section 2" or "More" says nothing.',
@@ -756,10 +889,25 @@ export const G2_4: readonly CriterionRecord[] = [
     guideline: '2.4',
     demos: ['focus-visible-2-4-7', 'focus-lost-2-4-7'],
     labs: ['focus-ring'],
+    gist: 'The page must show which control has keyboard focus as someone tabs through it.',
     plain:
-      'Keyboard focus has to be visible. Removing the outline because it is ugly is the single ' +
-      'most common accessibility failure on the web, and it makes a site unusable rather than ' +
-      'merely awkward.',
+      'When someone moves through a page with the Tab key, the page must show which link, button or field has [keyboard focus](glossary#keyboard-focus): the one their next key press will act on. ' +
+      'Browsers draw a focus outline by default. ' +
+      'A page fails when its CSS removes that outline and puts nothing visible in its place.',
+    impact:
+      'People who use a keyboard instead of a mouse need to see which control their next key press will act on. ' +
+      'Without a visible focus they lose their place after a few presses of Tab, and pressing Enter becomes a guess that might send a form or follow the wrong link. ' +
+      'People with attention or short-term memory limitations gain too, because a visible focus shows them where they are when they lose track.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for a sensible tab order, but not for focus you can see. ' +
+      'WCAG 2.0 (2008) added 2.4.7 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level). ' +
+      'WCAG 2.2 (2023) left it unchanged and added three focus criteria: 2.4.11 Focus Not Obscured (Minimum) at Level AA, and 2.4.12 Focus Not Obscured (Enhanced) and 2.4.13 Focus Appearance at Level AAA. ' +
+      'The first two stop the focused control being hidden behind other content, and the third sets the size and contrast of the indicator.',
+    seeAlso: [
+      { num: '1.4.11', reason: 'A focus ring has to stand out from its background, at 3:1.' },
+      { num: '2.4.11', reason: 'A visible focus ring is no help when a sticky header covers it.' },
+      { num: '2.1.1', reason: 'Focus has to reach every control before anyone can see it there.' },
+    ],
     fail: {
       caption: 'The outline was removed and nothing replaced it.',
       live: {
@@ -818,6 +966,14 @@ export const G2_4: readonly CriterionRecord[] = [
       ],
       note: 'The CSS rule this page uses on every interactive element, verbatim.',
     },
+    quickCheck: {
+      question:
+        'A site removes the focus outline from its buttons. In its place, a focused button turns from white to dark blue with white text. Does it pass 2.4.7?',
+      answer:
+        '2.4.7 asks that you can see which element has focus, and a button that changes colour that much shows it. ' +
+        'Removing the outline is fine when something just as visible replaces it.',
+      verdict: 'pass',
+    },
     procedure: [
       'Click in the address bar and press Tab through the whole page. At each stop, check that you can see which element has focus without moving the mouse.',
       'Note any element where focus seems to vanish: nothing changes on screen, or the only change is too faint to spot.',
@@ -834,7 +990,7 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Does 2.4.7 set a minimum size or contrast for the focus indicator?',
         answer:
-          'No. 2.4.7 asks only that the indicator is visible. 1.4.11 Non-text Contrast asks that it stands out from its background, and 2.4.13 Focus Appearance, at Level AAA, sets its size.',
+          'No. 2.4.7 asks only that the indicator is visible. 1.4.11 Non-text Contrast asks that it stands out from its background, and 2.4.13 Focus Appearance, at AAA, the strictest level, sets its size.',
       },
       {
         question: 'Can I show the focus ring only to keyboard users with :focus-visible?',
@@ -852,10 +1008,23 @@ export const G2_4: readonly CriterionRecord[] = [
     guideline: '2.4',
     demos: ['obscured-2-4-11'],
     labs: ['sticky-banner'],
+    gist: 'A control that takes focus must not be completely hidden behind a sticky bar.',
     plain:
-      'When something receives focus, it must not be entirely hidden behind other content. New ' +
-      'in WCAG 2.2, and almost always caused by a sticky header swallowing whatever you just ' +
-      'tabbed to.',
+      'When a link, button or field receives [keyboard focus](glossary#keyboard-focus), the marker for what the next key press acts on, it must not be completely hidden behind other content on the page. ' +
+      'The usual cause is a sticky header or footer, a bar that stays on screen as the page scrolls, covering whatever the Tab key just reached. ' +
+      'Partly hidden passes at [Level AA](glossary#level), though it is better avoided.',
+    impact:
+      'People who use a keyboard, or tools that act like one such as switches, [voice control](glossary#voice-control) and on-screen keyboards, need to see where focus is to know what their next key press will do. ' +
+      'When a sticky bar covers the focused control, they cannot see where they are, and may think the page has stopped responding. ' +
+      'People with low vision who magnify the screen, and people with attention or short-term memory limitations, also find their place by where focus sits.',
+    history:
+      '[WCAG](glossary#wcag) 2.2 (2023) added 2.4.11 as a new [success criterion](glossary#success-criterion). ' +
+      'Since WCAG 2.0 (2008), 2.4.7 Focus Visible had asked that focus can be seen; 2.4.11 deals with one way it goes missing, other content placed on top of it. ' +
+      'It asks that the focused control is never completely covered, and 2.4.12 Focus Not Obscured (Enhanced), at Level AAA, asks that no part of it is.',
+    seeAlso: [
+      { num: '2.4.7', reason: 'Focus has to be visible before it matters whether anything covers it.' },
+      { num: '1.4.13', reason: 'Pop-ups that appear on focus must close without moving focus.' },
+    ],
     fail: {
       caption: 'The sticky header covers the field that just took focus.',
       live: {
@@ -910,11 +1079,19 @@ export const G2_4: readonly CriterionRecord[] = [
         'One declaration fixes anchor jumps, tab traversal, and programmatic scrolling all at ' +
         'once, because they all honour scroll padding.',
     },
+    quickCheck: {
+      question:
+        'You Tab to a button and the sticky header covers its top half. The bottom half, with part of its focus outline, shows below the header. Does it pass 2.4.11?',
+      answer:
+        '2.4.11 fails a focused control only when it is hidden entirely, and half of this one is in view. ' +
+        'It is still worth fixing: 2.4.12 Focus Not Obscured (Enhanced) asks that none of it is covered, and scroll-padding-top fixes both.',
+      verdict: 'pass',
+    },
     procedure: [
       'List everything the page keeps on screen while it scrolls: sticky headers and footers, cookie banners, chat buttons, toolbars.',
       'Click in the address bar and press Tab through the whole page, then Shift+Tab back. At each stop, check that some part of the focused element is still in view and not covered.',
       'Repeat at a narrow window width, around 320 pixels, and with the page zoomed to 200%, where sticky bars take up more of the screen.',
-      'Open any content that stays open as focus moves, such as a chat window or a non-modal dialog. Tab past it and check that it never covers the focused element completely, or that Escape closes it without moving focus.',
+      'Open any content that stays open as focus moves, such as a chat window or a non-modal dialog, one that leaves the page behind it usable. Tab past it and check that it never covers the focused element completely, or that Escape closes it without moving focus.',
     ],
     questions: [
       {

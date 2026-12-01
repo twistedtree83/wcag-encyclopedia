@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { AA_BODY, AA_LARGE, AA_UI, AAA_BODY } from '../color/contrast';
+import { AA_BODY } from '../color/contrast';
 import { PairCard } from '../components/PairCard';
+import { Terms } from '../components/Terms';
+import { Thresholds } from '../components/Thresholds';
 import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { pairFromSearch } from '../labs/colour-check/pairQuery';
 import { PAIRS, PRESETS, type ColourPair } from '../labs/colour-check/pairs';
@@ -10,7 +12,8 @@ const CHECK_ID = 'cc';
 
 /**
  * The Colour check page (design guide §9.2): head with quick-start chips, the wide check,
- * "Done well, done badly", what the numbers mean, and what a ratio can't tell you.
+ * "Done well, done badly", what the numbers mean, the three contrast thresholds, and what a
+ * ratio can't tell you.
  * `?fg=` and `?bg=` preload a pair once the page is live.
  */
 export function ColourCheckPage() {
@@ -34,11 +37,12 @@ export function ColourCheckPage() {
   return (
     <>
       <section className="ph" aria-labelledby="cc-title">
-        <p className="eyebrow">Tool · Success criteria 1.4.3 and 1.4.11, plus the AAA result for 1.4.6</p>
+        <p className="eyebrow">Tool · Criteria 1.4.3 and 1.4.11, plus the AAA result for 1.4.6</p>
         <h1 id="cc-title">
           Colour check. <em>Will people read it?</em>
         </h1>
         <p className="lede">
+          <Terms text="Contrast is how strongly text stands out from its background, and [WCAG](glossary#wcag) measures it as a [contrast ratio](glossary#contrast-ratio), how many times lighter one colour is than the other. Two [success criteria](glossary#success-criterion) set the minimum, 1.4.3 for text and 1.4.11 for borders and icons, both at [Level AA](glossary#level), the level most laws ask for." />{' '}
           Pick a text colour and a background. You see the pair in a real layout, every
           threshold it passes or fails, and the nearest colour that would pass.
         </p>
@@ -76,40 +80,7 @@ export function ColourCheckPage() {
         </ul>
       </section>
 
-      <section className="band" aria-labelledby="numbers-title">
-        <div className="bh">
-          <div>
-            <h2 id="numbers-title">What the numbers mean</h2>
-            <p>
-              Contrast is measured from 1 : 1, the same colour twice, to 21 : 1, black on white.
-              The threshold you need depends on what the colour is doing.
-            </p>
-          </div>
-        </div>
-        <ul className="learn">
-          <li className="surf">
-            <p className="big">{`${AA_BODY} : 1`}</p>
-            <h3>Body text</h3>
-            <p>
-              Anything people read below large size. Level AA, criterion 1.4.3. At AAA,
-              criterion 1.4.6 asks for {`${AAA_BODY} : 1`}.
-            </p>
-          </li>
-          <li className="surf">
-            <p className="big">{`${AA_LARGE} : 1`}</p>
-            <h3>Large text</h3>
-            <p>At least 24px, or 18.66px when bold. Bigger letters stay readable with less contrast.</p>
-          </li>
-          <li className="surf">
-            <p className="big">{`${AA_UI} : 1`}</p>
-            <h3>Controls and graphics</h3>
-            <p>
-              Field borders, focus rings, icons and chart lines, measured against what sits next
-              to them. Criterion 1.4.11.
-            </p>
-          </li>
-        </ul>
-      </section>
+      <Thresholds />
 
       <section className="band" aria-labelledby="limits-title">
         <div className="limits">

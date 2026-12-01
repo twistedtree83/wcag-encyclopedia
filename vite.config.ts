@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { posts } from './src/blog/plugin';
+import { clientProseStubs } from './src/criteria/serverProse';
 import { tokensCss } from './src/theme/css';
 
 /**
@@ -54,7 +55,8 @@ function notFoundPage(): Plugin {
 export default defineConfig({
   base: './',
   // `posts` compiles src/blog/posts/*.md to data at build time (src/blog/plugin.ts).
-  plugins: [posts(), react(), injectTokens(), notFoundPage()],
+  // `clientProseStubs` stubs record prose in the client build only (src/criteria/serverProse.ts).
+  plugins: [posts(), clientProseStubs(), react(), injectTokens(), notFoundPage()],
   // Each page is its own HTML file (ADR 0001): a missing page must 404, not fall back to /.
   appType: 'mpa',
   build: {

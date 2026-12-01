@@ -5,9 +5,12 @@ import { POSTS } from '../src/blog/posts';
 import { CORPUS, criterion } from '../src/criteria/corpus';
 import { render, ROUTES } from '../src/entry-server';
 import type { CriterionRecord } from '../src/criteria/types';
+import { termText } from '../src/glossary/terms';
 import { CriterionPage } from '../src/pages/CriterionPage';
 import { RouteProvider } from '../src/site/RouteContext';
 import { criterionPath } from '../src/site/routes';
+import type { AxNode } from '../src/labs/shared/announce';
+import { find, findAll, labelled, parseMarkup, tag, textOf } from './markup';
 
 /**
  * The criterion page as the build writes it: the static HTML a reader gets before any script
@@ -65,7 +68,8 @@ describe('every criterion page', () => {
       () => {
         const html = decode(page(record.num));
         expect(html).toMatch(new RegExp(`<h1[^>]*>${escapeRe(record.name)}</h1>`));
-        expect(html).toContain(record.plain);
+        // A glossary link (#103) shows as its words, inside a link.
+        expect(html.replace(/<\/?a\b[^>]*>/g, '')).toContain(termText(record.plain));
         expect(html).toContain(record.fail.caption);
         expect(html).toContain(record.pass.caption);
       },
@@ -113,16 +117,17 @@ describe('the anatomy', () => {
   for (const record of CORPUS) {
     it(`${record.num} shows its sections in order, the optional ones only when it has them`, () => {
       const expected = [
+        'Why it matters',
         'Broken, then fixed',
+        'Does this pass?',
         ...(record.diff ? ['What changed in the code'] : []),
         ...(record.demos?.length ? ['Watch it happen'] : []),
         'How to test',
         'Common questions',
+        'Where it came from',
         ...(record.labs?.length ? ['Try it yourself'] : []),
         ...(postsAbout(record.num, POSTS).length ? ['Further reading'] : []),
-        record.guideline === '1.1' || record.guideline === '2.3'
-          ? expect.stringMatching(/^More from /)
-          : `Also in guideline ${record.guideline}`,
+        'See also',
       ];
       expect(h2s(page(record.num))).toEqual(expected);
     });
@@ -131,14 +136,17 @@ describe('the anatomy', () => {
   it('puts How to test and Common questions between the demos and the labs on 4.1.2 and 4.1.3', () => {
     for (const num of ['4.1.2', '4.1.3']) {
       expect(h2s(page(num))).toEqual([
+        'Why it matters',
         'Broken, then fixed',
+        'Does this pass?',
         'What changed in the code',
         'Watch it happen',
         'How to test',
         'Common questions',
+        'Where it came from',
         'Try it yourself',
         ...(postsAbout(num, POSTS).length ? ['Further reading'] : []),
-        'Also in guideline 4.1',
+        'See also',
       ]);
     }
   });
@@ -189,19 +197,6 @@ describe('the anatomy', () => {
     expect(html).toContain('Fixture lab body');
   });
 
-  it('shows up to six index cards linking to their criterion pages', () => {
-    const html = page('1.4.3');
-    const cards = [...html.matchAll(/<li><a class="surf" href="([^"]+)"/g)].map((m) => m[1]);
-    expect(cards).toEqual([
-      '../1.4.1/',
-      '../1.4.2/',
-      '../1.4.4/',
-      '../1.4.5/',
-      '../1.4.10/',
-      '../1.4.11/',
-    ]);
-  });
-
   it('pages to the previous and next criterion, and only one way at the ends', () => {
     const pager = (num: string) => {
       const html = page(num);
@@ -217,6 +212,181 @@ describe('the anatomy', () => {
     ]);
     expect(pager('1.1.1')).toEqual([['next', '../1.2.1/']]);
     expect(pager('4.1.3')).toEqual([['prev', '../4.1.2/']]);
+  });
+});
+
+describe('the learning path step (#101)', () => {
+  /** The page's main content, read as markup (ADR 0003). */
+  const doc = (num: string) => parseMarkup(main(page(num)));
+  /** The step indicator, if the page has one. */
+  const step = (num: string) => find(doc(num), (el) => el.attrs['aria-label'] === 'Learning path');
+
+  it('names the step and links to the next one, above the pager', () => {
+    const block = step('2.1.1');
+    expect(block).toBeDefined();
+    expect(textOf(block!)).toContain('Step 3 of 6');
+    expect(findAll(block!, tag('a')).map((a) => a.attrs.href)).toEqual(['../2.4.7/']);
+    const navs = findAll(doc('2.1.1'), tag('nav')).map((n) => n.attrs['aria-label']);
+    expect(navs.indexOf('Learning path')).toBe(navs.indexOf('Previous and next criteria') - 1);
+  });
+
+  it('sends the last step on to the all-criteria index', () => {
+    const block = step('3.3.2');
+    expect(block).toBeDefined();
+    expect(textOf(block!)).toContain('Step 6 of 6');
+    expect(findAll(block!, tag('a')).map((a) => a.attrs.href)).toEqual(['../']);
+  });
+
+  it('shows nothing on a criterion off the path', () => {
+    expect(step('1.4.4')).toBeUndefined();
+  });
+});
+
+/** A page's section labelled by the heading with this id, read as markup (ADR 0003). */
+const sectionOf = (html: string, id: string) => {
+  const found = find(parseMarkup(main(html)), labelled(id));
+  if (!found) throw new Error(`no section ${id}`);
+  return found;
+};
+
+describe('why it matters, where it came from, and see also (#100)', () => {
+  const fixture = {
+    ...criterion('2.4.11')!,
+    impact: 'Keyboard users lose track of where they are. They press Tab and see nothing move.',
+    history: 'WCAG 2.2 added it in 2023.',
+    seeAlso: [
+      { num: '2.4.7', reason: 'A focus ring has to be visible before it can be covered.' },
+      { num: '1.4.10', reason: 'Zoomed pages are where sticky bars cover the most.' },
+    ],
+  };
+  const html = () => `<main>${renderPage(fixture)}</main>`;
+  const hrefs = (el: AxNode) => findAll(el, tag('a')).map((a) => a.attrs.href);
+
+  it('puts Why it matters after the restatement and before Broken, then fixed', () => {
+    const doc = html();
+    expect(h2s(doc).slice(0, 2)).toEqual(['Why it matters', 'Broken, then fixed']);
+    const text = textOf(parseMarkup(main(doc)));
+    expect(text.indexOf(fixture.plain)).toBeLessThan(text.indexOf('Why it matters'));
+    expect(textOf(sectionOf(doc, 'impact-title'))).toContain(fixture.impact);
+  });
+
+  it('puts Where it came from straight after Common questions, ending with the Understanding page', () => {
+    const doc = html();
+    const heads = h2s(doc);
+    expect(heads[heads.indexOf('Common questions') + 1]).toBe('Where it came from');
+    const history = sectionOf(doc, 'history-title');
+    const understanding = 'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html';
+    expect(hrefs(history)).toContain(understanding);
+    const text = textOf(history);
+    const link = textOf(find(history, (el) => el.attrs.href === understanding)!);
+    expect(text).toContain(fixture.history);
+    expect(text.indexOf(fixture.history)).toBeLessThan(text.lastIndexOf(link));
+  });
+
+  it('shows each see-also criterion as a card with its reason, and no computed list', () => {
+    const doc = html();
+    expect(h2s(doc).at(-1)).toBe('See also');
+    expect(textOf(parseMarkup(main(doc)))).not.toContain('Also in guideline');
+    const cards = findAll(sectionOf(doc, 'also-title'), tag('li'));
+    expect(cards.map((li) => hrefs(li)[0])).toEqual(['../2.4.7/', '../1.4.10/']);
+    expect(textOf(cards[0]!)).toContain(fixture.seeAlso[0]!.reason);
+    expect(textOf(cards[1]!)).toContain(fixture.seeAlso[1]!.reason);
+  });
+
+  it('renders 1.1.1 with all three, linking its Understanding page', () => {
+    const record = criterion('1.1.1')!;
+    const doc = page('1.1.1');
+    const heads = h2s(doc);
+    expect(heads.slice(0, 2)).toEqual(['Why it matters', 'Broken, then fixed']);
+    expect(heads[heads.indexOf('Common questions') + 1]).toBe('Where it came from');
+    expect(heads.at(-1)).toBe('See also');
+    expect(hrefs(sectionOf(doc, 'history-title'))).toContain(
+      'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html',
+    );
+    for (const { reason } of record.seeAlso) expect(textOf(sectionOf(doc, 'also-title'))).toContain(reason);
+    expect(record.seeAlso.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('the quick check (#116)', () => {
+  const quickCheck = {
+    question: 'A sticky footer covers the focused link. Does it pass?',
+    answer: 'The focused link is hidden entirely, so the reader cannot see where focus went.',
+    verdict: 'fail' as const,
+  };
+  const fixture = { ...criterion('2.4.11')!, quickCheck };
+  const html = (record: CriterionRecord) => `<main>${renderPage(record)}</main>`;
+  const section = (doc: string) => sectionOf(doc, 'quick-check-title');
+  const button = (el: AxNode) => find(el, tag('button'))!;
+  const verdict = (el: AxNode) => find(el, (p) => p.attrs.class?.split(' ').includes('quick__verdict') ?? false)!;
+
+  it('puts Does this pass? straight after Broken, then fixed', () => {
+    const heads = h2s(html(fixture));
+    expect(heads[heads.indexOf('Broken, then fixed') + 1]).toBe('Does this pass?');
+  });
+
+  it('pre-renders the question and the answer, behind a button that controls it', () => {
+    const doc = section(html(fixture));
+    expect(textOf(doc)).toContain(quickCheck.question);
+    expect(textOf(doc)).toContain(quickCheck.answer);
+    const { attrs } = button(doc);
+    expect(attrs.type).toBe('button');
+    expect(attrs['aria-expanded']).toBe('false');
+    expect(attrs['aria-controls']).toBeTruthy();
+    const region = find(doc, (el) => el.attrs.id === attrs['aria-controls'])!;
+    expect(region.attrs['aria-live']).toBe('polite');
+    expect(textOf(region)).toContain(quickCheck.answer);
+    // The question comes before the button.
+    const order = findAll(doc, (el) => el.tag === 'button' || el.attrs['data-prose'] === 'quick-check-question');
+    expect(order.map((el) => el.tag)).toEqual(['p', 'button']);
+  });
+
+  it('hides the button until the script runs, so the static page shows the answer and no dead control', () => {
+    expect(button(section(html(fixture))).attrs).toHaveProperty('hidden');
+  });
+
+  it('states the verdict in words beside a glyph, not in colour alone', () => {
+    const fails = verdict(section(html(fixture)));
+    expect(fails.children[0]).toMatchObject({ tag: 'svg', attrs: { 'aria-hidden': 'true' } });
+    expect(textOf(fails)).toBe('Fails 2.4.11');
+    const pass = section(html({ ...fixture, quickCheck: { ...quickCheck, verdict: 'pass' } }));
+    expect(verdict(pass).children[0]).toMatchObject({ tag: 'svg', attrs: { 'aria-hidden': 'true' } });
+    expect(textOf(verdict(pass))).toBe('Passes 2.4.11');
+    expect(textOf(pass)).not.toContain('Fails');
+  });
+
+  it('renders 1.4.3’s near the examples, with the answer in the built page', () => {
+    const record = criterion('1.4.3')!;
+    const doc = page('1.4.3');
+    const heads = h2s(doc);
+    expect(heads[heads.indexOf('Broken, then fixed') + 1]).toBe('Does this pass?');
+    expect(textOf(section(doc))).toContain(record.quickCheck.question);
+    expect(textOf(section(doc))).toContain(record.quickCheck.answer);
+  });
+});
+
+describe('glossary links in criterion prose (#103)', () => {
+  const fixture: CriterionRecord = {
+    ...criterion('2.4.11')!,
+    plain: 'A [screen reader](glossary#screen-reader) reads the page aloud.',
+    impact: 'People who move [keyboard focus](glossary#keyboard-focus) lose track. They see nothing move.',
+    procedure: ['Turn on [voice control](glossary#voice-control) and say a name.', 'Step two.', 'Step three.'],
+    questions: [{ question: 'Does it?', answer: 'Yes. Its [accessible name](glossary#accessible-name) counts.' }],
+    history: 'WCAG 2.2 added it in 2023, after [WCAG](glossary#wcag) 2.1.',
+  };
+  const doc = () => parseMarkup(main(`<main>${renderPage(fixture)}</main>`));
+
+  it('links each marked term to its glossary entry, relative to the page', () => {
+    const links = findAll(doc(), tag('a')).map((a) => [a.attrs.href, textOf(a)]);
+    expect(links).toContainEqual(['../../glossary/#screen-reader', 'screen reader']);
+    expect(links).toContainEqual(['../../glossary/#keyboard-focus', 'keyboard focus']);
+    expect(links).toContainEqual(['../../glossary/#voice-control', 'voice control']);
+    expect(links).toContainEqual(['../../glossary/#accessible-name', 'accessible name']);
+    expect(links).toContainEqual(['../../glossary/#wcag', 'WCAG']);
+  });
+
+  it('shows none of the markup to the reader', () => {
+    expect(textOf(doc())).not.toContain('](glossary#');
   });
 });
 

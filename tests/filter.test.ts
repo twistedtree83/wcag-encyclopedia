@@ -29,6 +29,10 @@ const record = (
   plain: more.plain ?? 'x',
   fail: { render: () => null, caption: more.failCaption ?? 'c' },
   pass: { render: () => null, caption: 'pass caption only' },
+  impact: 'x',
+  history: 'x',
+  seeAlso: [],
+  quickCheck: { question: 'q', answer: 'a', verdict: 'pass' },
   procedure: [],
   questions: [],
 });
@@ -112,6 +116,12 @@ describe('text search', () => {
   it('returns everything for an empty or whitespace query', () => {
     expect(filterCriteria(CRITERIA, q({ text: '' }))).toHaveLength(4);
     expect(filterCriteria(CRITERIA, q({ text: '   ' }))).toHaveLength(4);
+  });
+
+  it('matches a glossary-linked term in the restatement by the words the reader sees', () => {
+    const linked = record('9.9.9', 'Fixture', 'A', { plain: 'A [screen reader](glossary#screen-reader) reads it.' });
+    expect(filterCriteria([linked], q({ text: 'screen reader reads' }))).toHaveLength(1);
+    expect(filterCriteria([linked], q({ text: 'glossary#' }))).toHaveLength(0);
   });
 
   it('matches on criterion name, case-insensitively', () => {

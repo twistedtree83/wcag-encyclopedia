@@ -9,6 +9,7 @@ import { postMeta } from '../blog/posts';
 import { criterion } from '../criteria/corpus';
 import { EXPECTED_TOTAL } from '../criteria/manifest';
 import type { CriterionRecord } from '../criteria/types';
+import { termText } from '../glossary/terms';
 import type { Route } from './routes';
 
 /** Search results cut a title past about this many characters. */
@@ -40,7 +41,7 @@ export function criterionTitle(record: CriterionRecord): string {
  * but the one-word label (tests/headMeta.test.ts).
  */
 export function criterionDescription(record: CriterionRecord): string {
-  return `${record.gist ?? firstSentence(record.plain)} ${brokenBy(record)}`;
+  return `${record.gist ?? firstSentence(termText(record.plain))} ${brokenBy(record)}`;
 }
 
 /** The restatement's opening sentence. */
@@ -80,6 +81,8 @@ export function pageName(route: Route): string {
       return 'Colour check';
     case 'criteria':
       return 'Criteria';
+    case 'glossary':
+      return 'Glossary';
     case 'home':
       return 'Home';
     case 'not-found':
@@ -121,9 +124,15 @@ export function pageMeta(route: Route): { title: string; description: string } {
         title: 'All criteria: WCAG Encyclopedia',
         description: `Search and filter all ${EXPECTED_TOTAL} Level A and AA success criteria of WCAG 2.2, each in a sentence with the way it most often goes wrong.`,
       };
+    case 'glossary':
+      return {
+        title: 'Glossary of web accessibility terms: WCAG Encyclopedia',
+        description:
+          'Plain definitions of the words you meet when learning web accessibility, from screen reader and contrast ratio to WCAG levels and conformance.',
+      };
     case 'home':
       return {
-        title: 'WCAG Encyclopedia: every criterion, shown broken then fixed',
+        title: `WCAG Encyclopedia: the ${EXPECTED_TOTAL} A and AA criteria, broken then fixed`,
         description: `All ${EXPECTED_TOTAL} Level A and AA success criteria of WCAG 2.2, explained in plain language, shown broken then fixed, and grouped under WCAG's four principles.`,
       };
     case 'not-found':

@@ -114,6 +114,28 @@ export type CommonQuestion = {
   readonly answer: string;
 };
 
+/**
+ * One entry in a record's "See also" (CONTEXT.md): a related criterion and the one-sentence
+ * reason to read it next, under 90 characters.
+ */
+export type SeeAlso = {
+  readonly num: string;
+  readonly reason: string;
+};
+
+/**
+ * The quick check (CONTEXT.md): one "Does this pass?" question built on the record's example,
+ * and its written answer. The page renders the answer in the static HTML behind a button and
+ * announces it when the reader reveals it. Never scored or remembered. The page states the
+ * `verdict` itself, in a word and a glyph ("Fails 1.4.3"), so `answer` is the reason why, in
+ * one to three plain sentences.
+ */
+export type QuickCheck = {
+  readonly question: string;
+  readonly answer: string;
+  readonly verdict: 'pass' | 'fail';
+};
+
 export type CriterionRecord = {
   /** Dotted triple, e.g. '1.4.3'. Also the URL fragment and the React key. */
   readonly num: string;
@@ -135,6 +157,29 @@ export type CriterionRecord = {
    * Original prose, like `plain`.
    */
   readonly gist?: string;
+  /**
+   * Why it matters (CONTEXT.md "Impact"): the people the criterion helps, named concretely, and
+   * what happens to them when it fails. Two to four sentences, plain text, checked against the
+   * criterion's WCAG 2.2 Understanding page. Rendered under the restatement.
+   */
+  readonly impact: string;
+  /**
+   * Where it came from (CONTEXT.md "History"): the WCAG version and year that added it, what came
+   * before, any change since. One to four sentences with a year. The page follows it with a link
+   * to the Understanding page (`understandingUrl` in the manifest), so never type that link here.
+   */
+  readonly history: string;
+  /**
+   * See also (CONTEXT.md): two or three other criteria in the corpus, each with a reason, shown
+   * as cards at the foot of the page (`seeAlsoProblems` in the corpus module checks it).
+   */
+  readonly seeAlso: readonly SeeAlso[];
+  /**
+   * The quick check, headed "Does this pass?" and rendered after "Broken, then fixed". Every
+   * record has one, its question ending "Does it pass n.n.n?" with the record's own number
+   * (`tests/criteria.test.ts`).
+   */
+  readonly quickCheck: QuickCheck;
   readonly fail: Example;
   readonly pass: Example;
   readonly diff?: Diff;
@@ -173,6 +218,6 @@ export type Guideline = {
 export type Principle = {
   readonly num: 1 | 2 | 3 | 4;
   readonly name: string;
-  /** The one-line idea shown on the principle's card on Home. */
+  /** Who the principle helps, shown on its card on Home. Starts "Helps". */
   readonly tagline: string;
 };

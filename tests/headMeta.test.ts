@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CORPUS } from '../src/criteria/corpus';
-import { brokenBy, firstSentence, pageMeta } from '../src/site/meta';
+import { termText } from '../src/glossary/terms';
+import { brokenBy, criterionDescription, firstSentence, pageMeta } from '../src/site/meta';
 import { ROUTES, criterionPath, PATHS, routeFor } from '../src/site/routes';
 
 /**
@@ -63,6 +64,12 @@ describe('head metadata on every built page', () => {
   it('leads the home title with the brand', () => {
     expect(pageMeta(routeFor(PATHS.home)!).title.startsWith(BRAND)).toBe(true);
   });
+
+  it('gives the home title the site’s real scope, as the share card does: the 55 at A and AA, not every criterion', () => {
+    const { title } = pageMeta(routeFor(PATHS.home)!);
+    expect(title).not.toMatch(/every criterion/i);
+    expect(title).toContain('55 A and AA criteria');
+  });
 });
 
 describe('criterion page titles and descriptions, built from the record', () => {
@@ -89,6 +96,12 @@ describe('criterion page titles and descriptions, built from the record', () => 
     expect(new Set(criterionMetas.map((m) => m.description)).size).toBe(55);
   });
 
+  it('reads a glossary link in the restatement as its words', () => {
+    const { gist: _, ...first } = CORPUS[0]!;
+    const record = { ...first, plain: 'A [screen reader](glossary#screen-reader) reads it. More.' };
+    expect(criterionDescription(record)).toBe(`A screen reader reads it. ${brokenBy(record)}`);
+  });
+
   it('ends every criterion description with the way it fails', () => {
     for (const record of CORPUS) {
       const { description } = pageMeta(routeFor(criterionPath(record.num))!);
@@ -98,7 +111,7 @@ describe('criterion page titles and descriptions, built from the record', () => 
 
   it('carries a gist only where the restatement’s first sentence does not fit, or repeats a phrase', () => {
     for (const record of CORPUS) {
-      const plainForm = `${firstSentence(record.plain)} ${brokenBy(record)}`;
+      const plainForm = `${firstSentence(termText(record.plain))} ${brokenBy(record)}`;
       const others = criterionMetas.filter((m) => m.path !== criterionPath(record.num)).flatMap((m) => [...phrases(m.description)]);
       const repeats = [...phrases(plainForm)].filter((p) => others.includes(p));
       const needed = plainForm.length < 70 || plainForm.length > 160 || repeats.length > 0;

@@ -7,6 +7,7 @@
  */
 
 import type { CriterionRecord, Level } from '../criteria/types';
+import { termText } from '../glossary/terms';
 
 /** Single-select, matching the design. `All` is the default. */
 export type LevelFilter = 'All' | Extract<Level, 'A' | 'AA'>;
@@ -56,7 +57,7 @@ function matchesText(record: CriterionRecord, text: string): boolean {
   // Number and name together (so "1.4.3 contrast" works), then the restatement and the fail
   // caption: whatever the reader remembers, including what goes wrong, finds the criterion.
   // Each field is searched on its own so a match never straddles two of them.
-  const fields = [`${record.num} ${record.name}`, record.plain, record.fail.caption];
+  const fields = [`${record.num} ${record.name}`, termText(record.plain), record.fail.caption];
   return fields.some((field) => field.toLowerCase().includes(needle));
 }
 

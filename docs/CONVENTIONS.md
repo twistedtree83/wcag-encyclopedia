@@ -9,7 +9,7 @@ this before changing the build, adding a page, or touching tokens. The vocabular
 
 - `npm run build` runs three steps: the client build, then
   `vite build --ssr src/entry-server.tsx --outDir dist-ssr`, then `node scripts/prerender.mjs`.
-  It writes one `index.html` per route into `dist/` (60 pages, plus one per post).
+  It writes one `index.html` per route into `dist/` (61 pages, plus one per post).
 - `site.html` is the only HTML template. Its placeholders are `<!--@title-->`, `<!--@description-->`,
   `<!--@canonical-->`, `<!--@structured-data-->`, `<!--@share-->`, `<!--@tokens-->`, `<!--@legacy-redirect-->`, `<!--@fonts-->`, `<!--@app-->` and `<!--@analytics-->`.
   `render(route)` in `src/entry-server.tsx` returns `{ html, title, description, head, beacon, share }`.
@@ -39,6 +39,29 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   step. To raise it, rebuild, read the size the failure names, and set `jsBytes` just above it in
   the same pull request, saying in its description what grew and why it is worth the bytes. A
   new runtime dependency is not a reason (docs/PRD-seo.md S-03).
+- **Record prose stays in the HTML** (ADR 0009). The client needs only this from a record:
+  `num`, `name`, `level`, `guideline` and `since` (cards, facts, filters, pager); the
+  restatement `plain` (the index filter searches it, with the fail caption); both examples with
+  their captions and live versions, the diff, `demos` and `labs` (rendered and operated on the
+  page; index cards and Home show captions); each see-also `num` (the card is built from the
+  target record); and the quick check's `verdict` (the page writes "Passes 1.4.3"). Everything
+  else is read only by the prerender step: `gist` (the description), `impact`, `history`,
+  `procedure`, `questions`, the quick check's `question` and `answer`, and see-also `reason`s.
+  The `clientProseStubs` plugin (`src/criteria/serverProse.ts`) stubs those in the client build of
+  each `src/criteria/g*.tsx` (`'-'` for a string, `[]` for a list, so the page draws the same
+  sections), and the page renders them inside `Prose` (`src/components/Prose.tsx`), which the
+  client entry fills with the server's HTML before `hydrateRoot`. So **adding or rewriting a
+  record's impact, history, gist, test procedure, common questions, quick check or see-also
+  reasons does not grow the bundle**; only the restatement, captions, examples and diffs do.
+  New record prose the page shows goes in a `Prose` with a key unique on the page, and its field
+  in `RECORD_PROSE`; e2e/bundle.spec.ts fails if any of it reaches `dist/assets`, and
+  e2e/criterion-page.spec.ts checks the learning-path pages keep it through hydration.
+- **One list of record prose fields**: `RECORD_PROSE` in `src/criteria/recordProse.ts`, in page
+  order, says for each field what the client build gets in its place, whether the page shows it
+  and draws glossary links in it, and whether the writing test reads it. The client stubs
+  (`serverProse.ts`), the glossary checks (`src/glossary/terms.ts`) and the writing test
+  (`recordProse` in `tests/writing.ts`) all read it through `proseIn(record)`, so a new prose
+  field is one entry there and no check skips it.
 - The prerender step rewrites `./assets/` to `../` repeated once per directory level, so the
   relative base works at any depth and under the GitHub Pages sub-path.
 - **Canonical tag and crawl files** (ADR 0006). The only absolute addresses the site writes are
@@ -214,7 +237,7 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   file, not a route, so it is not in the sitemap. With no posts it is dated by the blog index.
 - **Further reading.** `CriterionPage` takes `posts` (`POSTS` from `Site`) and lists
   `postsAbout(num, posts)` (`src/blog/post.ts`): the newest three whose `criteria` include the
-  criterion, between the labs and "Also in". No posts about it, no section.
+  criterion, between the labs and "See also". No posts about it, no section.
 - **Routes without Vite.** `src/blog/slugs.ts` lists the slugs with `import.meta.glob`, and falls
   back to reading the folder when the e2e specs import `ROUTES` without Vite. The two must agree.
   It is the one list of posts: the e2e specs read each post through `POST_SLUGS` too.
@@ -251,6 +274,11 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   with preloads for the two faces above the fold, Onest 400 (body) and Figtree 800 (h1). A new
   weight is a new import there. `e2e/fonts.spec.ts` fails if a built page or stylesheet names
   `fonts.googleapis.com` or `fonts.gstatic.com`.
+- A site class in `swatch.css` also styles a criterion example that uses the same name (the
+  hero's old `.mini` styled the 1.4.10 example). When a site section goes, delete its CSS and
+  grep `src/criteria/` for its class names.
+- The no-literal-hex test reads comments too: a ticket number such as `#100` in a `swatch.css`
+  comment fails it.
 - `tests/styleRules.test.ts` enforces the mechanical rules: transitions, font stacks, sections
   before "Breakpoints", axe excludes and the "rule" wording.
 
@@ -266,6 +294,10 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   (`tests/criteria.test.ts`) fails a record with fewer than three steps or no question, or
   with a step or question repeated in the record (each is the React key).
   `tests/writing.test.ts` holds every string to `docs/WRITING.md`.
+- `impact`, `history` and `seeAlso` are required on every record, rendered as "Why it matters",
+  "Where it came from" and "See also" (`docs/WRITING.md` "Criterion records"). The
+  data-integrity test fails a record missing one, and `seeAlsoProblems`
+  (`src/criteria/corpus.ts`) fails a see-also that is not two or three other corpus criteria.
 - Contrast maths lives in `src/color/contrast.ts`. Ratios are truncated, never rounded:
   `formatScore`, `passesThreshold`. Threshold lists live in `src/labs/shared/thresholds.ts`. Don't
   re-implement either in a lab.
@@ -274,6 +306,16 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   rules"). Only the full unit run catches it, since `tests/styleRules.test.ts` reads every record.
 - The repo has no Prettier config. Don't run `prettier --write`: it reformats files into a style
   the repo doesn't use.
+- A script that edits one record must match the record's own indented `    num: '1.2.2',` line.
+  A bare `num: '1.2.2'` also matches see-also entries in earlier records, and the edit lands in
+  the wrong place.
+- Some unit tests pin a record's exact list of section headings (`tests/criterionPage.test.tsx`)
+  or build a `CriterionRecord` by hand; both change when a record gains a required field or
+  section.
+- Changes that grow `plain` or captions in parallel branches each raise `jsBytes` and conflict
+  on `bundle-budget.json`. Whoever merges re-measures the combined build rather than taking
+  either number: `jsBytes` is the size of `dist/assets/site-*.js` less `perPostBytes` for each
+  post. Two branches that set the same number merge silently, so re-measure anyway.
 - Slider and colour-input announcements: the visible `<output aria-live="off">` plus one polite
   `.sr` region, set 500 ms after the reader's last change. Changes the reader didn't make, such
   as a URL preload, must not announce.
@@ -443,7 +485,7 @@ one entry per line so parallel work merges cleanly, and check each step:
   controls are live and geometry is measured in the real fonts. After a reload or a navigation
   the test caused, call `whenReady(page)`. `tests/e2eOpen.test.ts` fails if a spec waits for
   hydration itself.
-- The suite covers about 1,500 tests across 60 pages. On a heavily loaded machine, tests fail on
+- The suite covers about 1,500 tests across 61 pages. On a heavily loaded machine, tests fail on
   the 30s timeout rather than on assertions. Re-run those with
   `npx playwright test --last-failed --workers=1` before treating them as real. Assertion
   failures are always real.
@@ -458,6 +500,14 @@ one entry per line so parallel work merges cleanly, and check each step:
   because tests that render every route ran past 5s on a loaded machine and stopped `verify` at
   the unit stage. A slower test sets its own timeout. To tell a load timeout from a real
   failure, re-run with `npx vitest run --testTimeout=60000`.
+- A fresh worktree has no `node_modules`: run `npm ci` before vitest, or it picks up the main
+  checkout's config cache and fails to load a dependency. On a loaded machine Playwright's 60s
+  wait for its preview server times out before any test runs: start
+  `npx vite preview --port $E2E_PORT --strictPort` yourself, wait until it answers, then run the
+  specs (outside CI Playwright reuses a running server). A "Port already in use" from a server you
+  started earlier is that server: check with `lsof -iTCP:$E2E_PORT`.
+- To scan one guideline's pages, filter the axe spec by URL:
+  `npx playwright test e2e/axe.spec.ts -g "/criteria/2\.4\.[0-9]+/.*has no accessibility"`.
 - Mark a test `test.slow()` if it runs more than one full-page axe scan. Two scans per test come
   close to the 30s limit under load.
 - A lab announces `ANNOUNCE_DELAY_MS` (500 ms) after the reader's last change. Wait for an

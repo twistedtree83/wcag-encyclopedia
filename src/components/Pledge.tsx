@@ -1,3 +1,5 @@
+import { Terms } from './Terms';
+
 /**
  * The pledge panel (design guide §8.13): an inverted panel with the heading "This site meets
  * the criteria it explains.", a paragraph, and four commitments, each marked with a principle shape.
@@ -20,7 +22,7 @@ export const COMMITMENTS = [
   {
     mark: 3,
     title: 'Broken examples are labelled',
-    body: 'Each failing exhibit is described in text, so a screen reader hears what is wrong instead of the mess itself.',
+    body: 'Each failing exhibit is described in text, so a [screen reader](glossary#screen-reader) hears what is wrong instead of the mess itself.',
   },
   {
     mark: 4,
@@ -47,7 +49,9 @@ export function Pledge({ level = 2, id }: { level?: 2 | 3; id?: string }) {
             <span className={`mk p${mark}`} aria-hidden="true" />
             <div>
               <b>{title}</b>
-              <span>{body}</span>
+              <span>
+                <Terms text={body} />
+              </span>
             </div>
           </li>
         ))}

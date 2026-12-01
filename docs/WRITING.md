@@ -1,9 +1,11 @@
 # Writing
 
-The standard for every post (`src/blog/posts/<slug>.md`), every test procedure and every common
-question (CONTEXT.md). ADR 0007 says why it exists. The copy rules in
-`design/new-design/DESIGN-GUIDE.md` §11 apply too: plain language, British spelling, sentence
-case, numbers with their unit, and "Name it the first time".
+The standard for every post (`src/blog/posts/<slug>.md`), for the prose of every criterion
+record (the restatement, impact, history, see-also reasons, test procedure and common
+questions) and for every glossary entry in `src/glossary/glossary.ts` (CONTEXT.md). ADR 0007
+says why it exists. The copy rules in `design/new-design/DESIGN-GUIDE.md` §11 apply too: plain
+language, British spelling, sentence case, numbers with their unit, and "Name it the first
+time".
 
 Two checks hold it. The **writing test**, `tests/writing.test.ts` with its rules in
 `tests/writing.ts`, runs in `npm run verify` and fails a post for anything below marked
@@ -22,8 +24,9 @@ the writing test reports those too.
 
 ## Voice
 
-- Write to one practitioner who has a page in front of them and a criterion to meet. Say what
-  goes wrong, then what to do, then how to check it.
+- Write to one newcomer (ADR 0008): someone who makes websites and is new to accessibility and
+  to WCAG. Explain every term the first time you use it. Say what goes wrong and who it hurts,
+  then what to do, then how to check it.
 - Plain and specific. Every sentence carries a fact, a step or an example. Cut sentences that
   only announce the next one.
 - Short sentences, active voice, "you" for the reader. No "we" for the site.
@@ -37,7 +40,8 @@ the writing test reports those too.
 ## Banned constructions _(tested)_
 
 Each is matched in any case, in the title, the description and every paragraph of the body,
-and in every test procedure and common question. Code is not read.
+and in every restatement, impact, history, see-also reason, test procedure, common question
+and glossary entry. Code is not read.
 
 | Construction | Why |
 | --- | --- |
@@ -115,6 +119,9 @@ any subdomain of one:
 - **Law and regulators**: EU law and the Commission (`europa.eu`), UK legislation and
   guidance (`gov.uk`), the US Department of Justice, Access Board, Section 508, eCFR and
   Federal Register, and Canada's federal law and guidance.
+- **Health statistics**: the World Health Organization (`who.int`), for how many people live
+  with a disability. Home's figure, about one in six people worldwide, cites its "Disability"
+  fact sheet.
 - **Browser and assistive-technology vendors**: Mozilla (MDN), Apple, Microsoft, Chromium and
   Chrome, WebKit, Google's Android and support documentation, NV Access (NVDA), Freedom
   Scientific (JAWS).
@@ -137,6 +144,93 @@ company or secondary summary, however good.
 A post is **900 to 2,500 words**, counting its prose and leaving out code. Under 900 rarely
 covers a topic no criterion page does; over 2,500 is two posts. Test procedures and common
 questions have no word count, but an answer longer than a short paragraph is a post.
+
+A glossary entry's definition is **one or two sentences**: what the word means, then, where it
+helps, who it matters to or how it shows on a page. A full stop inside a number ("WCAG 2.2",
+"4.5:1") does not end a sentence.
+
+## Criterion records _(tested)_
+
+A criterion page teaches in this order: what the criterion asks (the restatement), who it helps
+and what happens to them when it fails (impact, "Why it matters"), the examples, how to test,
+the common questions, then where it came from (history, "Where it came from") and what to read
+next (see also). Each field is plain text and original prose. Every fact in impact and history
+is checked against the criterion's WCAG 2.2 Understanding page, and the review names that page.
+
+- **Restatement**: what the criterion asks, for someone who has never read WCAG.
+- **Impact**: name the people concretely ("people who use a screen reader", not "users with
+  disabilities") and say what happens to them when it fails. The Understanding page's Benefits
+  section lists who it helps.
+- **History**: the WCAG version and year that added the criterion, what came before it, and
+  any change in meaning since. One sentence is enough when that is all there is. Open with the
+  short form, the version then its year in brackets: "[WCAG](glossary#wcag) 1.0 (1999) asked
+  for …", then "WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) …".
+  Only 1.1.1, the first criterion a newcomer reads, spells it out: "The first Web Content
+  Accessibility Guidelines, WCAG 1.0, asked … in May 1999". The sources are the same for every
+  history: the WCAG 1.0 Recommendation, W3C's comparison of WCAG 1.0 and 2.0, and the WCAG 2.0,
+  2.1 and 2.2 Recommendations. Never type the Understanding link: the page adds it from
+  `understanding` in `src/criteria/manifest.ts`.
+- **See-also reason**: why to read that criterion next, not what it says. Cross guidelines when
+  that is more useful (1.4.3 to 1.4.11).
+- **Quick check**: a question a newcomer can answer from the examples, about a case the page
+  does not show, ending "Does it pass 1.4.3?". The answer is the reason, in one to three
+  sentences; the page adds "Passes" or "Fails" with a glyph, so the answer need not repeat it.
+  Mix passes and fails across records, so the answer is not always no.
+- **Glossary links**: link the first use on the page of every term that has a glossary entry
+  (WCAG or Web Content Accessibility Guidelines, success criterion, Level A, AA or AAA, screen
+  reader, and so on), by hand, as `[screen reader](glossary#screen-reader)`: the words the reader
+  sees, then the entry's id from `src/glossary/glossary.ts`. Link each entry once, whichever of
+  its words come first: "Level AAA" in an answer links the level entry, so "Level AA" in the
+  history after it does not. `unlinkedTermProblems` (`tests/criteria.test.ts`) fails a
+  record whose page uses a term and never links it, for the terms
+  whose words mean nothing else (`TERM_WORDS` in `src/glossary/terms.ts`) _(tested)_; for the
+  rest, such as label or principle, judge whether the word means the entry. The same rule holds
+  on Home and every other page, where a term inside a link or a heading, such as a card that is
+  one link, cannot carry a link, so its first use outside one is linked
+  (`tests/homePage.test.tsx`). In a record, only the restatement, impact, test procedure steps,
+  answers and history draw links; a term first met in a question is linked in its answer. Still
+  explain the term in the sentence where a newcomer needs it, since a link is not an explanation.
+  `glossaryLinkProblems` (`tests/criteria.test.ts`) fails an unknown id, a second link to the
+  same entry, a link that is not the first use of its words, or a mark in a caption, question,
+  quick check or see-also reason _(tested)_. The quick check shows as plain text, so a term it
+  meets first is linked earlier, in the restatement or impact.
+
+Gotchas that recur when rewriting a record:
+
+- **History is history.** It says which version added the criterion and when, what came before
+  and what changed. It does not restate what the criterion asks; the restatement does that.
+  The dates: WCAG 1.0 5 May 1999, 2.0 11 December 2008, 2.1 5 June 2018, 2.2 5 October 2023.
+  Where a fact holds for a version's additions as a group (2.1's additions for people using
+  phones and tablets), say so, not that this one criterion was added for them.
+- **Quick check.** The question says exactly what the code does ("a CSS counter draws each
+  number", not "the numbers are drawn by hand"). The answer anticipates what a newcomer testing
+  it may see, such as a browser or screen reader that behaves differently. It comes before the
+  test procedure in page order and carries no links, so it cannot be the first use of a term:
+  leave out "Level A/AA/AAA" (name the AAA criterion instead) and `aria-*` attributes unless
+  the restatement or impact already links them.
+- **Words that count as a term.** `aria-label` is a use of "label" and any `aria-` attribute a
+  use of ARIA, so link label or ARIA before them. Captions and diff notes count as page prose
+  but cannot carry a link: reword them, or link the term earlier in the restatement or impact.
+- **Gist.** A newcomer restatement's first sentence is usually too long for the description, so
+  the record needs a `gist` of about 95 characters or fewer (the description adds "Broken:" and
+  the fail caption, 160 in all). It must not share a four-word phrase with another criterion's
+  description (`tests/headMeta.test.ts`).
+- **"Rule".** The style test fails the word anywhere in a record, see-also reasons included
+  ("broadcast rules" too): write "standard" or name the criterion.
+
+The test counts a sentence as ending at a full stop, question mark or exclamation mark followed
+by a space, so "1.4.3", "4.5:1" and a closing quotation mark end nothing. Each limit is an entry
+in `FIELD_RULES` in `tests/writing.ts`, with a reason and an example that must fail it, and a
+row here under the same name.
+
+| Limit | Why |
+| --- | --- |
+| a restatement over three sentences | The restatement is the first thing a newcomer reads on the page. Past three sentences it stops being a summary. |
+| impact outside two to four sentences | One sentence cannot name who is affected and what happens to them; five is an essay above the examples. |
+| impact that names no group of people | Impact says who the criterion helps. A sentence about the page alone leaves the reader to guess whom it fails. |
+| history over four sentences | History is context, not the lesson. Where there is little to say, one sentence is enough; four is the most. |
+| history without a year | A version number alone means nothing to a newcomer. The year says how long the criterion has been expected. |
+| a see-also reason over one sentence or 90 characters | The reason sits under a card and is read at a glance. One short sentence says why to click; more is a paragraph. |
 
 ## Naming a criterion
 

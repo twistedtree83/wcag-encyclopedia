@@ -307,8 +307,22 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     labs: ['colour-check', 'use-of-colour'],
     plain:
-      'Colour can carry meaning, but never on its own. If removing all colour from the screen ' +
-      'would lose information, add a shape, a label, an underline, or an icon.',
+      'Colour can carry meaning, but never on its own. ' +
+      'Whatever a colour tells people, such as which words are links or which field has an error, must also show another way: a text label, an icon, an underline or a change of shape. ' +
+      'Picture the page in greyscale: anything you can no longer tell apart fails.',
+    impact:
+      'People with a colour vision deficiency cannot tell certain colours apart, so a red error and a green success can look the same to them. ' +
+      'People with partial sight and some older people see colour less well, and a monochrome screen or a black-and-white print-out shows none at all. ' +
+      'When colour is the only signal, these readers miss the link, the error or the line on the chart that the colour was meant to point out.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked, at its highest priority, that all information given with colour also be available without it. ' +
+      'WCAG 2.0 (2008) made that [success criterion](glossary#success-criterion) 1.4.1, at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.4.3', reason: 'Once colour is not the only cue, the text still needs contrast to be read.' },
+      { num: '1.4.11', reason: 'Icons and borders that stand in for colour need 3:1 contrast to be seen.' },
+      { num: '3.3.1', reason: 'An error shown in red also needs words saying what went wrong.' },
+    ],
     fail: {
       caption: 'Hue is the only signal.',
       live: {
@@ -357,11 +371,19 @@ export const G1_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A line chart shows this year’s sales in red and last year’s in green. Both lines are solid and the same thickness, and a legend of coloured squares says which is which. Does it pass 1.4.1?',
+      answer:
+        'Colour is the only thing that tells the two lines apart, and red and green are the pair most often confused. ' +
+        'Make one line dashed, or put a label at the end of each line.',
+      verdict: 'fail',
+    },
     procedure: [
       'Find everything on the page that uses colour to say something: links in text, required or invalid form fields, chart lines and segments, status labels, selected tabs, calendar days.',
-      'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia) and look at each item again.',
+      'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia, which shows the page with no colour at all) and look at each item again.',
       'Check each one still says the same thing without colour, through an icon, a text label, an underline, a pattern or a change of shape.',
-      'For links inside a paragraph with no underline, measure the link colour against the text colour around it with the DevTools colour picker or the free Colour Contrast Analyser. Below 3:1, the link needs an underline or another cue that is not colour.',
+      'For links inside a paragraph with no underline, measure the [contrast ratio](glossary#contrast-ratio), how far apart two colours are in lightness, between the link colour and the text around it. Use the DevTools colour picker or the free Colour Contrast Analyser. Below 3:1, the link needs an underline or another cue that is not colour.',
       'Read any instruction that names a colour, such as "fields in red are required", and check the same information is given another way.',
     ],
     questions: [
@@ -392,8 +414,23 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['colour-check', 'non-text-contrast'],
     gist: 'Field edges, checkboxes and focus rings need 3:1 contrast.',
     plain:
-      'The parts of a control that tell you it is a control — the input’s edge, the checkbox ' +
-      'box, the focus ring, the chart key — need 3:1 against whatever sits behind them.',
+      'The parts of controls and graphics that people need to see must stand out from the colours next to them, with a [contrast ratio](glossary#contrast-ratio) of at least 3:1, a measure of how far apart two colours are in lightness. ' +
+      'That covers the edge of a text field, the box of a checkbox, the outline that shows which control has [keyboard focus](glossary#keyboard-focus), and the lines of a chart. ' +
+      'Text has its own, higher minimum in 1.4.3.',
+    impact:
+      'People with low vision often cannot make out a control or a graphic that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
+      'A faint field border or checkbox can be missed altogether, so they cannot find where to type or what to tick. ' +
+      'A 3:1 difference in lightness makes these parts easier to pick out for people who do not see the full range of colours.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for enough contrast in images, with no number to measure. ' +
+      'WCAG 2.0 (2008) set a number for text only, in 1.4.3. ' +
+      'WCAG 2.1 (2018) added 1.4.11 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), with a 3:1 minimum for controls and the graphics people need. ' +
+      'It reads the same in WCAG 2.2, which added 2.4.13 Focus Appearance at Level AAA for the size and contrast of the focus outline.',
+    seeAlso: [
+      { num: '1.4.3', reason: 'Text needs its own, higher contrast: 4.5:1 for body text.' },
+      { num: '2.4.7', reason: 'The focus outline has to be there at all before its contrast counts.' },
+      { num: '1.4.1', reason: 'A state shown by a change of colour alone fails, whatever its contrast.' },
+    ],
     fail: {
       caption: 'The field and checkbox edges vanish; only the placeholder hints anything is editable.',
       live: {
@@ -458,6 +495,14 @@ export const G1_4: readonly CriterionRecord[] = [
         'Lines are marked - and + as well as tinted, so the diff reads without colour. One ' +
         'declaration fixes every control that shares the class.',
     },
+    quickCheck: {
+      question:
+        'A search button shows only a magnifying glass icon, drawn in light grey #c4c4c4 on white. Does it pass 1.4.11?',
+      answer:
+        'The icon is the only thing that says what the button does, so it needs 3:1 against the white around it. ' +
+        'This grey measures about 1.7:1, so many people with low vision cannot make it out.',
+      verdict: 'fail',
+    },
     procedure: [
       'List each control whose edge people need to see to find it: text inputs, checkboxes, radio buttons, switches, and buttons with only an icon.',
       'Measure each edge against the background next to it with the DevTools colour picker or the free Colour Contrast Analyser. It needs at least 3:1.',
@@ -494,8 +539,21 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['reflow'],
     gist: 'At 320 CSS pixels wide, a page scrolls one way only.',
     plain:
-      'At 320 CSS pixels wide, content must not require scrolling in two directions. Same ' +
-      'content, one column, no horizontal scrollbar.',
+      'When someone zooms a page to 400%, it must [reflow](glossary#reflow): rearrange itself into one column, so they read by scrolling up and down and never sideways as well. ' +
+      'It is tested at 320 CSS pixels wide, the width of a 1280-pixel browser window zoomed to 400%. ' +
+      'Data tables, maps and other content that needs two dimensions to make sense may still scroll sideways.',
+    impact:
+      'People with low vision zoom in until text is big enough to read. ' +
+      'If the page does not reflow, each line of text runs off the side of the screen, and they have to scroll sideways and back again to read every line.',
+    history:
+      '[WCAG](glossary#wcag) 2.0 (2008) asked only at [Level AAA](glossary#level), in 1.4.8 Visual Presentation, that text enlarged to 200% could be read without scrolling sideways. ' +
+      'WCAG 2.1 (2018) added 1.4.10 as a new [success criterion](glossary#success-criterion) at Level AA, at 400% zoom. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '1.4.4', reason: 'Before reflow, text must grow to 200% without being cut off.' },
+      { num: '1.4.12', reason: 'Wider text spacing breaks the same fixed widths that stop reflow.' },
+      { num: '1.3.4', reason: 'A page must also work whichever way round a phone is held.' },
+    ],
     fail: {
       caption: 'Fixed-width columns make the page scroll sideways as well as down at 320px wide.',
       live: { Example: FixedCatalogue, ...REFLOW_LIVE },
@@ -549,6 +607,15 @@ export const G1_4: readonly CriterionRecord[] = [
         'A fixed track cannot reflow. Letting each track shrink to the width available, and ' +
         'letting auto-fit decide the count, is what turns three columns into one.',
     },
+    quickCheck: {
+      question:
+        'At 320 CSS pixels wide, a page reflows into one column and never scrolls sideways. To fit, it hides its navigation links, and no menu button takes their place. Does it pass 1.4.10?',
+      answer:
+        'Reflow has to keep every link and control; it may move them, not drop them. ' +
+        'Someone zoomed to 400% can no longer reach the rest of the site. ' +
+        'Moving the links behind a menu button would pass.',
+      verdict: 'fail',
+    },
     procedure: [
       'Set the browser window to 1280px wide and zoom to 400%, or set the device toolbar in DevTools to 320px wide. Both give a viewport 320 CSS pixels wide.',
       'Scroll through the page. Check you only need to scroll up and down, never sideways, to read the text.',
@@ -584,9 +651,21 @@ export const G1_4: readonly CriterionRecord[] = [
     gist:
       'Sound that plays on its own for more than three seconds needs a control on the page to stop it.',
     plain:
-      'If sound plays automatically for more than three seconds, there has to be a way to stop ' +
-      'it — a control on the page, not just the operating system volume. Screen reader users ' +
-      'cannot hear their own screen reader over it.',
+      'If a page plays sound by itself for more than three seconds, it must offer a control to pause or stop the sound, or to turn its volume down separately from the computer’s volume. ' +
+      'The control has to be on the page, because the computer’s own volume turns everything down at once. ' +
+      'The simplest way to pass is not to play sound automatically at all.',
+    impact:
+      'People who use a [screen reader](glossary#screen-reader), software that reads the page aloud, can find it hard to hear its speech over sound the page plays, and harder still if they are hard of hearing. ' +
+      'Turning the computer’s volume down silences the screen reader too, so they cannot hear their way to the control that would stop the sound. ' +
+      'People who find it hard to focus on text while audio plays are helped as well.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for sound that plays by itself. ' +
+      'WCAG 2.0 (2008) added 1.4.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.2.2', reason: 'Moving and blinking content needs a way to pause it, as sound does.' },
+      { num: '2.1.1', reason: 'The stop control must work from the keyboard, which screen reader users rely on.' },
+    ],
     fail: {
       caption: 'Autoplaying audio with no control on the page.',
       live: { Example: AutoplayTrack, ...AUDIO_LIVE },
@@ -616,6 +695,14 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A home page plays a background video as soon as it loads. The video has no sound track. Does it pass 1.4.2?',
+      answer:
+        '1.4.2 is about sound, and this video makes none, so there is nothing to stop. ' +
+        'Moving content has its own criterion: 2.2.2 asks for a way to pause anything that moves for more than five seconds.',
+      verdict: 'pass',
     },
     procedure: [
       'Load each page with the sound on and wait. Note any audio that starts without you pressing anything, including background music and videos that play by themselves.',
@@ -650,11 +737,24 @@ export const G1_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.4',
     labs: ['colour-check', 'fade-text'],
+    gist: 'Text needs a contrast ratio of at least 4.5:1 against its background, or 3:1 when large.',
     plain:
-      'Body text needs at least 4.5:1 against its background. Text at 24px, or 18.66px and ' +
-      'bold, needs 3:1. Measure it rather than judging by eye — a screen at full brightness in ' +
-      'a dim room is the most forgiving possible viewing condition, and it is the one you are ' +
-      'designing in.',
+      'Text has to stand out from its background: body text needs a [contrast ratio](glossary#contrast-ratio), a measure of how far apart two colours are in lightness, of at least 4.5:1. ' +
+      'Large text, at least 24px, or about 18.5px when bold, needs 3:1. ' +
+      'Measure each pair with a tool rather than judging by eye, because text that looks clear on your screen can be hard to read on someone else’s.',
+    impact:
+      'People with low vision often cannot read text that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
+      'The 4.5:1 minimum is set for eyesight of about 20/40, a loss of sharpness typical at around age 80, so that people can read the text without software that boosts contrast. ' +
+      'Because the ratio measures lightness, not hue, it also works for the few people who see no colour at all.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for enough contrast between text and its background, but gave no number to measure and made it the lowest priority for text. ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.4.3, with the first number to measure: 4.5:1, at [Level AA](glossary#level). ' +
+      'WCAG 2.1 (2018) left it unchanged and added 1.4.11 for icons, field borders and focus rings, and it reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '1.4.11', reason: 'Icons, field borders and focus rings need contrast too, at 3:1.' },
+      { num: '1.4.1', reason: 'Strong contrast still fails if colour alone carries the meaning.' },
+      { num: '1.4.4', reason: 'Text that is easy to read must stay readable when someone enlarges it.' },
+    ],
     fail: {
       caption: 'Hierarchy built by fading text out.',
       live: {
@@ -692,6 +792,13 @@ export const G1_4: readonly CriterionRecord[] = [
           <MeasuredRatio fg="ex-text-strong" bg="deep" kind="body" />
         </>
       ),
+    },
+    quickCheck: {
+      question: 'A card’s helper text is grey #767676 on white, at 16px. Does it pass 1.4.3?',
+      answer:
+        'It measures 4.54:1, just above the 4.5:1 that text of that size needs. Grey text is allowed ' +
+        'when it is dark enough. Measure it, because a shade or two lighter would fail.',
+      verdict: 'pass',
     },
     procedure: [
       'List every text colour on the page against the background behind it, including links, buttons, placeholder text, error messages and text on images.',
@@ -731,10 +838,23 @@ export const G1_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.4',
     labs: ['resize-text'],
+    gist: 'Text must stay whole and usable when the browser enlarges it to 200%.',
     plain:
-      'Text has to survive being enlarged to 200% without losing content or function. That ' +
-      'means no fixed pixel heights around text, and no boxes that clip when their contents ' +
-      'grow.',
+      'People must be able to enlarge text to 200%, twice its size, with the browser alone and still read all of it and use every control. ' +
+      'No text may be cut off, overlap other text or hide behind it. ' +
+      'Most failures are boxes held at a fixed size that clip their own text when it grows.',
+    impact:
+      'People with low vision enlarge text so that they can read it. ' +
+      'When a page breaks as the text grows, words are cut off or hidden behind other content, and buttons and fields can stop working, so part of the page is lost to them.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for relative rather than fixed units in markup and style sheets. ' +
+      'WCAG 2.0 (2008) replaced that with a result to test, text that grows to 200% without loss, as [success criterion](glossary#success-criterion) 1.4.4 at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.4.10', reason: 'Zooming on to 400% must not force sideways scrolling.' },
+      { num: '1.4.12', reason: 'Wider text spacing breaks the same fixed-size boxes that enlarging does.' },
+      { num: '1.4.5', reason: 'Pictures of text blur when enlarged, so use real text.' },
+    ],
     fail: {
       caption: 'A fixed-height box clips its own text when enlarged.',
       live: { Example: LockedNotice, ...RESIZE_LIVE },
@@ -782,6 +902,14 @@ export const G1_4: readonly CriterionRecord[] = [
       ],
       note: 'Each box was locked at the size its text had as designed. Take the lock off and the box grows with its text: almost every resize failure is a fixed size or clipped overflow.',
     },
+    quickCheck: {
+      question:
+        'A heading’s size is set with font-size: 5vw, a share of the window’s width. When you zoom the browser to 200%, the body text doubles but the heading stays the same size. Does it pass 1.4.4?',
+      answer:
+        'Zooming does not make the window any wider, so a size set only from its width never grows, and W3C lists this as a failure. ' +
+        'Mix in a unit that zoom enlarges, such as font-size: calc(1rem + 3vw).',
+      verdict: 'fail',
+    },
     procedure: [
       'Set the browser window to about 1280px wide and zoom in (Ctrl and + on Windows, Cmd and + on a Mac) until the zoom level shows 200%.',
       'Read the whole page at 200%. Check no text is cut off, hidden behind other content or overlapping it.',
@@ -798,7 +926,7 @@ export const G1_4: readonly CriterionRecord[] = [
       {
         question: 'Does horizontal scrolling at 200% fail 1.4.4?',
         answer:
-          'No, not by itself. 1.4.4 fails when text or controls are lost. 1.4.10 Reflow is the criterion that limits scrolling in two directions, at 320 CSS pixels wide.',
+          'No, not by itself. 1.4.4 fails when text or controls are lost. 1.4.10 [Reflow](glossary#reflow) is the criterion that limits scrolling in two directions, at 320 CSS pixels wide.',
       },
       {
         question: 'Do captions and images of text have to resize?',
@@ -816,9 +944,22 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     labs: ['images-of-text'],
     plain:
-      'Use real text, not a picture of text. Pictures of text do not reflow, do not respond to ' +
-      'a reader’s font or colour settings, blur when enlarged, and cannot be selected, ' +
-      'searched, or translated. Logos are exempt.',
+      'Show text as real text, not as a picture of text, whenever HTML and CSS can give the same look. ' +
+      'Readers can enlarge, recolour and respace real text to suit their eyes, and a picture of text ignores all of that. ' +
+      'Logos are exempt, and so is text whose exact look is the point, such as a font sample.',
+    impact:
+      'People with low vision change the font, size and colours of text so that they can read it, and a picture of text keeps its own and blurs when enlarged. ' +
+      'People with visual tracking problems may need more space between lines or a different alignment, and people with cognitive disabilities that affect reading restyle text to suit them. ' +
+      'None of that works on a picture, so the words stay out of their reach.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked authors to use markup rather than images to convey information wherever a suitable markup language existed. ' +
+      'WCAG 2.0 (2008) narrowed that to text, as [success criterion](glossary#success-criterion) 1.4.5 at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '1.1.1', reason: 'A picture of text that has to stay needs alt text with the same words.' },
+      { num: '1.4.4', reason: 'Real text is what lets people enlarge a page to 200% without blur.' },
+      { num: '1.4.12', reason: 'Real text takes a reader’s own spacing, and a picture cannot.' },
+    ],
     fail: {
       caption: 'A headline exported as an image.',
       live: { Example: ImageHeadline, ...IMAGES_LIVE },
@@ -848,6 +989,14 @@ export const G1_4: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A bar chart is a PNG image, with its title and axis labels drawn into the picture. Does it pass 1.4.5?',
+      answer:
+        'Text that is part of a picture with a lot else in it, such as the bars of a chart, does not count as an image of text. ' +
+        'The chart still needs a text alternative that gives its data, but that is 1.1.1.',
+      verdict: 'pass',
+    },
     procedure: [
       'Find every image on the page that shows text: banners, buttons drawn as images, headings set in a special font, quotes, screenshots.',
       'Try to select the text with the mouse, or find it with the browser’s find in page (Ctrl+F or Cmd+F). Text you cannot select or find is probably an image.',
@@ -859,7 +1008,7 @@ export const G1_4: readonly CriterionRecord[] = [
       {
         question: 'Does alt text make an image of text pass 1.4.5?',
         answer:
-          'No. Alt text meets 1.1.1 Non-text Content, but 1.4.5 asks for real text wherever real text can give the same look.',
+          'No. [Alt text](glossary#alt-text) meets 1.1.1 Non-text Content, but 1.4.5 asks for real text wherever real text can give the same look.',
       },
       {
         question: 'Is a logo an image of text?',
@@ -883,9 +1032,21 @@ export const G1_4: readonly CriterionRecord[] = [
     labs: ['text-spacing'],
     gist: 'Text must survive a reader loosening its line, paragraph, letter and word spacing.',
     plain:
-      'A reader must be able to increase line height to 1.5×, paragraph spacing to 2×, letter ' +
-      'spacing to 0.12em, and word spacing to 0.16em without losing content. People with ' +
-      'dyslexia and low vision use exactly these overrides.',
+      'Some readers widen the spacing between lines, paragraphs, letters and words to make text easier to read, and the page must not lose any text or controls when they do. ' +
+      'Test with line height at 1.5 times the font size, space after paragraphs at 2 times, letter spacing at 0.12 times and word spacing at 0.16 times. ' +
+      'Your own design can use any spacing, as long as nothing breaks under these.',
+    impact:
+      'People with low vision may need more space between lines, words and letters to read text at all, and people with dyslexia may widen it to read faster. ' +
+      'When boxes are sized to fit the text exactly as designed, the wider text spills out of them or is cut off, so words and button labels go missing.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) said nothing about spacing, and WCAG 2.0 (2008) asked for wider line and paragraph spacing only at [Level AAA](glossary#level), in 1.4.8 Visual Presentation. ' +
+      'WCAG 2.1 (2018) added 1.4.12 as a new [success criterion](glossary#success-criterion) at Level AA, asking that pages survive the spacing a reader sets. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '1.4.4', reason: 'Enlarged text breaks the same fixed-size boxes that spacing does.' },
+      { num: '1.4.10', reason: 'A zoomed page must also fit one column without sideways scrolling.' },
+      { num: '1.4.5', reason: 'A picture of text cannot take a reader’s spacing at all.' },
+    ],
     fail: {
       caption: 'Loosened spacing pushes text out of a rigid container.',
       live: { Example: LockedNotice, ...SPACING_LIVE },
@@ -916,6 +1077,14 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'With the test spacing applied, the text in a card wraps onto an extra line. The card grows taller and pushes the content below it down the page, and nothing is cut off or overlaps. Does it pass 1.4.12?',
+      answer:
+        '1.4.12 fails only when text or controls are lost, and here every word can still be read. ' +
+        'A layout that grows or moves to fit the wider text is doing what the criterion asks.',
+      verdict: 'pass',
     },
     procedure: [
       'Get a free way to override text spacing, such as a text spacing bookmarklet or a user style in the Stylus extension, set to line height 1.5 times the font size, paragraph spacing 2 times, letter spacing 0.12 times and word spacing 0.16 times.',
@@ -951,9 +1120,21 @@ export const G1_4: readonly CriterionRecord[] = [
     guideline: '1.4',
     gist: 'A tooltip shown on hover or focus must stay put until the reader dismisses it.',
     plain:
-      'Anything that appears on hover or focus — a tooltip, a popover, a dropdown — has to be ' +
-      'dismissable without moving the pointer, stay visible while the pointer travels into it, ' +
-      'and remain until it is dismissed or stops being relevant.',
+      'When something such as a tooltip or a submenu appears because the pointer rests on an element, or the element gets [keyboard focus](glossary#keyboard-focus), three things must hold. ' +
+      'People can close it without moving the pointer or focus, usually with Escape, and can move the pointer onto it without it vanishing. ' +
+      'It stays until they move away, close it, or it stops being relevant.',
+    impact:
+      'People who use a [screen magnifier](glossary#screen-magnifier), software that enlarges part of the screen, can find a tooltip covering what they were reading, and need to move the pointer onto it to read it at their size. ' +
+      'People who enlarge the mouse pointer can find it hides the tooltip, and people with low vision or cognitive disabilities need time to read it before it goes. ' +
+      'People who find a mouse hard to aim set off pop-ups by accident and need a way to close them without moving.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for content that appears on hover or focus. ' +
+      'WCAG 2.1 (2018) added 1.4.13 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level). ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '2.1.1', reason: 'Whatever shows on hover must also be reachable from the keyboard.' },
+      { num: '3.2.1', reason: 'Focus may show a tooltip, but never set off a bigger change.' },
+    ],
     labs: ['tame-tooltip'],
     fail: {
       caption: 'The tooltip vanishes before it can be read or reached.',
@@ -998,6 +1179,15 @@ export const G1_4: readonly CriterionRecord[] = [
           </p>
         </>
       ),
+    },
+    quickCheck: {
+      question:
+        'A help icon shows a tooltip when you hover over it. You can move the pointer onto the tooltip and it stays, and Escape closes it. If you keep still, it disappears by itself after three seconds. Does it pass 1.4.13?',
+      answer:
+        'Two of the three conditions hold, but the tooltip has to stay until the reader moves away or closes it. ' +
+        'Three seconds is too short for someone reading it slowly at a large size. ' +
+        'Remove the timer.',
+      verdict: 'fail',
     },
     procedure: [
       'Find everything that appears when you hover over or focus something: tooltips, preview cards, submenus, hints beside form fields.',

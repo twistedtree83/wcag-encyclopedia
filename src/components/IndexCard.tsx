@@ -2,14 +2,17 @@ import type { CriterionRecord } from '../criteria/types';
 import { principleFor } from '../criteria/structure';
 import { useRoute } from '../site/RouteContext';
 import { criterionPath } from '../site/routes';
+import { Prose } from './Prose';
 import { LevelTag, Marker, NewTag } from './Tags';
 
 /**
  * One criterion as a card in a grid (design guide 8.8); the whole card links to its page.
- * Render inside `<ul className="grid">`. Shared by the criterion page ("Also in"), the All
- * criteria index and Home.
+ * Render inside `<ul className="grid">`. Shared by the criterion page ("See also"),
+ * the All criteria index and Home. Given a `reason` (a see-also entry), the card says why to
+ * read the criterion in place of when it fails. The reason is `Prose` (ADR 0009): the client
+ * build has none.
  */
-export function IndexCard({ record }: { record: CriterionRecord }) {
+export function IndexCard({ record, reason }: { record: CriterionRecord; reason?: string }) {
   const { href } = useRoute();
   const principle = principleFor(record.guideline);
   if (!principle) throw new Error(`${record.num}: no principle for guideline ${record.guideline}`);
@@ -24,9 +27,15 @@ export function IndexCard({ record }: { record: CriterionRecord }) {
           <LevelTag level={record.level} />
         </span>
         <h3>{record.name}</h3>
-        <p>
-          <b>Fails when:</b> {record.fail.caption}
-        </p>
+        {reason ? (
+          <Prose as="p" id={`reason-${record.num}`}>
+            <b>Why read it next:</b> {reason}
+          </Prose>
+        ) : (
+          <p>
+            <b>Fails when:</b> {record.fail.caption}
+          </p>
+        )}
       </a>
     </li>
   );

@@ -171,9 +171,25 @@ export const G2_1: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.1',
     labs: ['keyboard-control'],
+    gist: 'Everything a page does with a mouse must also work from a keyboard alone.',
     plain:
-      'Everything the interface can do must be doable from a keyboard. Not "most things", and ' +
-      'not "there is an alternative path" — every control, every menu, every drag.',
+      'Everything a page lets you do with a mouse must also work from a keyboard alone: every link, button, menu, form field and drag. ' +
+      'Many people cannot use a mouse, and use the keyboard, or software that acts like one, instead. ' +
+      'The one exception is a task that depends on the exact path of a hand movement, such as freehand drawing.',
+    impact:
+      'People who are blind cannot use a mouse, which needs eye and hand to work together, so they use the keyboard, often with a [screen reader](glossary#screen-reader) reading the page aloud. ' +
+      'People with low vision can lose track of the pointer on screen, and some people with hand tremors find a mouse so hard to use that they rely on the keyboard. ' +
+      'Many of the tools that stand in for a mouse operate a page by sending it keystrokes: on-screen keyboards, switches worked by breath, called sip-and-puff, and often [voice control](glossary#voice-control). ' +
+      'A control the keyboard cannot reach, such as a menu that opens only on mouse hover, is out of reach for anyone who relies on the keyboard.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for scripts and interface elements to work with any input device, not only a mouse. ' +
+      'WCAG 2.0 (2008) made that [success criterion](glossary#success-criterion) 2.1.1, at [Level A](glossary#level), and named the keyboard as the device everything must work from. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.4.7', reason: 'Reaching every control is half the job; people also need to see where focus is.' },
+      { num: '2.1.2', reason: 'Focus that can move into a widget must also be able to move out.' },
+      { num: '2.4.3', reason: 'Tab has to move through the page in an order that makes sense.' },
+    ],
     fail: {
       caption: 'A div pretending to be a button.',
       live: {
@@ -224,9 +240,18 @@ export const G2_1: readonly CriterionRecord[] = [
         'If a div genuinely cannot be replaced, it needs role="button", tabindex="0", and key ' +
         'handlers for both Enter and Space. Four things to get right instead of none.',
     },
+    quickCheck: {
+      question:
+        'A price slider takes focus when you press Tab, but the arrow keys do not move it. Only a mouse drag changes the price. Does it pass 2.1.1?',
+      answer:
+        'Reaching a control is half the job; it also has to work from the keyboard. ' +
+        'Someone who cannot use a mouse can land on the slider and still cannot set a price. ' +
+        'Make the arrow keys move it, as a native range input does.',
+      verdict: 'fail',
+    },
     procedure: [
       'Put the mouse aside and click once in the browser address bar, so the page starts with no element focused.',
-      'Press Tab to move through the page. Check that every link, button, field and custom control receives focus at some point.',
+      'Press Tab to move [keyboard focus](glossary#keyboard-focus), the marker showing which control the keyboard will act on, through the page. Check that every link, button, field and custom control receives focus at some point.',
       'Activate each control from the keyboard: Enter for links and buttons, Space for buttons and checkboxes, arrow keys inside menus, tabs, radio groups and sliders. Check that it does what a click does.',
       'Find every function that a pointer reaches through hover, drag or right-click, such as a hover menu, a tooltip or a sortable list. Check that the same function can be reached from the keyboard.',
       'Check that no function needs a key held down or pressed in quick succession. A keystroke may take as long as the person needs.',
@@ -257,10 +282,24 @@ export const G2_1: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '2.1',
     labs: ['keyboard-trap'],
+    gist: 'Keyboard focus that can move into any part of a page must be able to move out again.',
     plain:
-      'If focus can get into something, it has to be able to get out using the keyboard alone. ' +
-      'A trap does not merely inconvenience a keyboard user — it ends their session, because ' +
-      'there is nothing else they can do.',
+      'If someone can move [keyboard focus](glossary#keyboard-focus), the marker showing which control the keyboard will act on, into a part of the page, they must be able to move it out again with the keyboard alone. ' +
+      'Tab, Shift+Tab, the arrow keys or Escape usually do it, and if leaving needs any other key, the page must say which. ' +
+      'A dialog may hold focus inside it while it is open, as long as the keyboard can close it.',
+    impact:
+      'People who are blind and people with physical disabilities who rely on the keyboard, or a device that acts like one, move through a page only by moving focus. ' +
+      'When focus goes into a part of the page and cannot leave, such as an embedded player or a custom widget, everything after it is out of their reach. ' +
+      'A mouse user clicks somewhere else and never notices the trap; a keyboard user has no key that gets them out.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for a logical tab order and for scripts to work without a mouse, but said nothing about focus getting stuck. ' +
+      'WCAG 2.0 (2008) added 2.1.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), and made it one of the few that apply to every part of a page, even content the page does not rely on to meet WCAG. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '2.1.1', reason: 'Every control has to be reachable from the keyboard before leaving it matters.' },
+      { num: '2.4.3', reason: 'Once focus can leave a widget, it has to land somewhere that makes sense.' },
+      { num: '2.4.7', reason: 'People also need to see where focus is, or they cannot tell they are stuck.' },
+    ],
     fail: {
       caption: 'A hand-rolled focus trap with no way out.',
       live: {
@@ -308,10 +347,18 @@ export const G2_1: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A cookie dialog keeps focus inside it: Tab and Shift+Tab cycle between its "Accept" and "Reject" buttons, and pressing Enter on either one closes it and puts focus back on the page. Escape does nothing. Does it pass 2.1.2?',
+      answer:
+        'Holding focus inside a dialog is fine while the keyboard can still close it, and Tab and Enter, keys everyone uses, do that here. ' +
+        'Escape is the usual way out, so a tester who tries it first may think they are stuck, but 2.1.2 does not require it.',
+      verdict: 'pass',
+    },
     procedure: [
       'Start at the top of the page and press Tab repeatedly. Check that focus moves forward through every part of the page and on to the browser address bar.',
       'Press Shift+Tab from the end of the page. Check that focus moves back through every part of the page.',
-      'Open each widget that takes focus, such as a dialog, a date picker, a video player, an embedded map or an iframe. Check that Tab, Shift+Tab or Escape moves focus out of it again.',
+      'Open each widget that takes focus, such as a dialog, a date picker, a video player, an embedded map or an iframe (a frame that shows another page inside this one). Check that Tab, Shift+Tab or Escape moves focus out of it again.',
       'Where a widget needs some other key to leave, check that the page tells the person which key, before or inside the widget.',
       'Check content that loads later, such as a chat widget or an advert, the same way. A trap in a third-party embed fails the page it sits on.',
     ],
@@ -319,7 +366,7 @@ export const G2_1: readonly CriterionRecord[] = [
       {
         question: 'Is a modal dialog that keeps focus inside it a keyboard trap?',
         answer:
-          'No, as long as the person can leave it. Holding focus inside an open dialog is expected; it passes when Escape, a close button or a cancel button returns focus to the page.',
+          'No, as long as the person can leave it. A modal dialog is a box that opens over the page and blocks the rest of it until it closes, so holding focus inside it is expected; it passes when Escape, a close button or a cancel button returns focus to the page.',
       },
       {
         question: 'Do embedded players and third-party widgets count for 2.1.2?',
@@ -342,11 +389,25 @@ export const G2_1: readonly CriterionRecord[] = [
     guideline: '2.1',
     labs: ['character-shortcuts'],
     gist:
-      'Single-key shortcuts must be possible to turn off, remap, or limit to when their control has focus.',
+      'Single-key shortcuts must be possible to turn off or change, or work only while their control has focus.',
     plain:
-      'A shortcut bound to a single letter, number, or symbol must be switchable off, ' +
-      'remappable, or active only while the relevant control has focus. Speech-input users ' +
-      'trigger these constantly just by talking.',
+      'A keyboard shortcut set off by one character key, such as a letter, a number or a punctuation mark, must be possible to turn off, or to change so it needs a modifier key such as Ctrl or Alt as well, or must work only while its own control has [keyboard focus](glossary#keyboard-focus), the marker showing which control the keyboard will act on. ' +
+      'Shortcuts like these are easy to set off by mistake: one stray key press can fire one, and [voice control](glossary#voice-control) software that types out spoken words can fire several at once. ' +
+      'Shortcuts that already need Ctrl, Alt or Cmd are not covered.',
+    impact:
+      'People who use voice control, operating a computer by speaking, can set off single-character shortcuts just by talking, because some speech software sends each spoken word to the page as key presses. ' +
+      'Dictating a sentence can then star, archive or delete things they never meant to touch. ' +
+      'Keyboard users with limited dexterity who often hit keys by accident meet the same problem, and turning these shortcuts off or adding a modifier key stops it. ' +
+      'Letting people change shortcuts also helps some people with cognitive disabilities, who can set the keys they already know from other sites and apps.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked pages to offer keyboard shortcuts for important links and form controls, a request WCAG 2.0 (2008) dropped. ' +
+      'WCAG 2.1 (2018) added 2.1.4 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), so that shortcuts made of one character could no longer fire by accident. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '2.1.1', reason: 'Shortcuts are extras; every function still has to work from the keyboard.' },
+      { num: '2.5.3', reason: 'Voice control users say what they see, so a control’s name must match its label.' },
+      { num: '2.5.4', reason: 'Actions set off by moving the device need a way to turn them off too.' },
+    ],
     fail: {
       caption: 'Single-key shortcuts, always listening.',
       live: {
@@ -388,8 +449,17 @@ export const G2_1: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A webmail page deletes the open message when you press the D key, wherever focus is on the page. Its help page lists the shortcut, but no setting turns it off or changes it. Does it pass 2.1.4?',
+      answer:
+        'Listing a shortcut tells people it exists; it does not stop a stray key press or a dictated word from setting it off. ' +
+        'Add a setting that turns it off or adds Ctrl or Alt, or make D work only while the message has focus. ' +
+        'Test with focus on the page itself, not in a text field, where D just types a letter.',
+      verdict: 'fail',
+    },
     procedure: [
-      'Look for keyboard shortcuts in the page’s help, its settings and its code: search the scripts for keydown or keypress handlers that act on a single character.',
+      'Look for keyboard shortcuts in the page’s help, its settings and its code: search the scripts for keydown or keypress handlers, the code that runs when a key is pressed, that act on a single character.',
       'Click on an empty part of the page so that no field has focus. Press each letter, number, punctuation mark and symbol key in turn, and note any that does something.',
       'For each shortcut found, check that at least one of these holds: a setting turns it off, a setting changes it to include Ctrl, Alt or another modifier key, or it works only while its own control has focus.',
       'Turn on speech recognition (Voice Control on a Mac, Voice access on Windows 11) and dictate a sentence with the page open. Check that no word sets off a shortcut.',
@@ -408,7 +478,7 @@ export const G2_1: readonly CriterionRecord[] = [
       {
         question: 'Does typing a letter to jump to an option in a listbox fail 2.1.4?',
         answer:
-          'No. A listbox or a drop-down menu responds to letters only while it has focus, which is one of the ways to pass. The risk is a shortcut that listens to the whole page.',
+          'No. A listbox, a list of options to pick from, or a drop-down menu responds to letters only while it has focus, which is one of the ways to pass. The risk is a shortcut that listens to the whole page.',
       },
     ],
   },

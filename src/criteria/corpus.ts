@@ -37,6 +37,16 @@ export function criterion(num: string): CriterionRecord | undefined {
   return CORPUS.find((c) => c.num === num);
 }
 
+/** The line for a criterion number outside the corpus, named by `by` (a record's see also, Home …). */
+export const notInCorpus = (by: string, num: string) => `${by} names ${num}, which is not in the corpus`;
+
+/** A corpus record, or a throw (a build failure) saying who named a number outside the corpus. */
+export function criterionOrThrow(num: string, by: string): CriterionRecord {
+  const found = criterion(num);
+  if (!found) throw new Error(notInCorpus(by, num));
+  return found;
+}
+
 export function criteriaFor(guideline: string): readonly CriterionRecord[] {
   return CORPUS.filter((c) => c.guideline === guideline);
 }
@@ -44,6 +54,25 @@ export function criteriaFor(guideline: string): readonly CriterionRecord[] {
 /** Every criterion under one principle, in corpus order (resolved through its guideline). */
 export function criteriaInPrinciple(principle: Principle['num']): readonly CriterionRecord[] {
   return CORPUS.filter((c) => principleFor(c.guideline)?.num === principle);
+}
+
+/**
+ * What is wrong with a record's "See also", one line each: two or three entries, each another
+ * criterion in the corpus, none named twice.
+ */
+export function seeAlsoProblems(record: Pick<CriterionRecord, 'num' | 'seeAlso'>): string[] {
+  const entries = record.seeAlso;
+  const problems: string[] = [];
+  if (entries.length < 2 || entries.length > 3)
+    problems.push(`${record.num}: see also has ${entries.length} entries, not 2 or 3`);
+  const seen = new Set<string>();
+  for (const { num } of entries) {
+    if (num === record.num) problems.push(`${record.num}: see also names the record itself`);
+    else if (!criterion(num)) problems.push(notInCorpus(`${record.num}: see also`, num));
+    if (seen.has(num)) problems.push(`${record.num}: see also names ${num} twice`);
+    seen.add(num);
+  }
+  return problems;
 }
 
 /** Guidelines that have at least one authored criterion, in standard order. */

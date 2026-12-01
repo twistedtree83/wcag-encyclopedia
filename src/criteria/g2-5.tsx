@@ -351,11 +351,25 @@ export const G2_5: readonly CriterionRecord[] = [
     since: '2.1',
     guideline: '2.5',
     gist:
-      'Pinches, swipes and other path or multi-finger gestures need a single-pointer alternative.',
+      'Pinches, swipes and traced shapes need another way in: plain taps or clicks with one finger or a mouse.',
     plain:
-      'Anything driven by a multi-finger or path-based gesture — pinch, two-finger rotate, ' +
-      'swipe along a track — needs a single-pointer alternative, unless the path itself is the ' +
-      'point. A pinch-to-zoom map still needs plus and minus buttons.',
+      'Anything a page lets you do with a gesture that needs two fingers, such as a pinch, or that has to follow a path, such as a swipe or a traced shape, must also work with a single pointer: one finger, a mouse or a stylus, used with plain taps or clicks. ' +
+      'A map you pinch to zoom, for example, also needs zoom in and zoom out buttons. ' +
+      'Gestures the browser or the operating system handles are not covered, and nor is a gesture that is essential, such as signing your name.',
+    impact:
+      'Some people cannot make a gesture precisely, and some use a pointing device that works as a single pointer, such as a head pointer, an eye-gaze system or speech software that moves the mouse. ' +
+      'They cannot pinch with two fingers at all, and a swipe that has to follow a set path is hard or impossible for them. ' +
+      'When a gesture is the only way in, they cannot zoom the map or move through the carousel. ' +
+      'Buttons also help people who would never guess that a custom gesture exists.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for pages to work with any input device, but said nothing about gestures. ' +
+      'WCAG 2.1 (2018) added 2.5.1 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), in a new [guideline](glossary#guideline), 2.5 Input Modalities, for input other than the keyboard. ' +
+      'WCAG 2.2 (2023) added a note that the alternative cannot rely on dragging alone, which its new 2.5.7 covers.',
+    seeAlso: [
+      { num: '2.5.7', reason: 'Dragging is not a gesture here, and needs its own alternative.' },
+      { num: '2.5.4', reason: 'Shaking or tilting the device needs a button too, and a way to turn it off.' },
+      { num: '2.5.8', reason: 'The buttons you add have to be big enough to hit.' },
+    ],
     labs: ['pointer-gestures'],
     fail: {
       caption: 'Zooming is gesture-only.',
@@ -392,6 +406,14 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A photo carousel moves to the next photo when you swipe left. It has no buttons, but the left and right arrow keys move it too. Does it pass 2.5.1?',
+      answer:
+        'The arrow keys help keyboard users, but someone using one finger or a head pointer may have no keyboard to hand. ' +
+        'Add next and previous buttons that work with a single tap or click.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every function the page operates with a gesture: a swipe through a carousel, a pinch to zoom a map, a two-finger rotate, a shape traced on a pattern lock.',
       'Leave out the gestures the browser or the operating system provides, such as pinch to zoom the whole page. Only gestures the page itself handles count.',
@@ -424,11 +446,24 @@ export const G2_5: readonly CriterionRecord[] = [
     since: '2.1',
     guideline: '2.5',
     gist:
-      'Actions should fire when the pointer is released, so a reader can slide off a wrong target.',
+      'A control should act when the finger or mouse button is released, so a wrong press can be abandoned.',
     plain:
-      'Actions should fire on release, not on press — so someone who lands on the wrong control ' +
-      'can slide off it and nothing happens. Firing on down-press removes the chance to change ' +
-      'your mind, which matters most to people with tremors or imprecise pointing.',
+      'A button, link or other control should act when you let go of it, not the moment you press it, so someone who presses the wrong one can slide their finger or mouse pointer away and let go without anything happening. ' +
+      'An ordinary click event already works this way. ' +
+      'Acting on the press is allowed only when it can be undone, when letting go reverses it, or when it is essential, as for the keys of an on-screen piano.',
+    impact:
+      'People with movement disabilities, people who cannot see well and people with cognitive disabilities are more likely to press the wrong control by mistake. ' +
+      'When a control acts on the press, that slip cannot be taken back: the message is sent or the account deleted before they can move away. ' +
+      'Someone who does not notice that the page has changed may not know what happened, and can lose their way.',
+    history:
+      '[WCAG](glossary#wcag) 2.1 (2018) added 2.5.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), in its new [guideline](glossary#guideline) for input other than the keyboard. ' +
+      'Nothing in WCAG 1.0 or 2.0 said whether a control should act on the press or on the release. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '2.5.8', reason: 'Bigger targets mean fewer wrong presses in the first place.' },
+      { num: '3.3.4', reason: 'Payments and deletions need a check or an undo, whatever the input.' },
+      { num: '2.5.7', reason: 'Drag and drop also needs a way to work without dragging.' },
+    ],
     labs: ['pointer-cancellation'],
     fail: {
       caption: 'Deleting fires the moment the pointer goes down.',
@@ -463,10 +498,19 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A "Send" button’s code listens for pointerdown, but only to make the button look pressed. The message is sent by its click handler. Does it pass 2.5.2?',
+      answer:
+        '2.5.2 is about what runs on the press, and here the press only changes how the button looks. ' +
+        'The message goes when the click fires, on release, so sliding off the button before letting go still sends nothing. ' +
+        'A tester who finds pointerdown in the code has to check what it does before calling it a failure.',
+      verdict: 'pass',
+    },
     procedure: [
       'Press down on each button, link and control with the mouse, and hold the button down. Check that nothing happens yet.',
       'Still holding it down, move the pointer off the control and let go. Check that the action does not happen.',
-      'Search the scripts for mousedown, pointerdown and touchstart handlers. For each one that runs an action, check that the action can be undone, or that releasing reverses it, as a press-and-hold button that shows something only while held does.',
+      'Search the page’s JavaScript for code that runs on mousedown, pointerdown or touchstart, the events fired the moment a press begins. For each one that runs an action, check that the action can be undone, or that releasing reverses it, as a press-and-hold button that shows something only while held does.',
       'Drag any item that can be dragged and drop it outside every drop target. Check that it goes back to where it started.',
       'For any action left that does run on the press, check that the press is essential, as it is for an on-screen piano key.',
     ],
@@ -496,10 +540,24 @@ export const G2_5: readonly CriterionRecord[] = [
     since: '2.1',
     guideline: '2.5',
     labs: ['label-in-name'],
+    gist: 'The name a control has in its code has to contain the words shown on it, so people can say them.',
     plain:
-      'A control’s accessible name must contain the text shown on it. Voice-control users say ' +
-      'what they see — "click Send" — and if the accessible name is something else, nothing ' +
-      'happens.',
+      'A control that shows words, such as a button reading "Send" or a field with a [label](glossary#label) beside it, must have an [accessible name](glossary#accessible-name) that contains those words. ' +
+      'The accessible name is the name in the code that software reads out or listens for, and it can differ from the words on screen, for instance when aria-label sets it. ' +
+      'Keep the visible words in the name, best at the start, so that saying "click Send" finds the button.',
+    impact:
+      'People who use [voice control](glossary#voice-control), operating a computer by speaking, say the words they see on a control, such as "click Send". ' +
+      'If the control’s name in the code is "Submit form" instead, the command matches nothing, and they are left guessing at a name they cannot see. ' +
+      'People who see the screen and also hear it read aloud by a [screen reader](glossary#screen-reader) are confused when the name they hear differs from the label they see, and people with cognitive disabilities most of all.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked for each label to be tied to its form control in the code, and WCAG 2.0 (2008) asked for every control to have a name, but neither said the name must match the words on screen. ' +
+      'WCAG 2.1 (2018) added that as [success criterion](glossary#success-criterion) 2.5.3, at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '4.1.2', reason: 'Every control needs a name in the code before it can match its label.' },
+      { num: '3.3.2', reason: 'A field needs a visible label first, for voice control users to say.' },
+      { num: '2.4.6', reason: 'The words on a label also have to say what the control does.' },
+    ],
     fail: {
       caption: 'The visible text and the accessible name disagree.',
       live: {
@@ -541,9 +599,17 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A link shows the words "Read more", and its aria-label is "Annual report 2025". Does it pass 2.5.3?',
+      answer:
+        'The name in the code drops the words on screen, so saying "click Read more" finds nothing, even though a screen reader reads out a clear name. ' +
+        'Use "Read more about the annual report 2025", which keeps the visible words at the start, or put the report’s name in the visible text.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every control on the page that shows text on screen: buttons, links, and form fields with a label beside them.',
-      'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and read the name of each one.',
+      'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and read the accessible name of each one.',
       'Check that the name contains the visible text, in the same order. Differences of capital letters and punctuation do not matter.',
       'Where the name adds words, check that the visible text comes first: a button showing "Send" named "Send message" is better than one named "Message: send".',
       'Turn on speech recognition (Voice Control on a Mac, Voice access on Windows 11) and say "Click" followed by the visible text of each control. Check that it activates the right one.',
@@ -576,10 +642,22 @@ export const G2_5: readonly CriterionRecord[] = [
     gist:
       'Anything done by shaking or tilting the device needs an ordinary control too, and a way to turn the motion off.',
     plain:
-      'If moving the device does something — shake to undo, tilt to steer — there has to be a ' +
-      'normal control that does it too, and a way to switch the motion trigger off. Someone ' +
-      'whose phone is mounted to a wheelchair cannot shake it; someone with a tremor shakes it ' +
-      'constantly.',
+      'If moving the device, or moving in front of its camera, makes something happen, such as shaking a phone to undo or tilting it to scroll, a button or other control on screen must do the same thing. ' +
+      'People must also be able to turn off the response to motion, so it cannot go off by accident. ' +
+      'Motion that is essential to the task, such as a pedometer counting steps, is exempt.',
+    impact:
+      'Some people cannot shake or tilt a device, because it sits on a fixed mount, perhaps on a wheelchair, or because they cannot make the movement. ' +
+      'When motion is the only way to do something, that function is closed to them. ' +
+      'Others, such as people with tremors, move a device without meaning to, and set off actions they never wanted unless the motion can be turned off.',
+    history:
+      '[WCAG](glossary#wcag) 2.1 (2018) added 2.5.4 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), one of its additions for disabled people who use phones and tablets. ' +
+      'Nothing in WCAG 1.0 or 2.0 covered input from moving the device. ' +
+      'It reads the same in WCAG 2.2.',
+    seeAlso: [
+      { num: '2.5.1', reason: 'Pinches and swipes need a plain alternative for the same reason.' },
+      { num: '2.1.4', reason: 'Shortcuts that fire by accident need a way to turn them off too.' },
+      { num: '1.3.4', reason: 'A device on a fixed mount cannot be turned to change orientation either.' },
+    ],
     labs: ['motion-actuation'],
     fail: {
       caption: 'Shake to undo, and no other way.',
@@ -616,6 +694,14 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A notes app undoes your last change when you shake the phone. It also has an Undo button on screen, but no setting stops shaking from undoing. Does it pass 2.5.4?',
+      answer:
+        'The button covers people who cannot shake the phone, but someone with a tremor can still undo their work by accident. ' +
+        '2.5.4 asks for both, so add a setting that turns the shake off.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every function the page runs from device motion or from gestures picked up by a camera: shake to undo, tilt to scroll, wave to go to the next page.',
       'Open the page on a phone or tablet and try each movement, to confirm which functions respond.',
@@ -649,10 +735,23 @@ export const G2_5: readonly CriterionRecord[] = [
     level: 'AA',
     since: '2.2',
     guideline: '2.5',
+    gist: 'Anything done by dragging needs another way to do it, such as buttons, unless dragging is essential.',
     plain:
-      'Anything you drag needs a way to do the same thing without dragging. New in WCAG 2.2. ' +
-      'Dragging demands sustained precise pressure along a path — hard with a tremor, a head ' +
-      'pointer, or a switch.',
+      'Anything a page lets you do by dragging, such as reordering a list, moving a card or setting a slider, must also work with a single pointer and no drag: one finger, a mouse or a stylus, used with taps or clicks, such as up and down buttons or a click on the slider’s track. ' +
+      'Dragging can stay for the people who like it. ' +
+      'Dragging that is essential is exempt, and so is dragging the browser provides and the page leaves alone, such as its own scrollbars.',
+    impact:
+      'Dragging means pressing, holding and moving a pointer all at once, and some people with movement disabilities cannot do that accurately. ' +
+      'Others use a trackball, a head pointer, an eye-gaze system or speech software that moves the mouse, and with these a drag is slow and easy to get wrong. ' +
+      'When dragging is the only way, they cannot reorder the list or move the card at all.',
+    history:
+      '[WCAG](glossary#wcag) 2.1 (2018) added 2.5.1 Pointer Gestures, which asks for an alternative to pinches and swipes but leaves dragging out. ' +
+      'WCAG 2.2 (2023) filled that gap with 2.5.7 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level).',
+    seeAlso: [
+      { num: '2.5.1', reason: 'Pinches and swipes need the same kind of alternative.' },
+      { num: '2.1.1', reason: 'Dragging also has to work from the keyboard, which is checked separately.' },
+      { num: '2.5.8', reason: 'The buttons that replace a drag have to be big enough to hit.' },
+    ],
     labs: ['dragging-movements'],
     fail: {
       caption: 'Reordering works by drag and drop only.',
@@ -691,6 +790,14 @@ export const G2_5: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A price slider’s thumb can be dragged, and clicking anywhere on its track moves the thumb to that point. Does it pass 2.5.7?',
+      answer:
+        'A single click on the track sets any value the drag can, so nobody has to hold and move the pointer. ' +
+        'Whether the arrow keys move it is a separate question, for 2.1.1 Keyboard.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every function the page operates by dragging: sliders, sortable lists, kanban cards, map panning, file drop zones, image croppers.',
       'Leave out dragging the browser provides, such as its own scrollbars and touch scrolling. Content that builds its own scrolling is not left out.',
@@ -725,11 +832,23 @@ export const G2_5: readonly CriterionRecord[] = [
     demos: ['targets-2-5-8'],
     labs: ['target-size'],
     gist:
-      'Targets need to be at least 24 by 24 CSS pixels, or spaced so a 24px circle on each overlaps none.',
+      'Buttons, links and icons you tap or click need at least 24 by 24 CSS pixels, or space around them.',
     plain:
-      'Targets need to be at least 24 by 24 CSS pixels, or spaced so that a 24px circle centred ' +
-      'on each does not overlap its neighbours. New in WCAG 2.2. Inline links in a sentence are ' +
-      'exempt.',
+      'Anything you click or tap, such as a button, an icon or a link, needs a target, the area that responds, of at least 24 by 24 CSS pixels, the units a page is laid out in. ' +
+      'A smaller target passes if a circle 24 pixels across, centred on it, touches no other target and no other small target’s circle. ' +
+      'Links inside a sentence are exempt, and so are a few other cases, such as a control the browser draws and the page leaves alone.',
+    impact:
+      'People with hand tremors, spasticity or other conditions that make fine movement hard often hit the wrong control when targets are small and close together. ' +
+      'A slip can do something they never meant to, such as delete a message instead of replying to it. ' +
+      'Anyone using a phone with one hand, on a shaking bus, or with large fingers meets the same problem, and size or space helps them too.',
+    history:
+      '[WCAG](glossary#wcag) 2.1 (2018) added 2.5.5 Target Size, asking for targets of 44 by 44 CSS pixels, but only at Level AAA. ' +
+      'WCAG 2.2 (2023) added 2.5.8 as a new [success criterion](glossary#success-criterion), at Level AA, with a smaller minimum of 24 pixels or enough space around the target, and renamed 2.5.5 Target Size (Enhanced). ' +
+      'W3C’s working group chose 24 pixels after reviewing the targets on busy websites, judging the sizes advised for touchscreens too large to require of every pointer.',
+    seeAlso: [
+      { num: '2.5.2', reason: 'When a press does land on the wrong target, people need a way to back out.' },
+      { num: '1.4.11', reason: 'A target people can hit also has to be seen: its edges need 3:1 contrast.' },
+    ],
     fail: {
       caption: 'Sixteen-pixel icons, packed edge to edge.',
       live: { Example: PackedToolbar, keys: TAP_KEYS, instruments: TAP_INSTRUMENTS },
@@ -779,6 +898,14 @@ export const G2_5: readonly CriterionRecord[] = [
         '24px is the floor, not the goal. Platform guidance asks for 44–48px, which is what ' +
         'this page uses for its own controls.',
     },
+    quickCheck: {
+      question:
+        'A toolbar has three icon buttons, each 20 by 20 CSS pixels, in a row with 8 pixels between them and nothing else nearby. Does it pass 2.5.8?',
+      answer:
+        'They are under 24 pixels, but their centres are 28 pixels apart, so a circle 24 pixels across on each one touches no other button or circle. ' +
+        'A tool that measures only width and height will flag them, so check the spacing as well before calling them a failure.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every target on the page that a pointer can activate: buttons, links outside sentences, icons, checkboxes, the close button of a dialog.',
       'Open your browser’s developer tools (Chrome, Edge or Firefox) and inspect each small target. Read its width and height in CSS pixels from the box model.',
@@ -800,7 +927,7 @@ export const G2_5: readonly CriterionRecord[] = [
       {
         question: 'Is 24 pixels the size to design for?',
         answer:
-          'No, it is the minimum. 2.5.5 Target Size (Enhanced), at Level AAA, asks for 44 by 44 CSS pixels, and that is the better aim for the controls people use most.',
+          'No, it is the minimum. 2.5.5 Target Size (Enhanced), at [Level AAA](glossary#level), the highest level, asks for 44 by 44 CSS pixels, and that is the better aim for the controls people use most.',
       },
     ],
   },

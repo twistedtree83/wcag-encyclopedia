@@ -37,8 +37,12 @@ data-integrity test asserts the exact set.
 **Criterion record** — the typed data for one criterion. The unit of authoring. Shape:
 
 ```
-{ num, name, level, guideline, since, plain, gist?, fail, pass, procedure, questions, diff?, demo?, labs? }
+{ num, name, level, guideline, since, plain, gist?, impact, history, seeAlso, quickCheck, fail, pass, procedure, questions, diff?, demo?, labs? }
 ```
+
+`impact`, `history`, `seeAlso` (`{ num, reason }` × 2–3) and `quickCheck`
+(`{ question, answer, verdict: 'pass' | 'fail' }`) are required on every record. The link that
+ends "Where it came from" is built from `understanding` in `src/criteria/manifest.ts`.
 
 **Since** — the WCAG version that introduced a criterion: `2.0`, `2.1` or `2.2`. Six criteria in
 the corpus are new in 2.2.
@@ -50,6 +54,22 @@ text copied across.
 description in search results, and only on records whose restatement opens with a sentence too
 long to share that description with the fail caption, or one that shares a phrase of four words
 with another criterion's description. Original prose, like the restatement.
+
+**Impact** (`impact`) — why a criterion matters: the people it helps, named concretely, and what
+happens to them when it fails. On the page it is headed "Why it matters" and sits under the
+restatement. Original prose, checked against the criterion's W3C Understanding page.
+
+**History** (`history`) — where a criterion came from: the WCAG version and year that added it,
+what came before it, and any change in meaning since. On the page it is headed "Where it came
+from" and ends with a link to the criterion's W3C Understanding page. One sentence is enough
+when that is all there is.
+
+**See also** — the two or three criteria a record names as related, each with a one-sentence
+reason to read it next, shown as index cards at the foot of the criterion page.
+
+**Quick check** — one "Does this pass?" question on a criterion page, built on its fail or pass
+example, whose written answer is announced when the reader chooses. Never scored or remembered.
+The page states the verdict as a word and a glyph ("Passes 1.4.3"); `answer` gives the reason.
 
 **Test procedure** (`procedure`) — the ordered steps a reader follows to check their own
 interface against a criterion. On the page it is headed "How to test". Not the site's own tests.
@@ -173,8 +193,17 @@ Silent, so audio description appears as on-screen cues. Not a video file.
 **Criterion page** — the page for one criterion: its restatement, facts, fail and pass
 examples, and any diff, demo or lab. The unit people link to.
 
+**Learning path** — the one curated order of six criteria a newcomer starts with, shown as
+"Start here" on Home. Each criterion page on it names its step and the next one. It is not
+saved anywhere; the step comes from the page.
+
+**Glossary** — `/glossary/`, the page defining the words a newcomer meets, one **glossary
+entry** (a term and one or two plain sentences) each. A page links a term's first use to its
+entry, marked by hand in a criterion record's prose as `[words](glossary#id)`. Not this file, which is the project's vocabulary, not the reader's.
+
 **Index card** — the short linked summary of a criterion (number, name, level, the "fails when"
-line) used in the index and in "Also in this guideline" lists. It leads to the criterion page.
+line) used in the index, on Home and in a criterion page's see-also. With a see-also reason
+it says why to read the criterion in place of the "fails when" line. It leads to the criterion page.
 
 **Post** — a dated article in the blog on a subject no single criterion page covers: a topic
 that spans criteria, a change between WCAG versions, the law, or a way of testing. It links to

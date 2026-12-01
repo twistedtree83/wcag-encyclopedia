@@ -438,10 +438,24 @@ export const G3_3: readonly CriterionRecord[] = [
     guideline: '3.3',
     demos: ['errors-3-3-1'],
     labs: ['form-errors'],
+    gist: 'When a form finds a mistake, it must say in text which field is wrong and what the problem is.',
     plain:
-      'When input is rejected, say so in text, and say which field. A red outline is not an ' +
-      'error message — it is invisible to a screen reader and to anyone who cannot distinguish ' +
-      'the colour.',
+      'When a form finds a mistake in what someone entered, it must say so in text, name the field that is wrong and describe the problem. ' +
+      'A red border or an icon can add to that message but cannot be all of it, because some people cannot see the colour, and a [screen reader](glossary#screen-reader), software that reads the page aloud, does not pass it on. ' +
+      'This covers mistakes the form detects itself, such as a required field left empty or an email address with no domain.',
+    impact:
+      'People who are blind, have low vision or have a colour vision deficiency may never notice a red outline, so a form that marks errors only in colour seems to reject them for no reason. ' +
+      'People with cognitive, language and learning disabilities can find it hard to work out why a form failed unless the message names the field and the problem. ' +
+      'Without that, they are left to guess which field to change and send the form again.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for errors in forms. ' +
+      'WCAG 2.0 (2008) added 3.3.1 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level). ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '3.3.3', reason: 'Naming the error is the first step; the next is saying how to fix it.' },
+      { num: '1.4.1', reason: 'A red outline on its own fails anywhere colour carries the meaning.' },
+      { num: '4.1.3', reason: 'A message that appears without moving focus still has to be announced.' },
+    ],
     fail: {
       caption: 'A colour and a generic banner.',
       live: { Example: RejectedForm, keys: ERROR_KEYS, instruments: ['announcement-log'] },
@@ -500,6 +514,14 @@ export const G3_3: readonly CriterionRecord[] = [
         'aria-invalid states that something is wrong; aria-describedby says what. Neither is ' +
         'sufficient on its own.',
     },
+    quickCheck: {
+      question:
+        'A sign-up form is sent with Email left empty. The field gets a red border, and the text "Enter your email address" appears just below it. Does it pass 3.3.1?',
+      answer:
+        'The message is text, sits by the field it is about and says what is missing, so the red border is not doing the work alone. ' +
+        'A screen reader may say nothing until you reach the message; tying it to the field with aria-describedby is worth doing, but the text alone meets 3.3.1.',
+      verdict: 'pass',
+    },
     procedure: [
       'Find every form on the page and submit each one with every field left empty.',
       'Check that each required field you left empty is named in a text message, and that the message says what is missing.',
@@ -533,11 +555,25 @@ export const G3_3: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '3.3',
     labs: ['form-labels'],
-    gist: 'Fields need labels, and any required format must be stated before the reader types.',
+    gist: 'Form fields need labels, and any format they expect must be stated up front.',
     plain:
-      'Fields need labels, and any format requirement has to be stated before the reader types ' +
-      'rather than after they get it wrong. A placeholder is not a label: it disappears the ' +
-      'moment focus arrives, exactly when it is needed.',
+      'Every form field needs a [label](glossary#label) or instructions that tell everyone what to enter, not only people who hear the page through a [screen reader](glossary#screen-reader). ' +
+      'Any format the field expects, such as a date as DD/MM/YYYY, must be given when the reader reaches the field, not only in an error after they get it wrong. ' +
+      'Placeholder text inside the field is not enough on its own, because it disappears as soon as they start typing.',
+    impact:
+      'Clear labels and instructions help everyone fill in a form, and people with cognitive, language and learning disabilities most of all. ' +
+      'Without them, people guess what a field wants, send the form with answers missing or in the wrong format, and meet errors they had no way to avoid. ' +
+      'A visible label also gives people who use [voice control](glossary#voice-control) a name to say, such as “click Email”.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) asked only for each label to be tied to its form field in the code, a request WCAG 2.0 moved to 1.3.1 and 4.1.2. ' +
+      'WCAG 2.0 (2008) added 3.3.2 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), asking for labels or instructions that tell people what to enter. ' +
+      'It reads the same in WCAG 2.1 and 2.2. ' +
+      'W3C’s guidance, updated in November 2026, makes clear that a label can appear when the field gets focus, as long as it is there whenever someone needs it.',
+    seeAlso: [
+      { num: '1.3.1', reason: 'A visible label also has to be tied to its field in the code.' },
+      { num: '3.3.1', reason: 'When input goes wrong anyway, the error has to say what and where.' },
+      { num: '2.5.3', reason: 'Voice control users say the visible label, so the code name must match it.' },
+    ],
     fail: {
       caption: 'Placeholders standing in for labels.',
       live: { Example: PlaceholderFields, keys: LABEL_KEYS, instruments: ['announcement-log'] },
@@ -578,9 +614,17 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A password field has a visible label, "Password". Only after a rejected attempt does an error say it needs 12 characters. Does it pass 3.3.2?',
+      answer:
+        'The label is there, but the length the field needs appears only after the reader gets it wrong. ' +
+        'Put "At least 12 characters" next to the label, before anyone types.',
+      verdict: 'fail',
+    },
     procedure: [
       'List every text field, checkbox, radio group and select menu on the page.',
-      'Check that each one has a visible label or instruction that is still there while you type. A placeholder that disappears does not count on its own.',
+      'Check that each one has a label or instruction shown on screen that stays available while you type. A placeholder that disappears does not count on its own.',
       'Look for fields that only accept certain input, such as a date format, a minimum password length or a required answer. Check that what they accept is stated before the field, not only in an error after you get it wrong.',
       'Check that each group of radio buttons or checkboxes has a label for the group, such as a question above the options, as well as a label for each option.',
     ],
@@ -593,7 +637,7 @@ export const G3_3: readonly CriterionRecord[] = [
       {
         question: 'Is aria-label enough to pass 3.3.2?',
         answer:
-          'No. aria-label gives a screen reader a name, but 3.3.2 is about labels everyone can see. A field can pass 4.1.2 Name, Role, Value and still fail 3.3.2.',
+          'No. The [ARIA](glossary#aria) attribute aria-label gives a screen reader a name, but 3.3.2 asks for labels or instructions presented to everyone, and most readers never hear that name. A field can pass 4.1.2 Name, Role, Value and still fail 3.3.2.',
       },
       {
         question: 'Does every field need instructions under 3.3.2?',
@@ -610,9 +654,24 @@ export const G3_3: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '3.3',
     labs: ['error-suggestion'],
+    gist: 'When a form knows how to put a mistake right, its error message must say how.',
     plain:
-      'When you know what is wrong and you know how to fix it, say so. Naming the problem is ' +
-      'Level A; suggesting the correction is this.',
+      'When a form finds a mistake and knows how it could be put right, the error message must say how. ' +
+      '"Invalid date" only names a problem, while "Enter the date as day, month, year, for example 27 3 1995" tells people what to type. ' +
+      'The one exception is a suggestion that would weaken security or defeat the purpose of the content, such as a hint after a wrong password or a wrong answer in a test.',
+    impact:
+      'People with cognitive or learning disabilities can know that a field is wrong and still not work out how to correct it, and people who are blind or have low vision may not be able to tell exactly what the form expects. ' +
+      'Without a suggestion they guess, send the form again and fail again, and some give up on it altogether. ' +
+      'People with physical disabilities that make typing slow gain too, because a clear suggestion means fewer attempts.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for errors in forms. ' +
+      'WCAG 2.0 (2008) added 3.3.3 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), one step on from 3.3.1, which asks only that the error be named. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '3.3.1', reason: 'The error has to name the field before a suggestion can help.' },
+      { num: '3.3.2', reason: 'Stating the format before anyone types stops many of these errors.' },
+      { num: '3.3.4', reason: 'For orders and payments, people also need a chance to check first.' },
+    ],
     fail: {
       caption: 'The error names the field and stops there.',
       live: { Example: VagueDateForm, keys: SUGGESTION_KEYS, instruments: ['announcement-log'] },
@@ -648,11 +707,19 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A postcode field rejects "sw1a1aa" with "Postcode not recognised". The form accepts "SW1A 1AA", in capitals with a space. Does it pass 3.3.3?',
+      answer:
+        'The form knows the format it wants but does not say it, so the reader has to guess why a real postcode failed. ' +
+        'Say "Enter the postcode in capitals with a space, such as SW1A 1AA", or better, accept it either way.',
+      verdict: 'fail',
+    },
     procedure: [
       'Submit each form with an invalid value in each field, such as 31/02/2025 in a date field or an email address with no @.',
       'Read each error message. Where the form knows what a valid value looks like, check that the message says how to fix it, such as "Enter the date as DD/MM/YYYY".',
       'Try a value close to one the form accepts, such as a misspelt month or a country that is not on its list. Check that the message suggests an accepted value or lists them.',
-      'Turn on a screen reader (NVDA on Windows, VoiceOver on a Mac) and check that you can reach each suggestion in text, not only see it.',
+      'Turn on a [screen reader](glossary#screen-reader), software that reads the page aloud, such as NVDA on Windows or VoiceOver on a Mac, and check that you can reach each suggestion in text, not only see it.',
       'For any error that gives no suggestion, check that one would weaken security or defeat the purpose of the form, such as a wrong password or a wrong answer in a test.',
     ],
     questions: [
@@ -682,11 +749,24 @@ export const G3_3: readonly CriterionRecord[] = [
     guideline: '3.3',
     labs: ['error-prevention'],
     gist:
-      'Legal, financial and destructive actions need a way out: reversal, a check, or a confirmation step.',
+      'Payments, legal agreements and deletions need an undo, a check, or a step to review and confirm.',
     plain:
-      'For anything legally binding, financial, or destructive, give the reader a way out: make ' +
-      'it reversible, check the input and let them correct it, or offer a confirmation step ' +
-      'they must actively take.',
+      'When a form makes a legal commitment or a payment, changes or deletes data people keep on the site, or sends answers in a test, people need a way to catch a mistake. ' +
+      'At least one of these must hold: the submission can be undone, the form checks what was entered and lets people correct it, or they can review and confirm everything before it is final. ' +
+      'A single click that buys, signs or deletes with no way back fails.',
+    impact:
+      'People with disabilities may be more likely to make a mistake, and less likely to notice it before it is too late. ' +
+      'People with reading disabilities may swap numbers and letters and book a flight for the wrong day, and people with physical disabilities may press a key by mistake and send an order they meant to change. ' +
+      'When the action cannot be undone, that one mistake can cost them money or data they cannot get back.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999) had no checkpoint for this. ' +
+      'WCAG 2.0 (2008) added 3.3.4 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), together with 3.3.6 at Level AAA, which asks the same of every form. ' +
+      'It reads the same in WCAG 2.1 and 2.2.',
+    seeAlso: [
+      { num: '3.3.1', reason: 'When the check finds a mistake, the message must say what and where.' },
+      { num: '2.5.8', reason: 'Small buttons close together make the slip this guards against likelier.' },
+      { num: '3.3.3', reason: 'A check that finds a mistake should also say how to put it right.' },
+    ],
     fail: {
       caption: 'One irreversible click.',
       live: { Example: InstantDelete, keys: PREVENTION_KEYS, instruments: ['announcement-log'] },
@@ -722,6 +802,14 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'The last step of a checkout lists the items, the delivery address and the total, each with a Change link, above a "Pay £42" button. Once paid, the order cannot be cancelled. Does it pass 3.3.4?',
+      answer:
+        'People can check everything and change it before the payment is final, and a review step is one of the three ways to pass. ' +
+        '3.3.4 does not also ask for an undo.',
+      verdict: 'pass',
+    },
     procedure: [
       'List every step that creates a legal commitment or a payment, changes or deletes data the user controls, or sends test answers: a checkout, a signed agreement, closing an account, deleting a file, submitting an exam.',
       'Go through each one with test data and stop before the final submit.',
@@ -738,7 +826,7 @@ export const G3_3: readonly CriterionRecord[] = [
       {
         question: 'Is a confirmation checkbox enough for 3.3.4?',
         answer:
-          'Yes. A checkbox such as "I have checked my order" next to the submit button is one of the W3C’s sufficient techniques. It gives the reader a step to take before the action is final.',
+          'Yes. A checkbox such as "I have checked my order" next to the submit button is one of the ways W3C lists to pass. It gives the reader a step to take before the action is final.',
       },
       {
         question: 'Does 3.3.4 need an undo, a check and a confirmation step?',
@@ -756,9 +844,20 @@ export const G3_3: readonly CriterionRecord[] = [
     guideline: '3.3',
     labs: ['redundant-entry'],
     plain:
-      'Do not ask for the same information twice in one process. Either carry it forward or ' +
-      'offer it for selection. New in WCAG 2.2. Re-entry is a memory and dexterity tax, and it ' +
-      'is a pure one — the site already has the answer.',
+      'In a process with several steps, such as a checkout, people must not be asked again for something they have already given. ' +
+      'Fill it in for them, or let them select it, such as with a "Same as delivery address" box. ' +
+      'Asking again is allowed only for security, such as confirming a new password, when the earlier answer is no longer valid, or when remembering is the point, as in a memory game.',
+    impact:
+      'Some people with cognitive disabilities find it hard to remember what they entered a few steps earlier, and having to recall it tires them until they give up or enter it wrongly. ' +
+      'People with physical disabilities who type with a switch, a single button that steps through the keys, or with [voice control](glossary#voice-control), which types what they say, find every extra field slow and tiring. ' +
+      'Offering the answer back spares both the work.',
+    history:
+      '[WCAG](glossary#wcag) 1.0 (1999), 2.0 and 2.1 had nothing like it. ' +
+      'WCAG 2.2 (2023) added 3.3.7 as a new [success criterion](glossary#success-criterion), at [Level A](glossary#level), among its additions for people with cognitive or learning disabilities.',
+    seeAlso: [
+      { num: '1.3.5', reason: 'Fields marked with their purpose let the browser fill them in too.' },
+      { num: '3.3.8', reason: 'Signing in is the other place WCAG 2.2 stopped forms testing memory.' },
+    ],
     fail: {
       caption: 'The address is typed twice.',
       live: { Example: RetypedBilling, keys: REENTRY_KEYS, instruments: ['announcement-log'] },
@@ -796,6 +895,15 @@ export const G3_3: readonly CriterionRecord[] = [
         </>
       ),
     },
+    quickCheck: {
+      question:
+        'A returns form asks for your order number on step 1. Step 3 asks for it again, in an empty field, to print on the returns label. Does it pass 3.3.7?',
+      answer:
+        'The site already has the order number from step 1, and none of the exceptions apply, so it has to fill it in or offer it. ' +
+        'A tester whose browser offers the number from autofill may think it is fine, but autofill does not count. ' +
+        'Fill the field with the number from step 1.',
+      verdict: 'fail',
+    },
     procedure: [
       'Go through each process on the site that takes more than one step, such as a checkout, a sign-up or an application form, from start to finish.',
       'Note every piece of information you enter, and look for any later step that asks for it again.',
@@ -807,7 +915,7 @@ export const G3_3: readonly CriterionRecord[] = [
       {
         question: 'Does browser autofill meet 3.3.7?',
         answer:
-          'No. The site has to offer the information itself. Autofill depends on the browser and its settings, so it does not count here, although it does count towards 3.3.8 Accessible Authentication (Minimum).',
+          'No. The site has to offer the information itself. Autofill, where the browser fills in details it saved earlier, depends on the browser and its settings, so it does not count here, although it does count towards 3.3.8 Accessible Authentication (Minimum).',
       },
       {
         question: 'Does 3.3.7 require remembering details between visits?',
@@ -832,10 +940,22 @@ export const G3_3: readonly CriterionRecord[] = [
     gist:
       'Signing in must not rest on a memory or puzzle test unless there is an alternative or help.',
     plain:
-      'Signing in must not depend on a cognitive function test — remembering a password, ' +
-      'transcribing a code, solving a puzzle — unless there is an alternative, a mechanism to ' +
-      'help, or the test is recognising an object or a photo you provided. New in WCAG 2.2, and ' +
-      'this is the one that outlaws blocking paste into password fields.',
+      'Signing in must not depend on a test of memory or thinking, such as recalling a password, copying a code by hand or solving a puzzle, unless there is another way in or help to pass it. ' +
+      'Letting people paste, and letting a password manager fill in the password, counts as that help, so a site that blocks paste fails. ' +
+      'A test that asks people to recognise objects, or to pick a photo they gave the site, is allowed.',
+    impact:
+      'Some people with cognitive disabilities cannot memorise a password, solve a puzzle or retype a one-time code, and people with dyslexia or dyscalculia can find it hard to copy letters and numbers correctly. ' +
+      'When signing in rests on one of those tasks, they are shut out of their own account. ' +
+      'Password managers and pasting do the remembering and copying for them, as long as the site allows both.',
+    history:
+      '[WCAG](glossary#wcag) 2.0 (2008) asked only, in 1.1.1, that a CAPTCHA puzzle be described in text and offered in more than one form, such as a picture and a sound. ' +
+      'WCAG 2.2 (2023) added 3.3.8 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), so that signing in no longer tests memory. ' +
+      'It added 3.3.9 Accessible Authentication (Enhanced) at Level AAA too, which drops the exceptions for recognising objects and for content the person gave the site.',
+    seeAlso: [
+      { num: '3.3.7', reason: 'Later steps of a form must not make people remember answers either.' },
+      { num: '1.3.5', reason: 'Marking the username field’s purpose helps password managers fill it.' },
+      { num: '1.1.1', reason: 'A CAPTCHA image still needs a text alternative saying what it is.' },
+    ],
     fail: {
       caption: 'A puzzle, and paste disabled.',
       live: { Example: PuzzleSignIn, keys: SIGNIN_KEYS, instruments: ['announcement-log'] },
@@ -884,12 +1004,21 @@ export const G3_3: readonly CriterionRecord[] = [
         'Deleting this line is a net security gain too — blocking paste pushes people towards ' +
         'passwords short enough to type from memory.',
     },
+    quickCheck: {
+      question:
+        'A bank’s sign-in asks for the 2nd, 5th and 8th characters of your password, each in a box of its own. There is no other way to sign in. Does it pass 3.3.8?',
+      answer:
+        'A password manager cannot fill the boxes, and a pasted password does not fit them, so people have to recall the password and count through it in their head. ' +
+        'That is a memory test with no help. ' +
+        'Ask for the whole password with paste allowed, or offer another way in, such as a passkey.',
+      verdict: 'fail',
+    },
     procedure: [
-      'Find every way to sign in, including any extra step such as a one-time code, a security question or a CAPTCHA, and any request to sign in again before a sensitive action.',
+      'Find every way to sign in, including any extra step such as a one-time code, a security question or a CAPTCHA (a puzzle that checks you are a person), and any request to sign in again before a sensitive action.',
       'Paste a password from the clipboard into the password field. Check that the paste works and that a password manager can fill the field.',
       'If the site sends a one-time code, check that you can paste it or that it fills in by itself, rather than having to type it from another screen.',
       'For each puzzle or CAPTCHA, check that there is another way through with no puzzle, or that the test only asks you to recognise objects or pick content you gave the site yourself.',
-      'Open your browser’s DevTools and inspect the sign-in fields. Check that they have labels and autocomplete="username" and autocomplete="current-password", so password managers recognise them.',
+      'Right-click each sign-in field and choose Inspect to open your browser’s developer tools. Check that they have labels and autocomplete="username" and autocomplete="current-password", so password managers recognise them.',
     ],
     questions: [
       {

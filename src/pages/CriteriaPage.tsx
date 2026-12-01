@@ -6,6 +6,7 @@ import { PRINCIPLES } from '../criteria/structure';
 import { CriteriaResults } from '../components/CriteriaResults';
 import { Filters } from '../components/Filters';
 import { Marker } from '../components/Tags';
+import { Terms } from '../components/Terms';
 
 /**
  * The All criteria page (design guide 9.3): the page head with the split by principle, then
@@ -37,12 +38,11 @@ export function CriteriaPage() {
     <>
       <section className="ph ph2" aria-labelledby="criteria-title">
         <div>
-          <p className="eyebrow">WCAG 2.2 · Levels A and AA</p>
+          <p className="eyebrow">The index</p>
           <h1 id="criteria-title">All {CORPUS.length} criteria</h1>
           <p className="lede">
-            These are the WCAG 2.2 success criteria at Levels A and AA: the testable checks a web
-            page has to pass. Each one in a sentence, with the way it most often goes wrong. Open any criterion to
-            see it broken and then fixed.
+            <Terms text="[WCAG](glossary#wcag), the Web Content Accessibility Guidelines, is the standard that says what an accessible web page has to do. Its requirements are [success criteria](glossary#success-criterion), the testable checks a web page has to pass, and each has a [level](glossary#level): Level A is the minimum and Level AA adds more." />{' '}
+            {`These are all ${CORPUS.length} at Levels A and AA in WCAG 2.2, the ones most laws and audits ask for. Each card says in a sentence what one asks and how it most often goes wrong. Open any criterion to see it broken and then fixed.`}
           </p>
         </div>
         <Split />
@@ -62,6 +62,9 @@ function Split() {
   return (
     <div>
       <h2 className="split-title">How they split by principle</h2>
+      <p className="split-note">
+        <Terms text="WCAG sorts its criteria under four [principles](glossary#principle), the four things a page has to be for everyone to use it." />
+      </p>
       <ul className="split">
         {PRINCIPLES.map((p) => {
           const n = criteriaInPrinciple(p.num).length;

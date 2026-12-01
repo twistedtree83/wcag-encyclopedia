@@ -43,6 +43,15 @@ describe('the Colour check page', () => {
     ]);
   });
 
+  it('shows the three contrast thresholds under what the numbers mean, 1.4.6 labelled AAA and never linked', () => {
+    const t = text(main(pageAt(PATHS.colourCheck).html));
+    const at = t.indexOf('What the numbers mean');
+    const thresholds = t.slice(at, t.indexOf('What a ratio can’t tell you'));
+    for (const ratio of ['4.5 : 1', '7 : 1', '3 : 1']) expect(thresholds).toContain(ratio);
+    expect(thresholds).toContain('1.4.6 · Level AAA, not in the index');
+    expect(thresholds).not.toMatch(/contrast rules/i);
+  });
+
   it('marks Colour check as the current nav item', () => {
     const { html } = pageAt(PATHS.colourCheck);
     expect(html).toMatch(/<a href="\.\/"[^>]*aria-current="page"[^>]*>Colour check<\/a>/);
@@ -96,7 +105,7 @@ describe('the Colour check page', () => {
 
   it('names 1.4.3 and 1.4.11 as its criteria, and 1.4.6 only as the AAA result', () => {
     const eyebrow = /<p class="eyebrow">(.*?)<\/p>/.exec(main(pageAt(PATHS.colourCheck).html))![1]!;
-    expect(text(eyebrow)).toBe('Tool · Success criteria 1.4.3 and 1.4.11, plus the AAA result for 1.4.6');
+    expect(text(eyebrow)).toBe('Tool · Criteria 1.4.3 and 1.4.11, plus the AAA result for 1.4.6');
   });
 });
 

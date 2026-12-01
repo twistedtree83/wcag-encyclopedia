@@ -6,9 +6,11 @@ import {
   criteriaFor,
   criteriaInPrinciple,
   populatedGuidelines,
+  seeAlsoProblems,
 } from '../src/criteria/corpus';
-import { EXPECTED, EXPECTED_TOTAL, expectedFor } from '../src/criteria/manifest';
-import { GUIDELINES, PRINCIPLES, guidelineFor } from '../src/criteria/structure';
+import { glossaryLinkProblems, unlinkedTermProblems } from '../src/glossary/terms';
+import { EXPECTED, EXPECTED_TOTAL, expectedFor, understandingUrl } from '../src/criteria/manifest';
+import { GUIDELINES, LEARNING_PATH, PRINCIPLES, guidelineFor } from '../src/criteria/structure';
 import {
   flagshipCriteria,
   LABS,
@@ -59,6 +61,30 @@ describe('the WCAG 2.2 manifest', () => {
     for (const entry of EXPECTED) {
       expect(guidelineFor(entry.guideline), entry.num).toBeDefined();
     }
+  });
+});
+
+describe('the Understanding pages', () => {
+  // The link that ends "Where it came from" is data, never typed into prose (#100).
+  it('gives each criterion its WCAG 2.2 Understanding page', () => {
+    expect(understandingUrl('1.1.1')).toBe('https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html');
+    expect(understandingUrl('1.4.3')).toBe('https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html');
+    expect(understandingUrl('3.3.4')).toBe(
+      'https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html',
+    );
+    expect(understandingUrl('2.4.11')).toBe(
+      'https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html',
+    );
+  });
+
+  it('has a distinct page for all 55', () => {
+    const urls = EXPECTED.map((e) => understandingUrl(e.num));
+    expect(new Set(urls).size).toBe(EXPECTED_TOTAL);
+    for (const url of urls) expect(url).toMatch(/^https:\/\/www\.w3\.org\/WAI\/WCAG22\/Understanding\/[a-z-]+\.html$/);
+  });
+
+  it('throws on a number outside the corpus', () => {
+    expect(() => understandingUrl('9.9.9')).toThrow(/9\.9\.9/);
   });
 });
 
@@ -151,6 +177,23 @@ describe('every authored criterion record', () => {
       expect(record.guideline).toBe(num.split('.').slice(0, 2).join('.'));
     },
   );
+
+  // Every record was rewritten for the newcomer (#98): each says who it helps, where it came
+  // from and what to read next.
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s has an impact, a history and see also', (_num, record) => {
+    expect(record.impact.trim()).not.toBe('');
+    expect(record.history.trim()).not.toBe('');
+    expect(seeAlsoProblems(record)).toEqual([]);
+  });
+
+  // Every record carries a quick check (#120) that asks about its own criterion and answers it.
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s has a quick check that asks about its own criterion', (num, record) => {
+    const check = record.quickCheck;
+    expect(check, `${num} has no quick check`).toBeDefined();
+    expect(check.question).toMatch(new RegExp(`Does it pass ${num.replace(/\./g, '\\.')}\\?$`));
+    expect(check.answer.trim()).not.toBe('');
+    expect(['pass', 'fail']).toContain(check.verdict);
+  });
 
   it('numbers every record uniquely', () => {
     const nums = CORPUS.map((c) => c.num);
@@ -462,6 +505,150 @@ describe('live-example references', () => {
         expect(unresolvedInstruments(live.instruments), 'unknown instruments').toEqual([]);
         expect(live.instruments.length, 'a stage with no instrument').toBeGreaterThan(0);
       }
+    },
+  );
+});
+
+/**
+ * The learning path (CONTEXT.md): the one order of six criteria a newcomer starts with. Each
+ * must be in the corpus, once, so no step links nowhere.
+ */
+describe('the learning path', () => {
+  const nums = LEARNING_PATH.map((s) => s.num);
+
+  it('holds six distinct corpus criteria in the agreed teaching order', () => {
+    expect(nums).toEqual(['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2']);
+    expect(new Set(nums).size).toBe(nums.length);
+    expect(nums.filter((num) => !criterion(num))).toEqual([]);
+  });
+});
+
+describe('see also', () => {
+  // Two or three criteria a record names as related, each with a reason (CONTEXT.md, #100).
+  const base = criterion('1.1.1')!;
+  const reason = 'A reason to read it next.';
+  const withSeeAlso = (nums: string[]) => ({ ...base, seeAlso: nums.map((num) => ({ num, reason })) });
+
+  it('passes two or three criteria from the corpus', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.2']))).toEqual([]);
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.2', '2.5.3']))).toEqual([]);
+  });
+
+  it('fails a criterion outside the corpus', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.1']))).toEqual([expect.stringMatching(/4\.1\.1/)]);
+  });
+
+  it('fails the record naming itself', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '1.1.1']))).toEqual([expect.stringMatching(/itself/)]);
+  });
+
+  it('fails fewer than two entries or more than three', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5']))).toEqual([expect.stringMatching(/2 or 3/)]);
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '4.1.2', '2.5.3', '1.2.1']))).toEqual([
+      expect.stringMatching(/2 or 3/),
+    ]);
+  });
+
+  it('fails the same criterion named twice', () => {
+    expect(seeAlsoProblems(withSeeAlso(['1.4.5', '1.4.5']))).toEqual([expect.stringMatching(/twice/)]);
+  });
+
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s names only other criteria in the corpus', (_num, record) => {
+    expect(seeAlsoProblems(record)).toEqual([]);
+  });
+});
+
+describe('glossary links', () => {
+  // A record links the first use of a glossary term on its page by hand,
+  // `[words](glossary#id)` (#103). Each must land on a real entry, once, at its first use,
+  // in prose the page draws links in.
+  const base = { ...criterion('1.1.1')!, plain: 'A restatement.', impact: 'Who it helps. What fails.' };
+  const sr = '[screen reader](glossary#screen-reader)';
+
+  it('passes a term linked at its first use', () => {
+    expect(glossaryLinkProblems({ ...base, plain: `A ${sr} reads it.`, history: 'Since 2008.' })).toEqual([]);
+  });
+
+  it('passes a term a question uses, linked in its answer, since a question carries no link', () => {
+    const vc = '[voice control](glossary#voice-control)';
+    const questions = [{ question: 'Does voice control reach it?', answer: `Yes. People using ${vc} say its name.` }];
+    expect(glossaryLinkProblems({ ...base, questions })).toEqual([]);
+  });
+
+  it('fails a link to an id the glossary does not have', () => {
+    expect(glossaryLinkProblems({ ...base, plain: 'A [widget](glossary#widget).' })).toEqual([
+      expect.stringMatching(/widget/),
+    ]);
+  });
+
+  it('fails the same entry linked twice on a page', () => {
+    expect(glossaryLinkProblems({ ...base, plain: `A ${sr}.`, impact: `Then a ${sr}. Again.` })).toEqual([
+      expect.stringMatching(/twice/),
+    ]);
+  });
+
+  it('fails a link that is not the first use of its words on the page', () => {
+    expect(
+      glossaryLinkProblems({ ...base, plain: 'A screen reader reads it.', impact: `A ${sr} again. Then more.` }),
+    ).toEqual([expect.stringMatching(/first use/)]);
+  });
+
+  it('fails a mark in prose the page shows as plain text, such as a caption or a question', () => {
+    const caption = { ...base, fail: { ...base.fail, caption: `A ${sr} hears nothing.` } };
+    expect(glossaryLinkProblems(caption)).toEqual([expect.stringMatching(/caption/)]);
+    const question = { ...base, questions: [{ question: `Does a ${sr} read it?`, answer: 'Yes.' }] };
+    expect(glossaryLinkProblems(question)).toEqual([expect.stringMatching(/question/)]);
+  });
+
+  it('fails a mark in the quick check, and a link after the quick check has used the words (#116)', () => {
+    const quickCheck = { question: 'Does it pass 1.1.1?', answer: `A ${sr} reads nothing.`, verdict: 'fail' as const };
+    expect(glossaryLinkProblems({ ...base, quickCheck })).toEqual([expect.stringMatching(/quick check answer/)]);
+    const plain = { ...quickCheck, answer: 'A screen reader reads nothing.' };
+    expect(glossaryLinkProblems({ ...base, quickCheck: plain, procedure: [`Turn on a ${sr}.`] })).toEqual([
+      expect.stringMatching(/first use/),
+    ]);
+  });
+
+  it.each(CORPUS.map((c) => [c.num, c] as const))('%s links only real entries, once each, at first use', (_num, record) => {
+    expect(glossaryLinkProblems(record)).toEqual([]);
+  });
+});
+
+describe('unlinked glossary terms', () => {
+  // A rewritten record (one with a history) links every glossary term its page uses (#123):
+  // WCAG, success criterion, Level A/AA/AAA, screen reader and the other terms whose words
+  // mean nothing else (TERM_WORDS in src/glossary/terms.ts).
+  const { diff: _diff, ...real } = criterion('1.1.1')!;
+  const base = {
+    ...real,
+    fail: { ...real.fail, caption: 'Broken.' },
+    pass: { ...real.pass, caption: 'Fixed.' },
+    procedure: ['Look at it.'],
+    questions: [],
+    plain: 'A restatement.',
+    impact: 'Who it helps. What fails.',
+    quickCheck: { question: 'An image has no words. Does it pass 1.1.1?', answer: 'Nothing names it.', verdict: 'fail' as const },
+    history: '[WCAG](glossary#wcag) 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.1.1, at [Level A](glossary#level).',
+  };
+
+  it('passes a record that links every term it uses', () => {
+    expect(unlinkedTermProblems(base)).toEqual([]);
+  });
+
+  it('fails a term the page uses and never links, naming it', () => {
+    const history = '[WCAG](glossary#wcag) 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.1.1, at Level A.';
+    expect(unlinkedTermProblems({ ...base, history })).toEqual([expect.stringMatching(/level/)]);
+  });
+
+  it('counts a use in prose that carries no link, such as a caption, so the term is linked earlier', () => {
+    const caption = { ...base, fail: { ...base.fail, caption: 'A screen reader hears nothing.' } };
+    expect(unlinkedTermProblems(caption)).toEqual([expect.stringMatching(/screen-reader/)]);
+  });
+
+  it.each(CORPUS.map((c) => [c.num, c] as const))(
+    '%s links every glossary term its page uses',
+    (_num, record) => {
+      expect(unlinkedTermProblems(record)).toEqual([]);
     },
   );
 });

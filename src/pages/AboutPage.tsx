@@ -1,4 +1,5 @@
 import { Pledge } from '../components/Pledge';
+import { Terms } from '../components/Terms';
 import { FEEDBACK_FORM_URL } from '../site/config';
 
 /**
@@ -13,21 +14,17 @@ export function AboutPage() {
         <p className="eyebrow">About</p>
         <h1 id="about-title">What this site is</h1>
         <p className="lede">
-          The WCAG Encyclopedia explains every Level A and AA success criterion of WCAG 2.2 in
-          plain language, and shows each one broken and then fixed, so you can see what goes
-          wrong before you read why.
+          <Terms text="[Web accessibility](glossary#accessibility) means building websites that disabled people can use too. The [Web Content Accessibility Guidelines](glossary#wcag) (WCAG) say what an accessible page has to do, as testable checks called [success criteria](glossary#success-criterion). This site explains every one in WCAG 2.2 at [Level A and AA](glossary#level), the levels most laws ask for, in plain language, and shows each one broken and then fixed, so you can see what goes wrong before you read why." />
         </p>
         <div className="prose">
           <p>
-            It is written for the people who build interfaces: developers with an audit finding
-            to resolve, designers checking a palette, and anyone who wants to know what a
-            criterion asks for without reading the specification first. Each criterion has its
-            own page with a stable address you can paste into a ticket.
+            It is written for people who make websites and are new to accessibility: designers,
+            developers, content writers and product managers. Each criterion has its own page
+            that says what it asks, who it helps and how to test it, at an address you can paste
+            into a ticket.
           </p>
           <p>
-            The explanations are our own words, not the W3C's. When a decision matters, read
-            the criterion's normative text on w3.org as well. The site documents the
-            criteria; it does not audit your pages or certify conformance.
+            <Terms text="The explanations are our own words. WCAG itself is written by the World Wide Web Consortium (W3C), which also publishes a longer explanation of each criterion, its Understanding page; when a decision matters, read that as well. This site explains the criteria. It does not test your pages or certify their [conformance](glossary#conformance), the formal claim that a page meets WCAG at a level." />
           </p>
         </div>
       </section>
@@ -61,15 +58,16 @@ export function AboutPage() {
             <li>
               <h4>Checked on every release</h4>
               <p>
-                An axe scan visits every built page in both themes and at 320px, against WCAG
-                2.0, 2.1 and 2.2 at Levels A and AA plus axe&rsquo;s best-practice rules. It
+                An automated accessibility checker, axe, scans every built page in both themes
+                and at 320px, against WCAG 2.0, 2.1 and 2.2 at Levels A and AA plus axe&rsquo;s
+                best-practice checks. It
                 allows zero violations, and it also fails a page that scrolls sideways at
                 320px.
               </p>
               <p>
                 axe cannot measure the contrast of borders, so the token contrast audit covers
-                colour: a unit test that measures every pairing of text and surface colours in
-                both themes and requires 4.5:1 for text and 3:1 for control borders, focus
+                colour: an automated test that measures every pairing of the site&rsquo;s text and
+                background colours in both themes and requires 4.5:1 for text and 3:1 for control borders, focus
                 rings and graphics.
               </p>
             </li>

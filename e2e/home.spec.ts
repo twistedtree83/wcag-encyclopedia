@@ -2,17 +2,18 @@ import { test, expect, type Page } from '@playwright/test';
 import { open as openPage, whenReady } from './support/open';
 
 /**
- * Home (R-08, design guide §9.1): eight sections in order, each part working where it was
- * built for the other pages, and the layout at 1440px and 390px in both themes.
+ * Home (R-08, spec #98, design guide §9.1): the hero, then eight sections in order, each part
+ * working where it was built for the other pages, and the layout at 1440px and 390px in both
+ * themes.
  */
 
 const SECTIONS = [
-  'Check a colour pair',
-  'Done well, done badly',
+  'What is WCAG?',
+  'Start here',
   'Four principles',
-  'The index',
   'Try it: fade the text',
-  'Three contrast thresholds',
+  'Done well, done badly',
+  'The index',
   'New in 2.2',
   'This site meets the criteria it explains.',
 ];
@@ -27,7 +28,7 @@ test.describe('before any script runs', () => {
 
   test('the eight sections are in the markup, in order', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('Every WCAG criterion, shown.');
+    await expect(page.locator('h1')).toHaveText('Build websites everyone can use');
     await expect(page.locator('main h2')).toHaveText(SECTIONS);
   });
 });
@@ -62,21 +63,26 @@ test('no element id appears twice, with two labs on the page', async ({ page }) 
   expect(duplicates).toEqual([]);
 });
 
-test('the hero stats come from the corpus', async ({ page }) => {
+test('Start here takes the reader to the learning path, six steps in order', async ({ page }) => {
   await open(page);
-  const stats = page.getByRole('list', { name: 'The encyclopedia in numbers' }).locator('li');
-  await expect(stats).toHaveText(['55criteria', '31at Level A', '24at Level AA', '6new in 2.2']);
+  await page.getByRole('link', { name: /^Start here/ }).click();
+  await expect(page).toHaveURL(/#start$/);
+  const steps = page.locator('#start .path a');
+  await expect(steps.locator('.num')).toHaveText(['1.1.1', '1.4.3', '2.1.1', '2.4.7', '1.3.1', '3.3.2']);
+  await steps.first().click();
+  await expect(page).toHaveURL(/\/criteria\/1\.1\.1\/$/);
 });
 
-test('the hero colour check works', async ({ page }) => {
+test('the colour check works below the pairs heading, not in the hero', async ({ page }) => {
   await open(page);
-  const check = page.locator('#hc');
+  await expect(page.locator('.hero .chk')).toHaveCount(0);
+  const check = page.locator('#pairs #hc');
   await expect(check.locator('.score')).toContainText('11.74');
   await check.getByLabel('Text colour hex code').fill('#FFFFFF');
   await expect(check.locator('.score')).not.toContainText('11.74');
 });
 
-test('Try it in the checker loads the bad pair into the hero check and focuses it', async ({
+test('Try it in the checker loads the bad pair into the check and focuses it', async ({
   page,
 }) => {
   await open(page);
@@ -134,10 +140,13 @@ test('the fade lab works on Home', async ({ page }) => {
   await expect(ratio).not.toHaveText(before!);
 });
 
-test('the contrast section says thresholds, not rules', async ({ page }) => {
+test('the contrast thresholds are on the colour check page, not Home', async ({ page }) => {
   await open(page);
-  await expect(page.getByRole('heading', { name: 'Three contrast thresholds' })).toBeVisible();
+  await expect(page.locator('.thresholds')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/contrast rules/i);
+  await open(page, '/colour-check/');
+  await expect(page.getByRole('heading', { name: 'What the numbers mean' })).toBeVisible();
+  await expect(page.locator('.thresholds li')).toHaveCount(3);
 });
 
 test('New in 2.2 links each of the six new criteria to its page', async ({ page }) => {
@@ -158,15 +167,18 @@ test('New in 2.2 links each of the six new criteria to its page', async ({ page 
 
 test.describe('layout, per the design guide', () => {
   for (const theme of ['light', 'dark'] as const) {
-    test(`at 1440px in the ${theme} theme the check sits beside the hero text, principles four up`, async ({
+    test(`at 1440px in the ${theme} theme the basics four up, the path three up, principles four up`, async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme: theme });
       await open(page);
-      const text = (await page.locator('.hero .txt').boundingBox())!;
-      const check = (await page.locator('#hc').boundingBox())!;
-      expect(check.x).toBeGreaterThan(text.x + text.width - 1);
+      const rows = (list: string) =>
+        page
+          .locator(`${list} > li`)
+          .evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
+      expect(await rows('.basics')).toBe(1);
+      expect(await rows('.path')).toBe(2);
       const cards = page.locator('.princ li');
       const tops = await cards.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
       expect(new Set(tops).size).toBe(1);
@@ -184,10 +196,7 @@ test.describe('layout, per the design guide', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ colorScheme: theme });
       await open(page);
-      const text = (await page.locator('.hero .txt').boundingBox())!;
-      const check = (await page.locator('#hc').boundingBox())!;
-      expect(check.y).toBeGreaterThan(text.y + text.height - 1);
-      for (const list of ['.princ', '.thresholds', '.news', '.pairs']) {
+      for (const list of ['.basics', '.path', '.princ', '.news', '.pairs']) {
         const lefts = await page
           .locator(`${list} > li`)
           .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
