@@ -8,7 +8,7 @@
  * are build dependencies only: nothing here reaches the client bundle (the client entry never
  * imports this module).
  *
- * The card's text is held to 4.5:1 and its principle marker to 3:1 by `cardContrastProblems`,
+ * The card's text is held to 4.5 : 1 and its principle marker to 3 : 1 by `cardContrastProblems`,
  * which uses the contrast engine. The tags' absolute URLs come from `absoluteUrl` (ADR 0006)
  * and `openGraphProblems` in `crawl.ts` checks every built page.
  */
@@ -222,8 +222,8 @@ export function shareTags(route: Route): string {
 
 /**
  * The contrast check on a card, by the contrast engine: every piece of text against the
- * nearest background behind it, at 4.5:1 (the design guide's rule 1, without the large-text
- * allowance), and every marker shape against it at 3:1. Returns what fails, or `[]`.
+ * nearest background behind it, at 4.5 : 1 (the design guide's rule 1, without the large-text
+ * allowance), and every marker shape against it at 3 : 1. Returns what fails, or `[]`.
  */
 export function cardContrastProblems(tree: CardNode): string[] {
   const problems: string[] = [];

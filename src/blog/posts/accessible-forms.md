@@ -95,10 +95,10 @@ check each one against the list.
 ## What each field looks like
 
 A reader has to be able to find a field before they can fill it. [1.4.11 Non-text Contrast](/criteria/1.4.11/),
-Level AA, asks for 3:1 contrast between the parts of a control that identify it and the colours
+Level AA, asks for 3 : 1 contrast between the parts of a control that identify it and the colours
 next to them. If the border is the only thing showing where a text input sits, the border needs
-3:1 against the page. A pale grey border of `#d0d0d0` on white measures 1.54:1 and fails;
-`#949494` on white measures 3.03:1 and just passes, and `#767676` measures 4.54:1. The same 3:1 applies to
+3 : 1 against the page. A pale grey border of `#d0d0d0` on white measures 1.54 : 1 and fails;
+`#949494` on white measures 3.03 : 1 and just passes, and `#767676` measures 4.54 : 1. The same 3 : 1 applies to
 the box of a checkbox, the tick inside it, and the focus ring that shows which field is active.
 A disabled control is exempt, because nobody can operate it.
 

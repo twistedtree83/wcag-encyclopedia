@@ -904,7 +904,7 @@ export const G2_4: readonly CriterionRecord[] = [
       'WCAG 2.2 (2023) left it unchanged and added three focus criteria: 2.4.11 Focus Not Obscured (Minimum) at Level AA, and 2.4.12 Focus Not Obscured (Enhanced) and 2.4.13 Focus Appearance at Level AAA. ' +
       'The first two stop the focused control being hidden behind other content, and the third sets the size and contrast of the indicator.',
     seeAlso: [
-      { num: '1.4.11', reason: 'A focus ring has to stand out from its background, at 3:1.' },
+      { num: '1.4.11', reason: 'A focus ring has to stand out from its background, at 3 : 1.' },
       { num: '2.4.11', reason: 'A visible focus ring is no help when a sticky header covers it.' },
       { num: '2.1.1', reason: 'Focus has to reach every control before anyone can see it there.' },
     ],
@@ -946,7 +946,7 @@ export const G2_4: readonly CriterionRecord[] = [
             <span className="focusdemo">Card</span>
           </div>
           <p className="example-note">
-            Restyling the ring is fine; removing it is not. Give it 3:1 against its
+            Restyling the ring is fine; removing it is not. Give it 3 : 1 against its
             surroundings and an <span className="alt-code">outline-offset</span> so it does not
             disappear into a dark control — and use{' '}
             <span className="alt-code">:focus-visible</span> so it appears for keyboards

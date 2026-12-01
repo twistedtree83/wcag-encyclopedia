@@ -77,8 +77,8 @@ test.describe('before any script runs', () => {
     await expect(howWeTest).toContainText(/both themes/i);
     await expect(howWeTest).toContainText('320px');
     await expect(howWeTest).toContainText(/token contrast audit/i);
-    await expect(howWeTest).toContainText('4.5:1');
-    await expect(howWeTest).toContainText('3:1');
+    await expect(howWeTest).toContainText('4.5 : 1');
+    await expect(howWeTest).toContainText('3 : 1');
   });
 
   test('links to the feedback form only once it is set, and never to any source code', async ({

@@ -21,8 +21,8 @@ these "rules", "guidelines", or "requirements" — those words mean other things
 
 **Level** — `A`, `AA`, or `AAA`. The conformance level of a criterion.
 
-**Threshold** — a minimum contrast ratio a criterion sets: 4.5:1 for body text and 3:1 for large
-text (1.4.3), 7:1 for enhanced text (1.4.6), 3:1 for borders, icons and controls (1.4.11). One
+**Threshold** — a minimum contrast ratio a criterion sets: 4.5 : 1 for body text and 3 : 1 for large
+text (1.4.3), 7 : 1 for enhanced text (1.4.6), 3 : 1 for borders, icons and controls (1.4.11). One
 criterion can carry more than one threshold. Never call a threshold a "rule".
 
 **Corpus** — the complete set of criterion records the site documents. Closed at **55**: every

@@ -68,7 +68,7 @@ export const colourToFail = async (lab: Locator, page: Page) => {
   await typeHex(lab, page, 'Text colour hex code', '#999999');
   await typeHex(lab, page, 'Background hex code', '#FFFFFF');
 };
-export const COLOUR_SAID = '2.84 to 1. Fails for text and for controls.';
+export const COLOUR_SAID = '2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.';
 
 const verdict = (lab: Locator) => lab.locator('.lab-verdict');
 export const live = (lab: Locator) => lab.locator('[aria-live="polite"]');

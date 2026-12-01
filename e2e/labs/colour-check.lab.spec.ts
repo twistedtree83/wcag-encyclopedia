@@ -23,7 +23,7 @@ labCases([
       await typeHex(lab, page, 'Text colour hex code', '#BBBBBB');
       await typeHex(lab, page, 'Background hex code', '#FFFFFF');
     },
-    said: '1.91 to 1. Fails for text and for controls.',
+    said: '1.91 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.',
   },
   {
     name: 'the colour check on 1.4.1',

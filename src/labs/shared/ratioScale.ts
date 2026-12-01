@@ -21,13 +21,13 @@ export function scaleSentence(ratio: number): string {
   const at = `On the scale from 1 : 1 to 21 : 1, ${formatScore(ratio)} : 1 is`;
   const r = (n: number) => `${n} : 1`;
   if (!passesThreshold(ratio, AA_LARGE)) {
-    return `${at} below ${r(AA_LARGE)}: too low for text, borders or icons.`;
+    return `${at} below ${r(AA_LARGE)}: too low for every threshold.`;
   }
   if (!passesThreshold(ratio, AA_BODY)) {
-    return `${at} between ${r(AA_LARGE)} and ${r(AA_BODY)}: enough for large text, borders and icons, not for body text.`;
+    return `${at} between ${r(AA_LARGE)} and ${r(AA_BODY)}: enough for large text, and borders, icons and controls, not for body text.`;
   }
   if (!passesThreshold(ratio, AAA_BODY)) {
-    return `${at} between ${r(AA_BODY)} and ${r(AAA_BODY)}: enough for body text at AA, not at AAA.`;
+    return `${at} between ${r(AA_BODY)} and ${r(AAA_BODY)}: enough for body text, not for enhanced text.`;
   }
   return `${at} at or above ${r(AAA_BODY)}: enough for every threshold.`;
 }

@@ -434,13 +434,18 @@ section.band {
 
 footer.foot {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 3fr;
   gap: 32px;
   margin-top: var(--sp);
   padding: 44px 0 48px;
   border-top: var(--bwid) solid var(--line);
   color: var(--ink-2);
   font-size: var(--small);
+}
+footer.foot nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
 }
 footer.foot h2 {
   font: 600 var(--small) var(--fb), sans-serif;
@@ -1527,7 +1532,7 @@ footer.foot p {
   font-size: 16px;
 }
 
-/* New in 2.2: link cards in rotating sun, sky and rose. */
+/* New in 2.2: link cards in their own principle's colour, each with its marker in ink. */
 .news {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1549,19 +1554,35 @@ footer.foot p {
   text-decoration: none;
   transition: transform var(--speed);
 }
-.news li:nth-child(3n + 2) a {
+.news .p1 a {
   background: var(--a1);
 }
-.news li:nth-child(3n) a {
+.news .p3 a {
   background: var(--a3);
+}
+.news .p4 a {
+  background: var(--a4);
 }
 .news a:hover {
   transform: translateY(calc(var(--lift) * -1));
 }
 .news .num {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   grid-row: span 2;
   padding-top: 2px;
   font: 800 30px/1 var(--fh), sans-serif;
+}
+.news .mk {
+  width: 18px;
+  height: 18px;
+  background: var(--on-a);
+  box-shadow: none;
+}
+/* In ink on its own accent the marker needs no --mk-edge, the triangle's ring included. */
+.news .mk::before {
+  content: none;
 }
 .news h3 {
   font: var(--hw2) calc(var(--h3) * var(--ts)) / 1.15 var(--fh), sans-serif;
@@ -3942,10 +3963,10 @@ footer.foot p {
     font-size: 17px;
   }
   footer.foot {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
-  footer.foot > div:first-child {
-    grid-column: 1 / -1;
+  footer.foot nav {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

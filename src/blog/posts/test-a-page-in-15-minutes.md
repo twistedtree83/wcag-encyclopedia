@@ -116,20 +116,20 @@ value to see the ratio against the AA and AAA lines. The CSS Overview panel list
 colours on the page with low contrast. For colours you want to try before you change them, this
 site's [colour check](/colour-check/) does the same sum.
 
-[1.4.3 Contrast (Minimum)](/criteria/1.4.3/), Level AA, asks for 4.5:1 for ordinary text and
-3:1 for large text, which is at least 18 point (about 24 CSS pixels), or 14 point (about 18.5
-CSS pixels) in bold. A worked case: grey `#8a8a8a` on white measures 3.45:1. As body text it
-fails, and as a 24-pixel heading it passes. Darken it to `#767676` and it measures 4.54:1, which
+[1.4.3 Contrast (Minimum)](/criteria/1.4.3/), Level AA, asks for 4.5 : 1 for ordinary text and
+3 : 1 for large text, which is at least 18 point (about 24 CSS pixels), or 14 point (about 18.5
+CSS pixels) in bold. A worked case: grey `#8a8a8a` on white measures 3.45 : 1. As body text it
+fails, and as a 24-pixel heading it passes. Darken it to `#767676` and it measures 4.54 : 1, which
 passes at any size. Text in a logo and text on a disabled control are exempt.
 
-[1.4.11 Non-text Contrast](/criteria/1.4.11/), Level AA, asks for 3:1 for the parts of a
+[1.4.11 Non-text Contrast](/criteria/1.4.11/), Level AA, asks for 3 : 1 for the parts of a
 control you need to see to use it, such as the border of a text field, the box of a checkbox,
 and the focus indicator you watched in the keyboard step. A field border of `#949494` on white
-measures 3.03:1 and just passes. The same grey as small text would fail 1.4.3.
+measures 3.03 : 1 and just passes. The same grey as small text would fail 1.4.3.
 
 Then look at the links inside paragraphs. If the only thing that marks a link is its colour,
 [1.4.1 Use of Color](/criteria/1.4.1/), Level A, fails it unless the link colour has at
-least 3:1 contrast with the text around it, which W3C's technique G183 accepts. An underline is
+least 3 : 1 contrast with the text around it, which W3C's technique G183 accepts. An underline is
 the simpler fix, and it works for everyone. In Firefox, the Accessibility panel's "Simulate" menu shows the page without colour, which
 makes these cases easy to spot. The same check applies to a required field marked only in red,
 and to a chart whose lines differ only in colour.
@@ -197,7 +197,7 @@ page that explains the fix.
 - [Understanding Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), W3C
 - [Understanding Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), W3C
 - [Understanding Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), W3C
-- [Technique G183: Using a contrast ratio of at least 3:1 to distinguish inline text links from surrounding text](https://www.w3.org/WAI/WCAG22/Techniques/general/G183), W3C
+- [Technique G183: Using a contrast ratio of at least 3 : 1 to distinguish inline text links from surrounding text](https://www.w3.org/WAI/WCAG22/Techniques/general/G183), W3C
 - [Lighthouse accessibility scoring](https://developer.chrome.com/docs/lighthouse/accessibility/scoring), Chrome for Developers, Google
 - [Discover and fix low contrast text with Chrome DevTools](https://developer.chrome.com/docs/devtools/accessibility/contrast), Chrome for Developers, Google
 - [Accessibility Inspector](https://firefox-source-docs.mozilla.org/devtools-user/accessibility_inspector/), Firefox Source Docs, Mozilla

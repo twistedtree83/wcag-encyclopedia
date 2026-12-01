@@ -17,7 +17,7 @@ export function PairCard({ pair, onTry }: { pair: MistakePair; onTry: (bad: Colo
       </div>
       <p>{pair.why}</p>
       <button type="button" className="btn o sm" onClick={() => onTry(pair.bad)}>
-        Try it in the checker<span className="sr">{`: ${pair.title}`}</span>
+        Try it in the colour check<span className="sr">{`: ${pair.title}`}</span>
       </button>
     </li>
   );

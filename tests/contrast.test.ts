@@ -51,8 +51,8 @@ describe('the contrast engine', () => {
 
   it('truncates rather than rounds when formatting, so it never over-claims', () => {
     // 4.58 must not present as 4.6 and imply more headroom than exists.
-    expect(formatRatio(4.58)).toBe('4.5:1');
-    expect(formatRatio(21)).toBe('21.0:1');
+    expect(formatRatio(4.58)).toBe('4.5 : 1');
+    expect(formatRatio(21)).toBe('21.0 : 1');
   });
 
   it('applies 4.5:1 to body text and 3:1 to large text and UI', () => {

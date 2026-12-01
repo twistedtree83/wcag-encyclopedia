@@ -54,10 +54,10 @@ export function RatioExplained({
             {`Large text needs ${AA_LARGE} : 1 (1.4.3). Large means at least 24px, or 18.66px and bold. Bigger, heavier letters stay readable with less contrast.`}
           </li>
           <li>
-            {`At Level AAA, body text needs ${AAA_BODY} : 1 (1.4.6), for people with moderately low vision.`}
+            {`Enhanced text needs ${AAA_BODY} : 1 (1.4.6, Level AAA): body text for people with moderately low vision.`}
           </li>
           <li>
-            {`Borders and icons need ${AA_UI} : 1 (1.4.11): the edge of a field or checkbox, a focus ring or an icon, against what is next to it. You have to see that they are there, not read them.`}
+            {`Borders, icons and controls need ${AA_UI} : 1 (1.4.11): the edge of a field or checkbox, a focus ring or an icon, against what is next to it. You have to see that they are there, not read them.`}
           </li>
         </ul>
       </details>

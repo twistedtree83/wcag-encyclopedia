@@ -127,7 +127,7 @@ describe('the token palettes', () => {
 
   it('keeps the tightest pair — control borders on dark cards — at 3.7:1', () => {
     const ratio = contrastRatio(dark['line-2'], dark['card-bg']);
-    expect(formatRatio(ratio)).toBe('3.7:1');
+    expect(formatRatio(ratio)).toBe('3.7 : 1');
   });
 
   it('covers every surface for every ink level, so no prose pairing is untested', () => {

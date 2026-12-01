@@ -55,7 +55,7 @@ describe('the 1.4.11 lab', () => {
 
   it('says how faded, the ratio, and the result', () => {
     expect(ntState({ ...NT_START, faded: 100 }).said).toBe(
-      '100% faded. The edges are 1.00 : 1 against the background, in full colour. Fails borders and icons AA.',
+      '100% faded. The edges are 1.00 : 1 against the background, in full colour. Fails for borders, icons and controls.',
     );
   });
 });

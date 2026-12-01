@@ -132,9 +132,9 @@ supports it.
 
 2.4.7 sets no size or colour for the indicator. W3C's guidance points to
 [1.4.11 Non-text Contrast](/criteria/1.4.11/), Level AA, for that: a focus indicator is
-usually a visual part of a control, so it needs 3:1 against the colours next to it. The ring in
-the code above, `#1d4ed8`, measures 6.7:1 against a white page. Drawn directly on the edge of a
-dark navy button (`#1e3a8a`), it measures 1.55:1 and disappears into the button. The
+usually a visual part of a control, so it needs 3 : 1 against the colours next to it. The ring in
+the code above, `#1d4ed8`, measures 6.7 : 1 against a white page. Drawn directly on the edge of a
+dark navy button (`#1e3a8a`), it measures 1.55 : 1 and disappears into the button. The
 `outline-offset` of 2px moves the ring off the button and onto the white page, which is why it
 is there.
 
@@ -145,10 +145,10 @@ In the lab below you style a focus ring yourself and see when it passes and when
 WCAG 2.2 added a stricter test for the indicator itself,
 [2.4.13 Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html),
 Level AAA. It asks for an indicator at least as large as a 2px solid outline around the
-control, and a change of at least 3:1 between the focused and unfocused colours of the same
+control, and a change of at least 3 : 1 between the focused and unfocused colours of the same
 pixels. That compares a state with a state, where 1.4.11 compares a colour with its neighbour.
 It does not apply when the browser draws its default ring on an unchanged background. A solid
-outline of 2px or more, in a colour with 3:1 against the page, passes in almost every case. It
+outline of 2px or more, in a colour with 3 : 1 against the page, passes in almost every case. It
 is not required at Level AA, but it is the clearest target to design to.
 
 ## Focus not hidden behind something

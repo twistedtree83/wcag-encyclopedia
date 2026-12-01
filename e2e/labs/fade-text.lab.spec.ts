@@ -13,7 +13,7 @@ labCases([
       await lab.getByRole('slider', { name: 'Fade the text' }).focus();
       await page.keyboard.press('End');
     },
-    said: '100% faded. Contrast ratio 1.29 : 1. Fails body text AA, fails large text AA, fails body text AAA.',
+    said: '100% faded. Contrast ratio 1.29 : 1. Fails for body text, large text, and enhanced text.',
   },
   {
     name: 'fade-the-text on Home',
@@ -26,6 +26,6 @@ labCases([
       await lab.getByRole('slider', { name: 'Fade the text' }).focus();
       await page.keyboard.press('End');
     },
-    said: '100% faded. Contrast ratio 1.29 : 1. Fails body text AA, fails large text AA, fails body text AAA.',
+    said: '100% faded. Contrast ratio 1.29 : 1. Fails for body text, large text, and enhanced text.',
   },
 ]);
