@@ -38,3 +38,14 @@ export function searchFromQuery(query: Query): string {
 export function resultsLine({ shown, total }: Counts): string {
   return `Showing ${shown} of ${total} criteria.`;
 }
+
+/**
+ * What the empty box says when nothing matches. It names filters only when a chip is set, so a
+ * reader who only typed is not told to undo filters they never set.
+ */
+export function emptyMessage(query: Query): string {
+  const chipSet = query.principle !== 'All' || query.level !== 'All' || query.newIn22;
+  return chipSet
+    ? 'Nothing matches. Try a number such as 2.4, a shorter word, or fewer filters.'
+    : 'Nothing matches. Try a number such as 2.4, or a shorter word.';
+}
