@@ -1258,11 +1258,14 @@ footer.foot p {
 }
 .index .empty {
   margin: 0;
-  padding: 40px;
+  padding: clamp(20px, 6vw, 40px);
   border: var(--bwid) dashed var(--line-2);
   border-radius: var(--rad);
   color: var(--ink-2);
   text-align: center;
+}
+.index .empty p {
+  margin: 0 0 20px;
 }
 
 /* --- Home (R-08) ----------------------------------------------------------------------- */

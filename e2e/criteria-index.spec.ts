@@ -129,6 +129,25 @@ test('a query with no matches shows the dashed suggestion box', async ({ page })
   const empty = page.locator('main .empty');
   await expect(empty).toContainText('Nothing matches. Try a number such as 2.4');
   await expect(empty).toHaveCSS('border-top-style', 'dashed');
+  // Search text and no chip: the message does not blame filters.
+  await expect(empty.locator('p')).not.toContainText(/filter/i);
+});
+
+test('the clear button brings every criterion back and puts focus in the search', async ({
+  page,
+}) => {
+  await open(page, `${PAGE}?p=2&new&q=zzzz`);
+  const empty = page.locator('main .empty');
+  await expect(empty).toContainText('fewer filters');
+  await empty.getByRole('button', { name: 'Clear search and filters' }).click();
+
+  const search = page.getByRole('searchbox', { name: 'Search criteria' });
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(cards(page)).toHaveCount(TOTAL);
+  await expect(results(page)).toHaveText(`Showing ${TOTAL} of ${TOTAL} criteria.`);
+  await expect(page.locator('main button[aria-pressed="true"]')).toHaveText(['All', 'All']);
+  expect(new URL(page.url()).search).toBe('');
 });
 
 // Ported from the retired e2e/filter.spec.ts (R-08 merge): the old page's search and level
