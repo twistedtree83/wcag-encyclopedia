@@ -321,7 +321,8 @@ Anatomy, top to bottom:
 2. **Inputs:**
    - "Text colour" and "Background", each a fieldset with a legend, a native colour picker and a hex text field.
    - The hex field accepts 3- or 6-digit codes, with or without `#`.
-   - A partly typed code is ignored until it is valid, and restored when the field loses focus.
+   - A partly typed code is ignored until it is valid, and restored when the field loses focus. The field never sets `aria-invalid`.
+   - Under each field a visible hint in `--ink-2`, "Hex code, 3 or 6 digits, such as #1A1C1C", says what it takes before the reader gets it wrong. The field names the hint as its description (`aria-describedby`).
    - A round **swap** button between them has the label "Swap text and background colours".
    - **Focus:** the picker and the hex field each draw their own 3px `--focus` ring, inset inside the shared frame so the frame does not clip it. There is no ring on the frame round both, so a keyboard user can tell which of the two has focus. The ring sits on the frame's `--bg` (3:1 or more in both themes, in the token audit as "focus ring on the page"); on the picker a band of `--bg` separates it from the swatch, whatever colour the swatch is.
 3. **Preview:** drawn entirely in the two chosen colours, so you see the pair in use and not as a swatch. It contains:
@@ -331,6 +332,10 @@ Anatomy, top to bottom:
    - small print at 14px
 
    The preview has a faint inner edge so a white background still reads as a box on a white card.
+
+   A small "Preview" caption sits at its top left, in `--ink` on a `--bg` pill whatever the pair is, so a reader does not try to press the sample button or type in the sample field. The samples keep their styling and stay inert (plain elements, not controls).
+
+   On Home the check leaves out what the ratio means (the scale and "Why the thresholds differ"): the fade lab just above it already shows it. The Colour check page and the criterion pages keep it.
 4. **Score:** the ratio in Figtree 800, truncated (not rounded) to two decimals, so 4.499 shows as 4.49 and never falsely passes.
 5. **Results:** four boxes, each with an icon, "Passes" or "Fails", the rule and the threshold:
    - Body text AA, 4.5:1 (1.4.3)
@@ -395,6 +400,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 - The whole card is a link to the criterion page.
 - Top row: shape marker, number, an optional "New in 2.2" tag, and the level badge on the right.
+- Every shape marker has a 1.5px `--mk-edge` edge (`--line-2`). The sky, sun and rose fills are under 3:1 on a white card, so the edge is what draws the shape; it is in the token audit at 3:1 on every surface a marker sits on. The triangle's edge is a triangular ring laid over its fill, since its clip-path would cut an inset edge off the slanted sides.
 - Then the name (h3, 22px Figtree 700) and, at the bottom, "**Fails when:** …" with the label in `--err-text`. This line can be hidden with `data-failline="off"`.
 - The principle name is in the link for screen readers but not shown, because the marker shows it.
 
@@ -412,9 +418,10 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 - Left: criterion meta, name and plain explanation.
 - Right: a lab panel with:
   - an exhibit on `--exhibit` (sample heading and paragraph)
-  - a labelled "Fade the text" slider, described for screen readers
+  - a labelled "Fade the text" slider, described for screen readers. The label holds only the name; the value ("18% faded") is shown beside it, hidden from assistive technology, and reaches it through the slider's value text alone, so the name does not change as it moves. The thumb and filled track take `--ink` as their accent colour (3:1 or more on the panel in both themes, in the token audit).
   - the live ratio
   - a scale bar on a log scale with ticks at 3, 4.5, 7 and 21
+  - "Why the thresholds differ", a disclosure whose summary has a chevron: it points right when closed and turns down when open
   - three pass/fail boxes
 - Moving the slider really does fade the exhibit text. That is the lesson, and it's under the user's control.
 

@@ -16,7 +16,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 12px;
-  align-items: end;
+  align-items: center;
   margin: 0 0 18px;
 }
 .chk fieldset {
@@ -67,6 +67,13 @@
   font-size: 16px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+/* The format hint under each hex code field (its description). */
+.cf-hint {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
 }
 /* Each input draws its own ring, inside the frame that clips it (overflow: hidden), so the
    reader can tell the picker from the hex code field. The ring sits on the frame's --bg: on the

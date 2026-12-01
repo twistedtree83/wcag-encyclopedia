@@ -93,6 +93,9 @@ function withAliases(base: Record<BaseToken, string>, theme: 'light' | 'dark') {
     'btn-bg': base.a2,
     'btn-fg': base['on-a'],
     'btn2-line': base['line-2'],
+    // The edge round every principle marker. The sky, sun and rose fills are under 3:1 on a
+    // white card, so the edge is what draws the marker's shape (1.4.11).
+    'mk-edge': base['line-2'],
     'nav-on-bg': base.ink,
     'nav-on-fg': base.bg,
     'chip-on-bg': base.ink,
@@ -186,6 +189,12 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   { fg: 'focus', bg: 'bg', kind: 'ui', where: 'focus ring on the page' },
   { fg: 'focus', bg: 'deep', kind: 'ui', where: 'focus ring on panels' },
   { fg: 'focus', bg: 'raise', kind: 'ui', where: 'focus ring on raised surfaces and cards' },
+  { fg: 'ink', bg: 'deep', kind: 'ui', where: 'range slider thumb and filled track on its panel' },
+  { fg: 'mk-edge', bg: 'card-bg', kind: 'ui', where: 'principle marker edge on an index card' },
+  { fg: 'mk-edge', bg: 'bg', kind: 'ui', where: 'principle marker edge on the page' },
+  { fg: 'mk-edge', bg: 'deep', kind: 'ui', where: 'principle marker edge on the filter panel' },
+  { fg: 'mk-edge', bg: 'chip-on-bg', kind: 'ui', where: 'principle marker edge on a pressed chip' },
+  { fg: 'mk-edge', bg: 'pledge-bg', kind: 'ui', where: 'principle marker edge on the pledge panel' },
 
   // Colours used inside examples, on the stage they mount in. A fail example must break
   // exactly the criterion it illustrates, never a second one by accident.

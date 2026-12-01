@@ -120,6 +120,24 @@ describe('the colour check lab', () => {
     });
   }
 
+  it('shows each hex code field its format, and the field names the hint as its description', () => {
+    const m = main(pageAt(PATHS.colourCheck).html);
+    for (const name of ['Text colour', 'Background']) {
+      const field = new RegExp(`<input[^>]*aria-label="${name} hex code"[^>]*>`).exec(m)![0];
+      expect(field).not.toContain('aria-invalid');
+      const described = /aria-describedby="([^"]+)"/.exec(field)![1]!;
+      const hint = new RegExp(`<[a-z]+[^>]*id="${described}"[^>]*>(.*?)</`).exec(m)![1]!;
+      expect(text(hint).trim()).toBe('Hex code, 3 or 6 digits, such as #1A1C1C');
+    }
+  });
+
+  it('captions the preview "Preview", its samples still inert', () => {
+    const m = main(pageAt(PATHS.colourCheck).html);
+    const preview = m.slice(m.indexOf('aria-label="Preview in the chosen colours"'));
+    expect(text(preview)).toMatch(/^[^>]*> Preview Opening hours/);
+    expect(preview.slice(0, preview.indexOf('Small print'))).not.toMatch(/<(button|input|a)\b/);
+  });
+
   it('is not on criteria about something else', () => {
     expect(main(pageAt(criterionPath('2.4.7')).html)).not.toContain('Text colour hex code');
   });

@@ -40,8 +40,18 @@ test('typing a hex code updates the preview, ratio and results; a partial code i
   await textHex(page).fill('#12');
   await expect(textHex(page)).toHaveValue('#12');
   await expect(score(page)).toHaveText('2.84 : 1');
+  await expect(textHex(page)).not.toHaveAttribute('aria-invalid', /.*/);
   await textHex(page).blur();
   await expect(textHex(page)).toHaveValue('#999999');
+});
+
+test('each hex code field shows its format and is described by it', async ({ page }) => {
+  await open(page);
+  for (const field of [textHex(page), bgHex(page)]) {
+    await expect(field).toHaveAccessibleDescription('Hex code, 3 or 6 digits, such as #1A1C1C');
+  }
+  await expect(check(page).getByText('Hex code, 3 or 6 digits, such as #1A1C1C')).toHaveCount(2);
+  await expect(preview(page).getByText('Preview', { exact: true })).toBeVisible();
 });
 
 test('the colour picker updates the check', async ({ page }) => {

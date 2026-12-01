@@ -139,8 +139,29 @@ describe('the token palettes', () => {
     }
   });
 
+  /**
+   * The two pairs the Home UX review (1 December 2026) found under 3:1 in the light theme and
+   * missing from this list: the range slider's ink thumb and track on its panel, and the edge
+   * round the principle markers on every surface a marker sits on. Each must be listed as a UI
+   * pair, so the gate fails if either drops under 3:1 again.
+   */
+  it('audits the range slider and the principle-marker edges as UI pairs', () => {
+    const wanted: readonly [Token, Token][] = [
+      ['ink', 'deep'],
+      ['mk-edge', 'card-bg'],
+      ['mk-edge', 'bg'],
+      ['mk-edge', 'deep'],
+      ['mk-edge', 'chip-on-bg'],
+    ];
+    for (const [fg, bg] of wanted) {
+      const pair = TOKEN_PAIRS.find((p) => p.fg === fg && p.bg === bg && p.kind === 'ui');
+      expect(pair, `--${fg} on --${bg} is not in TOKEN_PAIRS as a UI pair`).toBeDefined();
+      expect(pair!.expect ?? 'pass').toBe('pass');
+    }
+  });
+
   it('names no pair twice', () => {
-    const keys = TOKEN_PAIRS.map((p) => `${p.fg}/${p.bg}`);
+    const keys = TOKEN_PAIRS.map((p) => `${p.fg}/${p.bg}/${p.kind}`);
     expect(keys.length).toBe(new Set(keys).size);
   });
 });

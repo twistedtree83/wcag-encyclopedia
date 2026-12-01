@@ -95,6 +95,15 @@ describe('where it is shown', () => {
     expect(text(m)).not.toContain('Threshold 4.5 : 1');
   });
 
+  it('on Home once, in the fade lab, and not again in the colour check below it', () => {
+    const home = pageAt(PATHS.home);
+    expect(home.match(/class="ratio-x"/g)).toHaveLength(1);
+    const fade = home.slice(home.indexOf('class="lab fade-lab"'));
+    expect(fade.slice(0, fade.indexOf('class="lab-res"'))).toContain('class="ratio-x"');
+    const check = home.slice(home.indexOf('aria-label="Text colour hex code"'));
+    expect(check.slice(0, check.indexOf('class="res"'))).not.toContain('ratio-x');
+  });
+
   it('in each contrast lab on 1.4.3 and 1.4.11', () => {
     const p143 = pageAt(criterionPath('1.4.3'));
     expect(p143.match(/class="ratio-x"/g)).toHaveLength(2);
