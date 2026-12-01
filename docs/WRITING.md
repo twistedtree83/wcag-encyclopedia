@@ -195,6 +195,29 @@ is checked against the criterion's WCAG 2.2 Understanding page, and the review n
   quick check or see-also reason _(tested)_. The quick check shows as plain text, so a term it
   meets first is linked earlier, in the restatement or impact.
 
+Gotchas that recur when rewriting a record:
+
+- **History is history.** It says which version added the criterion and when, what came before
+  and what changed. It does not restate what the criterion asks; the restatement does that.
+  The dates: WCAG 1.0 5 May 1999, 2.0 11 December 2008, 2.1 5 June 2018, 2.2 5 October 2023.
+  Where a fact holds for a version's additions as a group (2.1's additions for people using
+  phones and tablets), say so, not that this one criterion was added for them.
+- **Quick check.** The question says exactly what the code does ("a CSS counter draws each
+  number", not "the numbers are drawn by hand"). The answer anticipates what a newcomer testing
+  it may see, such as a browser or screen reader that behaves differently. It comes before the
+  test procedure in page order and carries no links, so it cannot be the first use of a term:
+  leave out "Level A/AA/AAA" (name the AAA criterion instead) and `aria-*` attributes unless
+  the restatement or impact already links them.
+- **Words that count as a term.** `aria-label` is a use of "label" and any `aria-` attribute a
+  use of ARIA, so link label or ARIA before them. Captions and diff notes count as page prose
+  but cannot carry a link: reword them, or link the term earlier in the restatement or impact.
+- **Gist.** A newcomer restatement's first sentence is usually too long for the description, so
+  the record needs a `gist` of about 95 characters or fewer (the description adds "Broken:" and
+  the fail caption, 160 in all). It must not share a four-word phrase with another criterion's
+  description (`tests/headMeta.test.ts`).
+- **"Rule".** The style test fails the word anywhere in a record, see-also reasons included
+  ("broadcast rules" too): write "standard" or name the criterion.
+
 The test counts a sentence as ending at a full stop, question mark or exclamation mark followed
 by a space, so "1.4.3", "4.5:1" and a closing quotation mark end nothing. Each limit is an entry
 in `FIELD_RULES` in `tests/writing.ts`, with a reason and an example that must fail it, and a

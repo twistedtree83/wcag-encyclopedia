@@ -274,6 +274,11 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   with preloads for the two faces above the fold, Onest 400 (body) and Figtree 800 (h1). A new
   weight is a new import there. `e2e/fonts.spec.ts` fails if a built page or stylesheet names
   `fonts.googleapis.com` or `fonts.gstatic.com`.
+- A site class in `swatch.css` also styles a criterion example that uses the same name (the
+  hero's old `.mini` styled the 1.4.10 example). When a site section goes, delete its CSS and
+  grep `src/criteria/` for its class names.
+- The no-literal-hex test reads comments too: a ticket number such as `#100` in a `swatch.css`
+  comment fails it.
 - `tests/styleRules.test.ts` enforces the mechanical rules: transitions, font stacks, sections
   before "Breakpoints", axe excludes and the "rule" wording.
 
@@ -301,6 +306,16 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   rules"). Only the full unit run catches it, since `tests/styleRules.test.ts` reads every record.
 - The repo has no Prettier config. Don't run `prettier --write`: it reformats files into a style
   the repo doesn't use.
+- A script that edits one record must match the record's own indented `    num: '1.2.2',` line.
+  A bare `num: '1.2.2'` also matches see-also entries in earlier records, and the edit lands in
+  the wrong place.
+- Some unit tests pin a record's exact list of section headings (`tests/criterionPage.test.tsx`)
+  or build a `CriterionRecord` by hand; both change when a record gains a required field or
+  section.
+- Changes that grow `plain` or captions in parallel branches each raise `jsBytes` and conflict
+  on `bundle-budget.json`. Whoever merges re-measures the combined build rather than taking
+  either number: `jsBytes` is the size of `dist/assets/site-*.js` less `perPostBytes` for each
+  post. Two branches that set the same number merge silently, so re-measure anyway.
 - Slider and colour-input announcements: the visible `<output aria-live="off">` plus one polite
   `.sr` region, set 500 ms after the reader's last change. Changes the reader didn't make, such
   as a URL preload, must not announce.
@@ -485,6 +500,14 @@ one entry per line so parallel work merges cleanly, and check each step:
   because tests that render every route ran past 5s on a loaded machine and stopped `verify` at
   the unit stage. A slower test sets its own timeout. To tell a load timeout from a real
   failure, re-run with `npx vitest run --testTimeout=60000`.
+- A fresh worktree has no `node_modules`: run `npm ci` before vitest, or it picks up the main
+  checkout's config cache and fails to load a dependency. On a loaded machine Playwright's 60s
+  wait for its preview server times out before any test runs: start
+  `npx vite preview --port $E2E_PORT --strictPort` yourself, wait until it answers, then run the
+  specs (outside CI Playwright reuses a running server). A "Port already in use" from a server you
+  started earlier is that server: check with `lsof -iTCP:$E2E_PORT`.
+- To scan one guideline's pages, filter the axe spec by URL:
+  `npx playwright test e2e/axe.spec.ts -g "/criteria/2\.4\.[0-9]+/.*has no accessibility"`.
 - Mark a test `test.slow()` if it runs more than one full-page axe scan. Two scans per test come
   close to the 30s limit under load.
 - A lab announces `ANNOUNCE_DELAY_MS` (500 ms) after the reader's last change. Wait for an
