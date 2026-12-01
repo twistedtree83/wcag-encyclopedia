@@ -200,10 +200,11 @@ describe('the home page', () => {
     expect(intro).toContain('Each principle has a colour and a number here');
   });
 
-  it('shows six index cards and a link to all 55', () => {
+  it('shows the search panel, no index cards and no count line, and a link to all 55', () => {
     const index = section('index');
-    expect(findAll(index, (el) => el.tag === 'a' && hasClass('surf')(el))).toHaveLength(6);
-    expect(textOf(index)).toContain('Showing 6 of 55 criteria.');
+    expect(find(index, (el) => el.tag === 'form' && el.attrs.role === 'search')).toBeTruthy();
+    expect(findAll(index, (el) => el.tag === 'a' && hasClass('surf')(el))).toHaveLength(0);
+    expect(textOf(index)).not.toMatch(/Showing \d+ of 55 criteria/);
     expect(links(index).map(({ a, href, text }) => [a.attrs.class, href, text])).toContainEqual([
       'btn o',
       'criteria/',

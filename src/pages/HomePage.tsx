@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
-import { searchFromQuery } from '../catalog/urlQuery';
 import { Filters } from '../components/Filters';
 import { CriteriaResults } from '../components/CriteriaResults';
 import { PairCard } from '../components/PairCard';
@@ -18,8 +17,8 @@ import { PATHS, criterionPath } from '../site/routes';
 /** Home's colour check, and its text-colour hex field (`hc-fg`). */
 const CHECK_ID = 'hc';
 
-/** How many index cards Home shows before any filter is set. */
-const INDEX_PREVIEW = 6;
+/** Home's filter panel, and its search field (`home-search`). */
+const INDEX_ID = 'home';
 
 /** The criterion the lab section is about. */
 const LAB_CRITERION = '1.4.3';
@@ -302,14 +301,18 @@ function Pairs() {
 }
 
 /**
- * The index: the filter panel and the first six cards. Any filter shows every match, the same
- * way the All criteria page does; the state stays on this page.
+ * The index: the filter panel, and no cards until the reader searches or presses a chip. Any
+ * search text or chip shows every match, the same way the All criteria page does. The state
+ * stays on this page, not in the URL, and "See all" always opens the unfiltered page.
  */
 function Index() {
   const { href } = useRoute();
   const [query, setQuery] = useState<Query>(EMPTY_QUERY);
-  const matches = filterCriteria(CORPUS, query);
-  const shown = isFiltering(query) ? matches : matches.slice(0, INDEX_PREVIEW);
+  const shown = filterCriteria(CORPUS, query);
+  function clear() {
+    setQuery(EMPTY_QUERY);
+    document.getElementById(`${INDEX_ID}-search`)?.focus();
+  }
   return (
     <section className="band index" id="index" aria-labelledby="index-title">
       <div className="bh">
@@ -321,10 +324,16 @@ function Index() {
           </p>
         </div>
       </div>
-      <Filters id="home" query={query} onChange={(over) => setQuery({ ...query, ...over })} />
-      <CriteriaResults records={shown} counts={{ shown: shown.length, total: TOTAL }} />
+      <Filters id={INDEX_ID} query={query} onChange={(over) => setQuery({ ...query, ...over })} />
+      <CriteriaResults
+        records={shown}
+        counts={{ shown: shown.length, total: TOTAL }}
+        query={query}
+        onClear={clear}
+        idle={!isFiltering(query)}
+      />
       <p className="more">
-        <a className="btn o" href={href(PATHS.criteria + searchFromQuery(query))}>
+        <a className="btn o" href={href(PATHS.criteria)}>
           {`See all ${TOTAL} criteria`}
         </a>
       </p>
