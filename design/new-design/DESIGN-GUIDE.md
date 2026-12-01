@@ -387,7 +387,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 - Chips are toggle buttons with `aria-pressed`, at least 44px tall and fully round. Selected chips are ink-filled.
 - Search matches the number, name, plain explanation and "fails when" text.
 - A results line below ("Showing 6 of 55 criteria.") is a polite live region.
-- If nothing matches, a dashed box suggests what to try.
+- If nothing matches, a dashed box suggests what to try and holds a "Clear search and filters" button (outline style). The message mentions filters only when a chip is set. The button resets the search and every chip, brings the results back and moves focus to that panel's search field.
 
 ### 8.8 Index cards
 
@@ -492,7 +492,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
 6. Done well, done badly, with the colour check above the pairs it loads
-7. The index: filters and six cards, then "See all 55 criteria"
+7. The index: the filter panel, then "See all 55 criteria". No index cards and no results line until the reader types a search or presses a chip; then every match shows, with the results line. The state stays on the page (not in the URL), and "See all" always opens the unfiltered All criteria page.
 8. New in 2.2
 9. The pledge
 

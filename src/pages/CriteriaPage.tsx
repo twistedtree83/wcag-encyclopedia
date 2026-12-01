@@ -8,6 +8,9 @@ import { Filters } from '../components/Filters';
 import { Marker } from '../components/Tags';
 import { Terms } from '../components/Terms';
 
+/** The filter panel's id prefix, and so its search field's id (`criteria-search`). */
+const FILTERS_ID = 'criteria';
+
 /**
  * The All criteria page (design guide 9.3): the page head with the split by principle, then
  * the filter panel and the full grid of index cards.
@@ -31,6 +34,12 @@ export function CriteriaPage() {
     window.history.replaceState(window.history.state, '', url);
   }
 
+  /** The empty box's button: back to the empty query, with focus in the search field. */
+  function clear() {
+    update(EMPTY_QUERY);
+    document.getElementById(`${FILTERS_ID}-search`)?.focus();
+  }
+
   const shown = filterCriteria(CORPUS, query);
   const counts = countMatches(CORPUS, query);
 
@@ -49,9 +58,9 @@ export function CriteriaPage() {
       </section>
 
       <section className="index" aria-label="Search and filter criteria">
-        <Filters id="criteria" query={query} onChange={update} />
+        <Filters id={FILTERS_ID} query={query} onChange={update} />
 
-        <CriteriaResults records={shown} counts={counts} />
+        <CriteriaResults records={shown} counts={counts} query={query} onClear={clear} />
       </section>
     </>
   );
