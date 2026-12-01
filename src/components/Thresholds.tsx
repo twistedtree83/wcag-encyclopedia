@@ -1,31 +1,27 @@
 import { AA_LARGE } from '../color/contrast';
-import { THRESHOLD_CHECKS, type ThresholdCheck } from '../labs/shared/thresholds';
+import { BODY_TEXT, BORDERS_ICONS_CONTROLS, ENHANCED_TEXT } from '../labs/shared/thresholds';
 import { Terms } from './Terms';
 
-/** The threshold in the thresholds table a card is named and measured by. */
-const named = (name: string): ThresholdCheck => {
-  const check = THRESHOLD_CHECKS.find((c) => c.name === name);
-  if (!check) throw new Error(`Thresholds: no threshold named ${name}`);
-  return check;
-};
-
-/** One card per criterion, in order; each takes its name and ratio from the thresholds table. */
+/**
+ * One card per criterion, in order; each takes its criterion, level, name and ratio from the
+ * threshold it is named by. `aside` follows the level: "1.4.6 · Level AAA, not in the index".
+ */
 const CRITERIA = [
   {
-    ref: '1.4.3 · Level AA',
-    check: named('Body text'),
+    check: BODY_TEXT,
+    aside: '',
     fill: 'a1',
     body: `Text people read, against its background. Large text, at least 24px or 18.66px bold, needs ${AA_LARGE} : 1, because bigger letters stay readable with less contrast.`,
   },
   {
-    ref: '1.4.6 · Level AAA, not in the index',
-    check: named('Enhanced text'),
+    check: ENHANCED_TEXT,
+    aside: ', not in the index',
     fill: 'a2',
     body: 'The stricter version of 1.4.3, for people with moderately low vision who don’t use a [screen magnifier](glossary#screen-magnifier), software that enlarges the screen. Worth aiming for, but few sites are asked to meet it.',
   },
   {
-    ref: '1.4.11 · Level AA',
-    check: named('Borders, icons and controls'),
+    check: BORDERS_ICONS_CONTROLS,
+    aside: '',
     fill: 'a3',
     body: 'The edges of fields and buttons, focus rings, icons and chart lines, against whatever is next to them. People need to see that these are there, not read them.',
   },
@@ -51,9 +47,9 @@ export function Thresholds() {
         </div>
       </div>
       <ul className="thresholds">
-        {CRITERIA.map(({ ref, check, fill, body }) => (
+        {CRITERIA.map(({ check, aside, fill, body }) => (
           <li key={check.name}>
-            <p className="k">{ref}</p>
+            <p className="k">{`${check.criterion} · Level ${check.grade}${aside}`}</p>
             <h3>{check.name}</h3>
             <p className="big">{`${check.threshold} : 1`}</p>
             <div className="bar" aria-hidden="true">

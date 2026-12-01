@@ -9,13 +9,11 @@
 
 import { filterName, seeCue, type VisionFilter } from '../../live/vision';
 import type { Verdict } from '../shared/LabShell';
-import { THRESHOLD_CHECKS, checkSentence } from '../shared/thresholds';
+import { BORDERS_ICONS_CONTROLS as UI_CHECK, checkSentence } from '../shared/thresholds';
 
 export const NT_BG = '#FFFFFF';
 const DARKEST = 0x6a;
 const LIGHTEST = 0xff;
-
-const UI_CHECK = THRESHOLD_CHECKS.find((c) => !c.text)!;
 
 export type NonText = { readonly faded: number; readonly filter: VisionFilter };
 

@@ -52,7 +52,8 @@ export function ErrorSuggestionLab() {
   const mock = useRef<HTMLDivElement>(null);
   const lines = useAnnouncementLog(mock, s);
 
-  // Only the reader's own changes are spoken: Reset leaves `heard` at 0.
+  // Only the reader's own changes are spoken here: Reset returns `heard` to 0, since the lab
+  // shell announces Reset itself.
   const said = useMemo<Said | null>(
     () => (heard > 0 ? { text: esSaid(s, lines) } : null),
     [heard, s, lines],

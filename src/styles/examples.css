@@ -403,7 +403,7 @@
   /*
    * No opacity here. Fading text composites the colour against its background and silently
    * defeats the token audit, which only ever sees the token values — this exact span was
-   * 4.36:1 with opacity .85 while its tokens measured 5.6:1. The quieter voice comes from
+   * 4.36 : 1 with opacity .85 while its tokens measured 5.6 : 1. The quieter voice comes from
    * weight and size instead, which is what this page's own 1.4.3 card recommends.
    */
   font-weight: 400;

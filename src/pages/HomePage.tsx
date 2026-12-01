@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
-import { Filters } from '../components/Filters';
+import { Filters, clearFilters } from '../components/Filters';
 import { CriteriaResults } from '../components/CriteriaResults';
 import { PairCard } from '../components/PairCard';
 import { Terms } from '../components/Terms';
@@ -9,7 +9,7 @@ import { Marker } from '../components/Tags';
 import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
-import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
 import { PAIRS, type ColourPair } from '../labs/colour-check/pairs';
 import { useRoute } from '../site/RouteContext';
@@ -269,8 +269,7 @@ function Pairs() {
 
   const tryPair = ({ fg, bg }: ColourPair) => {
     set(fg, bg);
-    document.getElementById(CHECK_ID)?.scrollIntoView({ block: 'start' });
-    document.getElementById(`${CHECK_ID}-fg`)?.focus({ preventScroll: true });
+    showCheck(CHECK_ID);
   };
 
   return (
@@ -316,10 +315,6 @@ function Index() {
   const { href } = useRoute();
   const [query, setQuery] = useState<Query>(EMPTY_QUERY);
   const shown = filterCriteria(CORPUS, query);
-  function clear() {
-    setQuery(EMPTY_QUERY);
-    document.getElementById(`${INDEX_ID}-search`)?.focus();
-  }
   return (
     <section className="band index" id="index" aria-labelledby="index-title">
       <div className="bh">
@@ -336,7 +331,7 @@ function Index() {
         records={shown}
         counts={{ shown: shown.length, total: TOTAL }}
         query={query}
-        onClear={clear}
+        onClear={() => clearFilters(INDEX_ID, setQuery)}
         idle={!isFiltering(query)}
       />
       <p className="more">

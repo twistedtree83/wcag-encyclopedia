@@ -1,9 +1,21 @@
 import type { ReactNode } from 'react';
-import type { LevelFilter, PrincipleFilter, Query } from '../catalog/filter';
+import { EMPTY_QUERY, type LevelFilter, type PrincipleFilter, type Query } from '../catalog/filter';
 import { PRINCIPLES } from '../criteria/structure';
 import { Marker } from './Tags';
 
 const LEVELS: readonly LevelFilter[] = ['All', 'A', 'AA'];
+
+/** The search field's id in the panel with this id prefix: `criteria` gives `criteria-search`. */
+export const searchFieldId = (id: string) => `${id}-search`;
+
+/**
+ * The empty box's "clear" for the panel with this id prefix: back to the empty query, with
+ * focus in the search field.
+ */
+export function clearFilters(id: string, onChange: (query: Query) => void) {
+  onChange(EMPTY_QUERY);
+  document.getElementById(searchFieldId(id))?.focus();
+}
 
 /**
  * The filter panel (design guide §8.7): a search field, principle chips and level chips with
@@ -22,9 +34,9 @@ export function Filters({
   return (
     <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
       <div>
-        <label htmlFor={`${id}-search`}>Search criteria</label>
+        <label htmlFor={searchFieldId(id)}>Search criteria</label>
         <input
-          id={`${id}-search`}
+          id={searchFieldId(id)}
           type="search"
           placeholder="Try “focus”, “1.4” or “captions”"
           autoComplete="off"

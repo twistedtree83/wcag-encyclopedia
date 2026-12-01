@@ -4,7 +4,7 @@ import { queryFromSearch, searchFromQuery } from '../catalog/urlQuery';
 import { CORPUS, criteriaInPrinciple } from '../criteria/corpus';
 import { PRINCIPLES } from '../criteria/structure';
 import { CriteriaResults } from '../components/CriteriaResults';
-import { Filters } from '../components/Filters';
+import { Filters, clearFilters } from '../components/Filters';
 import { Marker } from '../components/Tags';
 import { Terms } from '../components/Terms';
 
@@ -34,12 +34,6 @@ export function CriteriaPage() {
     window.history.replaceState(window.history.state, '', url);
   }
 
-  /** The empty box's button: back to the empty query, with focus in the search field. */
-  function clear() {
-    update(EMPTY_QUERY);
-    document.getElementById(`${FILTERS_ID}-search`)?.focus();
-  }
-
   const shown = filterCriteria(CORPUS, query);
   const counts = countMatches(CORPUS, query);
 
@@ -60,7 +54,7 @@ export function CriteriaPage() {
       <section className="index" aria-label="Search and filter criteria">
         <Filters id={FILTERS_ID} query={query} onChange={update} />
 
-        <CriteriaResults records={shown} counts={counts} query={query} onClear={clear} />
+        <CriteriaResults records={shown} counts={counts} query={query} onClear={() => clearFilters(FILTERS_ID, update)} />
       </section>
     </>
   );

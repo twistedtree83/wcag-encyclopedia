@@ -56,7 +56,8 @@ export function HeadingsLab() {
   const lines = useAnnouncementLog(mock, doc);
   const list = useMemo(() => listOf(lines, 'outline'), [lines]);
 
-  // Only the reader's own changes are spoken: Reset leaves `heard` at 0.
+  // Only the reader's own changes are spoken here: Reset returns `heard` to 0, since the lab
+  // shell announces Reset itself.
   const said = useMemo<Said | null>(
     () => (heard > 0 ? { text: docSaid(doc, list) } : null),
     [heard, doc, list],

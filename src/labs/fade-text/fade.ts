@@ -9,15 +9,10 @@
  * and written by the contrast engine, so the two labs always agree on a pair.
  */
 
-import {
-  AA_BODY,
-  contrastRatio,
-  formatScore,
-  passesThreshold,
-} from '../../color/contrast';
+import { contrastRatio, formatScore, passesThreshold } from '../../color/contrast';
 import { dark } from '../../theme/tokens';
 import type { Verdict } from '../shared/LabShell';
-import { TEXT_CHECKS, checkJudgedOn, checkSentence, resultsSaid } from '../shared/thresholds';
+import { BODY_TEXT, TEXT_CHECKS, checkSentence, resultsSaid } from '../shared/thresholds';
 
 export const FADE_DEFAULT = 18;
 export const EXHIBIT_BG = dark.exhibit;
@@ -66,9 +61,9 @@ export function fadeState(faded: number): FadeState {
     ratioText,
     results,
     verdict: {
-      criterion: '1.4.3',
-      passes: passesThreshold(ratio, AA_BODY),
-      scope: checkJudgedOn('1.4.3')!.scope,
+      criterion: BODY_TEXT.criterion,
+      passes: passesThreshold(ratio, BODY_TEXT.threshold),
+      scope: BODY_TEXT.scope,
     },
     announcement: `${faded}% faded. Contrast ratio ${ratioText}. ${resultsSaid(TEXT_CHECKS, ratio)}`,
   };

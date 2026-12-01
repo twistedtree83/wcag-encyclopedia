@@ -76,7 +76,8 @@ export function NameRoleValueLab() {
   const lines = useAnnouncementLog(mock, nrv);
   const labelId = `${id}-label`;
 
-  // Only the reader's own changes are spoken: a preload and Reset leave `heard` at 0.
+  // Only the reader's own changes are spoken here: a preload leaves `heard` at 0 and Reset
+  // returns it there, since the lab shell announces Reset itself.
   const said = useMemo<Said | null>(
     () => (heard > 0 ? { text: saidFor(lines) } : null),
     [heard, lines],
