@@ -61,7 +61,8 @@ export function PageLanguageLab() {
   const [{ lang, heard }, setModel] = useState<PageModel>(PAGE_START);
   const mock = useRef<HTMLDivElement>(null);
   const lines = useAnnouncementLog(mock, lang);
-  // Only the reader's own changes are spoken: Reset leaves `heard` at 0.
+  // Only the reader's own changes are spoken here: Reset returns `heard` to 0, since the lab
+  // shell announces Reset itself.
   const said = useMemo<Said | null>(() => (heard > 0 ? { text: pageSaid(lang) } : null), [heard, lang]);
 
   return (

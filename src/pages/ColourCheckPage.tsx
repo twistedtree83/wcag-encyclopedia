@@ -3,7 +3,7 @@ import { AA_BODY } from '../color/contrast';
 import { PairCard } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Thresholds } from '../components/Thresholds';
-import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { pairFromSearch } from '../labs/colour-check/pairQuery';
 import { PAIRS, PRESETS, type ColourPair } from '../labs/colour-check/pairs';
 
@@ -30,8 +30,7 @@ export function ColourCheckPage() {
 
   const tryPair = ({ fg, bg }: ColourPair) => {
     set(fg, bg);
-    document.getElementById(CHECK_ID)?.scrollIntoView({ block: 'start' });
-    document.getElementById(`${CHECK_ID}-fg`)?.focus({ preventScroll: true });
+    showCheck(CHECK_ID);
   };
 
   return (
@@ -42,7 +41,7 @@ export function ColourCheckPage() {
           Colour check. <em>Will people read it?</em>
         </h1>
         <p className="lede">
-          <Terms text="Contrast is how strongly text stands out from its background, and [WCAG](glossary#wcag) measures it as a [contrast ratio](glossary#contrast-ratio), how many times lighter one colour is than the other. Two [success criteria](glossary#success-criterion) set the minimum, 1.4.3 for text and 1.4.11 for borders and icons, both at [Level AA](glossary#level), the level most laws ask for." />{' '}
+          <Terms text="Contrast is how strongly text stands out from its background, and [WCAG](glossary#wcag) measures it as a [contrast ratio](glossary#contrast-ratio), how many times lighter one colour is than the other. Two [success criteria](glossary#success-criterion) set the minimum, 1.4.3 for text and 1.4.11 for borders, icons and controls, both at [Level AA](glossary#level), the level most laws ask for." />{' '}
           Pick a text colour and a background. You see the pair in a real layout, every
           threshold it passes or fails, and the nearest colour that would pass.
         </p>

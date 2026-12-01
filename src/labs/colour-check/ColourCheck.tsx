@@ -1,6 +1,5 @@
 import { useCallback, useId, useState } from 'react';
 import {
-  AA_BODY,
   contrastRatio,
   formatScore,
   nearestPass,
@@ -14,7 +13,13 @@ import { LabShell, type Said, type Verdict } from '../shared/LabShell';
 import { DEFAULT_PAIR, type ColourPair } from './pairs';
 import { searchFromPair } from './pairQuery';
 import { RatioExplained } from '../shared/RatioExplained';
-import { THRESHOLD_CHECKS, checkJudgedOn, checkSentence, resultsSaid } from '../shared/thresholds';
+import {
+  BODY_TEXT,
+  THRESHOLD_CHECKS,
+  checkJudgedOn,
+  checkSentence,
+  resultsSaid,
+} from '../shared/thresholds';
 
 /**
  * The colour check, the site's signature lab (design guide §8.4). Built once, mounted on the
@@ -112,8 +117,20 @@ export function announcement(ratio: number): string {
  */
 export function pairVerdict({ fg, bg }: ColourPair, criterion: string): Verdict {
   const check = checkJudgedOn(criterion);
-  const passes = passesThreshold(contrastRatio(fg, bg), check?.threshold ?? AA_BODY);
+  const passes = passesThreshold(contrastRatio(fg, bg), (check ?? BODY_TEXT).threshold);
   return check ? { criterion, passes, scope: check.scope } : { criterion, passes };
+}
+
+/** The text-colour hex field's id in the check with this id: `cc` gives `cc-fg`. */
+export const textColourId = (id: string) => `${id}-fg`;
+
+/**
+ * After a page loads a pair into the check with this id: bring the check into view and put
+ * focus in its text colour, where the reader carries on.
+ */
+export function showCheck(id: string) {
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  document.getElementById(textColourId(id))?.focus({ preventScroll: true });
 }
 
 type Props = {
@@ -151,7 +168,7 @@ export function ColourCheck({
   const [grey, setGrey] = useState(false);
 
   const ratio = contrastRatio(fg, bg);
-  const bodyFails = !passesThreshold(ratio, AA_BODY);
+  const bodyFails = !passesThreshold(ratio, BODY_TEXT.threshold);
   const fix = bodyFails ? nearestPass(fg, bg) : null;
 
   return (
@@ -178,7 +195,7 @@ export function ColourCheck({
       </p>
       <div className="chk-in">
         <ColourField
-          id={`${id}-fg`}
+          id={textColourId(id)}
           legend="Text colour"
           name="Text colour"
           value={fg}
@@ -237,7 +254,7 @@ export function ColourCheck({
       <div className="score">
         <span>Contrast ratio</span>
         {/* <output> is a live status region by default; the verdict below speaks instead. */}
-        <output htmlFor={`${id}-fg ${id}-bg`} aria-live="off">
+        <output htmlFor={`${textColourId(id)} ${id}-bg`} aria-live="off">
           {`${formatScore(ratio)} : 1`}
         </output>
       </div>
@@ -246,7 +263,7 @@ export function ColourCheck({
 
       <ul className="res">
         {THRESHOLD_CHECKS.map((check) => {
-          const { threshold, name, level } = check;
+          const { threshold, name, ref } = check;
           const ok = passesThreshold(ratio, threshold);
           return (
             <li className={ok ? 'ok' : 'bad'} key={name}>
@@ -254,7 +271,7 @@ export function ColourCheck({
                 {ok ? <PassIcon /> : <FailIcon />}
                 {ok ? 'Passes' : 'Fails'}
               </strong>
-              <span>{`${name}, ${level}`}</span>
+              <span>{`${name}, ${ref}`}</span>
               <span>{checkSentence(check, ratio, 'This pair has')}</span>
             </li>
           );
@@ -274,7 +291,7 @@ export function ColourCheck({
               set(fix, bg);
               // The row goes once the pair passes, and this button with it: focus moves to
               // the colour it changed, never to the page.
-              document.getElementById(`${id}-fg`)?.focus();
+              document.getElementById(textColourId(id))?.focus();
             }}
           >
             {`Use ${fix}`}

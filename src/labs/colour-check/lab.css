@@ -83,6 +83,16 @@
   outline-offset: -3px;
   border-radius: var(--rad-sm);
 }
+/* The caption over the preview, in the site's colours whatever the pair is. */
+.prev .prev-cap {
+  justify-self: start;
+  margin: 0 0 4px;
+  padding: 2px 10px;
+  border-radius: var(--rad-badge);
+  background: var(--bg);
+  color: var(--ink);
+  font: 700 13px/1.5 var(--fb), sans-serif;
+}
 .prev .pvh {
   font: 700 calc(26px * var(--ts)) / 1.1 var(--fh), sans-serif;
 }

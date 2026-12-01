@@ -58,7 +58,8 @@ export function LinkPurposeLab() {
   const lines = useAnnouncementLog(mock, links);
   const list = useMemo(() => listOf(lines, 'links'), [lines]);
 
-  // Only the reader's own changes are spoken: Reset leaves `heard` at 0.
+  // Only the reader's own changes are spoken here: Reset returns `heard` to 0, since the lab
+  // shell announces Reset itself.
   const said = useMemo<Said | null>(
     () => (heard > 0 ? { text: linkSaid(links, list) } : null),
     [heard, links, list],

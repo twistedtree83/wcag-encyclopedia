@@ -118,7 +118,7 @@ function toHex({ r, g, b }: Rgb): string {
 /**
  * The closest colour of the same hue as `fg` that reaches `target` against `bg`: mix `fg`
  * towards black and towards white in 1% steps, and keep whichever needs the smaller change.
- * `null` only if neither direction gets there (cannot happen for the 4.5:1 threshold).
+ * `null` only if neither direction gets there (cannot happen for the 4.5 : 1 threshold).
  */
 export function nearestPass(fg: string, bg: string, target = AA_BODY): string | null {
   const from = parseHex(fg);

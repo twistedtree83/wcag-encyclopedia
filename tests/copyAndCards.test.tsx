@@ -17,18 +17,13 @@ import { find, findAll, parseMarkup, textOf } from './markup';
  * cards in their own principle's colour, the footer landmark and the favicon.
  */
 
-const text = (s: string) =>
-  s
-    .replace(/<[^>]+>/g, ' ')
-    .replaceAll('&#x27;', "'")
-    .replaceAll('&quot;', '"')
-    .replaceAll('&amp;', '&')
-    .replace(/\s+/g, ' ');
+/** The words a reader meets in rendered markup. */
+const text = (html: string) => textOf(parseMarkup(html));
 
 /** Every page the build writes, the 404 page included, as the words a reader meets. */
 const PAGES = [...ROUTES, NOT_FOUND].map((route) => {
   const { html, title, description } = render(route);
-  return { path: route.path || 'home', words: text(`${title} ${description} ${html}`) };
+  return { path: route.path || 'home', words: `${title} ${description} ${text(html)}` };
 });
 
 const FOUR = ['Body text', 'Large text', 'Enhanced text', 'Borders, icons and controls'];
@@ -80,7 +75,7 @@ describe('Home and the pledge', () => {
   it('call the lab a lab', () => {
     expect(home).toContain('Each criterion page has a lab you can break yourself');
     expect(COMMITMENTS.map((c) => c.body).join(' ')).toMatch(/\blab\b/);
-    expect(COMMITMENTS.map((c) => c.body).join(' ')).not.toMatch(/exhibit/);
+    expect(COMMITMENTS.map((c) => c.body).join(' ')).not.toMatch(/exhibit|\bdemo\b|failing example/);
   });
 });
 

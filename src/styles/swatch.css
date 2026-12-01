@@ -290,7 +290,7 @@ section.band {
 
 /* --- Markers and badges ----------------------------------------------------------------- */
 
-/* Every marker has a 1.5px --mk-edge: the sky, sun and rose fills are under 3:1 on a white
+/* Every marker has a 1.5px --mk-edge: the sky, sun and rose fills are under 3 : 1 on a white
    card, so the edge draws the shape (1.4.11, in the token audit). The triangle's clip-path
    would cut an inset shadow off its slanted sides, so its edge is a triangular ring laid over
    the fill (an even-odd polygon: the outer triangle less one 1.5px inside it). */
@@ -829,7 +829,7 @@ footer.foot p {
 .slide__top label {
   margin: 0;
 }
-/* The thumb and filled track are in ink: 3:1 or more on the panel in both themes (the token
+/* The thumb and filled track are in ink: 3 : 1 or more on the panel in both themes (the token
    audit's "range slider" pair). Sun is too pale on a white panel. */
 .slide input {
   width: 100%;
@@ -914,16 +914,6 @@ footer.foot p {
   /* A faint inner edge, so a white preview still reads as a box on a white card. */
   box-shadow: inset 0 0 0 1.5px rgba(128, 128, 128, 0.45);
   transition: filter 0.2s;
-}
-/* The caption over the preview, in the site's colours whatever the pair is. */
-.prev .prev-cap {
-  justify-self: start;
-  margin: 0 0 4px;
-  padding: 2px 10px;
-  border-radius: var(--rad-badge);
-  background: var(--bg);
-  color: var(--ink);
-  font: 700 13px/1.5 var(--fb), sans-serif;
 }
 .prev.grey {
   filter: grayscale(1);
@@ -2876,7 +2866,7 @@ footer.foot p {
   list-style: none;
 }
 
-/* 1.4.1: the sentence is --ink-2, so the depicted link is under 3:1 from it in both themes. */
+/* 1.4.1: the sentence is --ink-2, so the depicted link is under 3 : 1 from it in both themes. */
 .vis-prose {
   margin: 0;
   font-size: 17px;

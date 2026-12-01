@@ -14,8 +14,12 @@ export type ThresholdCheck = {
    * spoken result read it from here.
    */
   readonly name: string;
-  /** Level and criterion, e.g. "AA · 1.4.3". */
-  readonly level: string;
+  /** The criterion that sets it, e.g. "1.4.3". */
+  readonly criterion: string;
+  /** That criterion's level (CONTEXT.md, "Level"): "AA" or "AAA". */
+  readonly level: 'AA' | 'AAA';
+  /** Level and criterion as the result tiles show them, e.g. "AA · 1.4.3", from the two above. */
+  readonly ref: string;
   /** The start of its sentence, before the ratio: "Body text needs". */
   readonly needs: string;
   /**
@@ -27,21 +31,45 @@ export type ThresholdCheck = {
   readonly text: boolean;
 };
 
-function named(
+/** A threshold, with the names and labels it is read by derived from its one name. */
+function thresholdCheck(
   threshold: number,
   name: string,
-  level: string,
+  level: 'AA' | 'AAA',
+  criterion: string,
   text: boolean,
   verb: 'needs' | 'need' = 'needs',
 ): ThresholdCheck {
-  return { threshold, name, level, needs: `${name} ${verb}`, scope: name.toLowerCase(), text };
+  return {
+    threshold,
+    name,
+    criterion,
+    level,
+    ref: `${level} · ${criterion}`,
+    needs: `${name} ${verb}`,
+    scope: name.toLowerCase(),
+    text,
+  };
 }
 
+export const BODY_TEXT = thresholdCheck(AA_BODY, 'Body text', 'AA', '1.4.3', true);
+export const LARGE_TEXT = thresholdCheck(AA_LARGE, 'Large text', 'AA', '1.4.3', true);
+export const ENHANCED_TEXT = thresholdCheck(AAA_BODY, 'Enhanced text', 'AAA', '1.4.6', true);
+/** The one non-text threshold, set by 1.4.11. */
+export const BORDERS_ICONS_CONTROLS = thresholdCheck(
+  AA_UI,
+  'Borders, icons and controls',
+  'AA',
+  '1.4.11',
+  false,
+  'need',
+);
+
 export const THRESHOLD_CHECKS: readonly ThresholdCheck[] = [
-  named(AA_BODY, 'Body text', 'AA · 1.4.3', true),
-  named(AA_LARGE, 'Large text', 'AA · 1.4.3', true),
-  named(AAA_BODY, 'Enhanced text', 'AAA · 1.4.6', true),
-  named(AA_UI, 'Borders, icons and controls', 'AA · 1.4.11', false, 'need'),
+  BODY_TEXT,
+  LARGE_TEXT,
+  ENHANCED_TEXT,
+  BORDERS_ICONS_CONTROLS,
 ];
 
 /** The three text thresholds, in the same order. */
@@ -87,5 +115,5 @@ export function resultsSaid(checks: readonly ThresholdCheck[], ratio: number): s
  * criterion with no threshold here (1.4.1).
  */
 export function checkJudgedOn(criterion: string): ThresholdCheck | undefined {
-  return THRESHOLD_CHECKS.find((c) => c.level.endsWith(` · ${criterion}`));
+  return THRESHOLD_CHECKS.find((c) => c.criterion === criterion);
 }

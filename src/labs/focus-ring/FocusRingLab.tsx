@@ -147,7 +147,7 @@ export function FocusRingLab() {
                 {s.score} : 1 against {s.against}
               </strong>
               <span>
-                {s.passes ? 'Stands out' : 'Lost'}: needs {RING_CHECK.threshold} : 1 ({RING_CHECK.level})
+                {s.passes ? 'Stands out' : 'Lost'}: needs {RING_CHECK.threshold} : 1 ({RING_CHECK.ref})
               </span>
             </li>
           ))
