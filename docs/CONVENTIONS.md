@@ -309,6 +309,10 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
 - Contrast maths lives in `src/color/contrast.ts`. Ratios are truncated, never rounded:
   `formatScore`, `passesThreshold`. Threshold lists live in `src/labs/shared/thresholds.ts`. Don't
   re-implement either in a lab.
+- Judge against a named threshold (`BODY_TEXT`, `LARGE_TEXT`, `ENHANCED_TEXT`,
+  `BORDERS_ICONS_CONTROLS`) or `checkJudgedOn(criterion)`, never by looking one up by its ratio:
+  large text and borders, icons and controls are both 3, so a ratio names neither. Each
+  threshold's `name` is the one source of its wording, on tiles, cards and in what is spoken.
 - Never call a threshold or a criterion a "rule" in code, class names or copy. That includes a
   record's `procedure` and `questions`, even about CSS ("styles on `:focus`", not "`:focus`
   rules"). Only the full unit run catches it, since `tests/styleRules.test.ts` reads every record.
@@ -444,6 +448,10 @@ one entry per line so parallel work merges cleanly, and check each step:
   counts as a Tab stop.
 - `aria-labelledby` and `<label for>` ids resolve only inside the example root, so keep labels
   inside the example.
+- A focus ring on a control inside `.cf` (the colour field) must be inset (`outline-offset:
+  -3px`): `.cf` keeps `overflow: hidden`, which clips an outward ring.
+- To count announcements in e2e, use `countSpoken(lab)` from `e2e/labs/support.ts`: the shell
+  empties the region and refills it, so reading its text once misses a repeat.
 - Memoise a lab's `said` on what it derives from. A new object every render restarts the 500 ms
   timer, so the lab never announces.
 - axe's `color-contrast` skips inert content and `link-in-text-block` doesn't. A hue-only link
@@ -493,6 +501,11 @@ one entry per line so parallel work merges cleanly, and check each step:
   was cut (`git merge-base --is-ancestor <target> <branch>`), the merged tree is the tree that
   passed, so the gate is not re-run; confirm with `npm run build`. If the target has moved, run
   the full `npm run verify` on the merge.
+- A state that lives only in component state (Home's index while filtered or empty) has no URL,
+  so `axeStates([...urls])` can't reach it. Drive it in the spec instead, as `e2e/axe.spec.ts`
+  does by typing into Home's search.
+- The copy-words test reads rendered pages only. The design guide, docs and code comments are
+  held to the same words and "4.5 : 1" notation by review alone.
 - Open pages with `open(page, url)` from `e2e/support/open.ts`: it checks the page was built
   (200), waits for `<html data-hydrated="true">` and then for `document.fonts.ready`, so
   controls are live and geometry is measured in the real fonts. After a reload or a navigation
