@@ -339,9 +339,14 @@ and the one polite region. To add a lab:
    The mock passes axe in every state like the rest of the lab. Only a mock that depicts a
    failure axe would flag (failing contrast) carries `data-depicts-failure`, on exactly the
    depicted content and only while it fails.
-3. `verdict` is `{ criterion, passes }` for what's on screen. `said` is a new `{ text }` object
-   for each change the reader makes, and `null` (or unchanged) otherwise. Reset sets it to
-   `null`, so it is never announced. Don't add a live region of your own.
+3. `verdict` is `{ criterion, passes, scope? }` for what's on screen; `scope` names the
+   threshold judged when the criterion has several ("1.4.3 fails for body text"), and only the
+   contrast labs set it. `said` is a new `{ text }` object for each change the reader makes,
+   and `null` (or unchanged) otherwise: the starting state, a URL preload. An action that may
+   leave the result as it was names itself first ("Colours swapped. …"). Reset sets it to
+   `null`: the shell announces Reset itself in every lab ("Lab reset. <verdict>."). The shell
+   empties the region before each message, so a repeat of the same words is spoken again.
+   Don't add a live region of your own.
 4. Register it in `src/labs/<name>/lab.ts`: `export default { id, title, criteria, steps, Lab } satisfies
    LabEntry;`. `steps` is "How to use this lab" (goal, controls, what to try, what the result
    means), which the shell shows above the lab on criterion pages; `tests/labSteps.test.tsx` holds every lab to it. A step that puts a control in curly quotes (“Live captions”) must quote what the lab shows when it opens, as `tests/labStepNames.test.tsx` checks; the only other quotes are values the reader types (type “#999999”). with `flagshipFor: '<num>'` if it is that criterion's flagship, and

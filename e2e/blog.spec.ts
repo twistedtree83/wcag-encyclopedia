@@ -113,7 +113,7 @@ test.describe('the blog', () => {
         await expect(box.locator('figure.stage.bad')).toHaveCount(1);
         await expect(box.locator('figure.stage.good')).toHaveCount(1);
       } else {
-        await expect(box.locator(`.lab-slot[data-lab="${embed.lab}"] .lab-verdict`)).toHaveText(new RegExp(`^${embed.num.replace(/\./g, '\\.')} (passes|fails)$`));
+        await expect(box.locator(`.lab-slot[data-lab="${embed.lab}"] .lab-verdict`)).toHaveText(new RegExp(`^${embed.num.replace(/\./g, '\\.')} (passes|fails)( for [a-z, ]+)?$`));
       }
       const [response] = await Promise.all([
         page.waitForResponse((r) => new URL(r.url()).pathname === `/criteria/${embed.num}/`),

@@ -127,41 +127,59 @@ describe('the colour check lab', () => {
 
 describe('what the colour check announces', () => {
   const start = initialPairModel({ fg: '#1A1C1C', bg: '#F8D17D' });
+  const change = { announce: true } as const;
+  const preload = { announce: false } as const;
+  const swap = { announce: true, action: 'Colours swapped.' } as const;
 
   it('announces nothing before the reader changes anything', () => {
-    expect(start.heard).toBeNull();
+    expect(start.said).toBeNull();
     expect(start.changes).toBe(0);
   });
 
   it('never announces a load the reader did not make (a ?fg=/?bg= preload), even after a change of theirs', () => {
-    const mine = nextPairModel(start, '#999999', '#FFFFFF', true);
+    const mine = nextPairModel(start, '#999999', '#FFFFFF', change);
     expect(mine.changes).toBe(1);
-    expect(mine.heard).toEqual({ fg: '#999999', bg: '#FFFFFF' });
+    expect(mine.said).toEqual({ text: '2.84 to 1. Fails for text and for controls.' });
 
-    const preloaded = nextPairModel(mine, '#B5B5B5', '#FFFFFF', false);
+    const preloaded = nextPairModel(mine, '#B5B5B5', '#FFFFFF', preload);
     expect(preloaded.pair).toEqual({ fg: '#B5B5B5', bg: '#FFFFFF' });
     // Nothing the announcement keys on has moved, so no new verdict is spoken.
     expect(preloaded.changes).toBe(1);
-    expect(preloaded.heard).toBe(mine.heard);
+    expect(preloaded.said).toBe(mine.said);
   });
 
   it('announces each change the reader makes', () => {
-    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', false);
-    expect(preloaded.heard).toBeNull();
-    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', true);
+    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', preload);
+    expect(preloaded.said).toBeNull();
+    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', change);
     expect(mine.changes).toBe(1);
-    expect(mine.heard).toEqual({ fg: '#777777', bg: '#FFFFFF' });
+    expect(mine.said).toEqual({ text: '4.47 to 1. Passes only for large text, borders and icons.' });
   });
-  it('Reset returns to the starting pair and announces nothing, even after a preload', () => {
-    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', false);
-    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', true);
+
+  it('names a swap, then gives the ratio and result', () => {
+    const swapped = nextPairModel(start, '#F8D17D', '#1A1C1C', swap);
+    expect(swapped.said).toEqual({ text: 'Colours swapped. 11.74 to 1. Passes for all text, even AAA.' });
+  });
+
+  it('has something new to say on a second swap, although the words are the same', () => {
+    const once = nextPairModel(start, '#F8D17D', '#1A1C1C', swap);
+    const twice = nextPairModel(once, '#1A1C1C', '#F8D17D', swap);
+    const thrice = nextPairModel(twice, '#F8D17D', '#1A1C1C', swap);
+    expect(thrice.said).toEqual(once.said);
+    // A new object is a new announcement: the lab shell speaks each one.
+    expect(thrice.said).not.toBe(once.said);
+  });
+
+  it('Reset returns to the starting pair and leaves the saying to the lab shell, even after a preload', () => {
+    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', preload);
+    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', change);
     const reset = resetPairModel(mine);
     expect(reset.pair).toEqual({ fg: '#1A1C1C', bg: '#F8D17D' });
-    expect(reset.heard).toBeNull();
+    // The shell announces Reset itself, as it does for every lab.
+    expect(reset.said).toBeNull();
     // The next change of the reader's is still announced.
-    expect(nextPairModel(reset, '#999999', '#FFFFFF', true).heard).toEqual({
-      fg: '#999999',
-      bg: '#FFFFFF',
+    expect(nextPairModel(reset, '#999999', '#FFFFFF', change).said).toEqual({
+      text: '2.84 to 1. Fails for text and for controls.',
     });
   });
 });

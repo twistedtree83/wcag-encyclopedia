@@ -12,7 +12,7 @@ export { open };
  *
  *   - both verdicts are reachable with the keyboard alone
  *   - axe passes in the failing state as well as the starting one
- *   - Reset returns to the starting state and is not announced
+ *   - Reset returns to the starting state and is announced, naming the reset and giving the verdict
  *   - a verdict flip animates with the state-change token, and is instant under reduced motion
  *     and under `data-motion="off"`
  *
@@ -71,18 +71,39 @@ export const colourToFail = async (lab: Locator, page: Page) => {
 export const COLOUR_SAID = '2.84 to 1. Fails for text and for controls.';
 
 const verdict = (lab: Locator) => lab.locator('.lab-verdict');
-const live = (lab: Locator) => lab.locator('[aria-live="polite"]');
+export const live = (lab: Locator) => lab.locator('[aria-live="polite"]');
 
 /*
  * The live region speaks ANNOUNCE_DELAY_MS (500 ms, LabShell.tsx) after the reader's last change.
  * Under a loaded machine a timer plus a render can take longer than expect's 5 s default, so
- * waiting for an announcement gets its own budget; and a check that Reset said nothing waits
- * past two delays, so a wrongly scheduled announcement would have landed.
+ * waiting for an announcement gets its own budget.
  */
-const ANNOUNCE_DELAY_MS = 500;
-const HEARD_WITHIN_MS = 15_000;
-const heard = (lab: Locator, text: string) =>
+export const HEARD_WITHIN_MS = 15_000;
+export const heard = (lab: Locator, text: string) =>
   expect(live(lab)).toHaveText(text, { timeout: HEARD_WITHIN_MS });
+
+/** How the shell starts its Reset announcement (LabShell.tsx). */
+export const RESET_SAID = 'Lab reset.';
+
+/**
+ * Counts the messages the lab's live region speaks from now on: each time it is given text,
+ * having been empty or held other text. A screen reader speaks a region when its text changes,
+ * so a repeat must reach the region as a change. Returns a reader of the count.
+ */
+export async function countSpoken(lab: Locator): Promise<() => Promise<number>> {
+  const key = `spoken${Math.random().toString(36).slice(2)}`;
+  await live(lab).evaluate((region, k) => {
+    const w = window as unknown as Record<string, number>;
+    w[k] = 0;
+    let last = region.textContent ?? '';
+    new MutationObserver(() => {
+      const now = region.textContent ?? '';
+      if (now && now !== last) w[k]! += 1;
+      last = now;
+    }).observe(region, { childList: true, characterData: true, subtree: true });
+  }, key);
+  return () => live(lab).evaluate((_, k) => (window as unknown as Record<string, number>)[k]!, key);
+}
 
 /** What the reader sees in a lab: its text, minus the live region, and every control's value. */
 const snapshot = (lab: Locator) =>
@@ -177,7 +198,7 @@ export function labCases(cases: readonly LabCase[]) {
         expect(again.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
       });
 
-      test('Reset returns to the start, unannounced', async ({ page }) => {
+      test('Reset returns to the start, and says so with the verdict', async ({ page }) => {
         await open(page, c.url);
         const lab = page.locator(c.lab);
         const before = await snapshot(lab);
@@ -188,9 +209,13 @@ export function labCases(cases: readonly LabCase[]) {
         await lab.getByRole('button', { name: 'Reset' }).click();
         await expect(verdict(lab)).toHaveText(start);
         expect(await snapshot(lab)).toEqual(before);
-        // The live region still holds the reader's last change: Reset said nothing new.
-        await page.waitForTimeout(ANNOUNCE_DELAY_MS * 2);
-        await expect(live(lab)).toHaveText(c.said);
+        // Reset is a change the reader made: the shell names it and gives the lab's result.
+        await heard(lab, `${RESET_SAID} ${start}.`);
+        // A second Reset is spoken again, although its words are the same.
+        const spoken = await countSpoken(lab);
+        await lab.getByRole('button', { name: 'Reset' }).click();
+        await heard(lab, `${RESET_SAID} ${start}.`);
+        await expect.poll(spoken, { timeout: HEARD_WITHIN_MS }).toBe(1);
       });
 
       test('a verdict flip settles with the state-change token', async ({ page }) => {

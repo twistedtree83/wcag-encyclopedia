@@ -10,7 +10,7 @@ import { RatioExplained } from '../shared/RatioExplained';
  *
  * It sits in the lab shell, which owns the verdict, Reset and the polite region. Each slider
  * change hands the shell a new `said`, so a drag is announced once it rests; Reset hands it
- * `null`, so going back to the start is not announced. Ids come from `useId`, since Home shows
+ * `null`, and the shell announces the reset itself. Ids come from `useId`, since Home shows
  * this lab too.
  */
 
