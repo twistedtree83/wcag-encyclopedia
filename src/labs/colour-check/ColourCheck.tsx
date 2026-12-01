@@ -263,7 +263,7 @@ export function ColourCheck({
 
       <ul className="res">
         {THRESHOLD_CHECKS.map((check) => {
-          const { threshold, name, level } = check;
+          const { threshold, name, ref } = check;
           const ok = passesThreshold(ratio, threshold);
           return (
             <li className={ok ? 'ok' : 'bad'} key={name}>
@@ -271,7 +271,7 @@ export function ColourCheck({
                 {ok ? <PassIcon /> : <FailIcon />}
                 {ok ? 'Passes' : 'Fails'}
               </strong>
-              <span>{`${name}, ${level}`}</span>
+              <span>{`${name}, ${ref}`}</span>
               <span>{checkSentence(check, ratio, 'This pair has')}</span>
             </li>
           );

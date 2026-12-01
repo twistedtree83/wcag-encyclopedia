@@ -49,7 +49,7 @@ export function Thresholds() {
       <ul className="thresholds">
         {CRITERIA.map(({ check, aside, fill, body }) => (
           <li key={check.name}>
-            <p className="k">{`${check.criterion} · Level ${check.grade}${aside}`}</p>
+            <p className="k">{`${check.criterion} · Level ${check.level}${aside}`}</p>
             <h3>{check.name}</h3>
             <p className="big">{`${check.threshold} : 1`}</p>
             <div className="bar" aria-hidden="true">

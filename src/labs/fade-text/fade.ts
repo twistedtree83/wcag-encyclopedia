@@ -50,7 +50,7 @@ export function fadeState(faded: number): FadeState {
   const ratioText = `${formatScore(ratio)} : 1`;
   const results = TEXT_CHECKS.map((c) => ({
     name: c.name,
-    level: c.level,
+    level: c.ref,
     passes: passesThreshold(ratio, c.threshold),
     sentence: checkSentence(c, ratio, 'This text has'),
   }));

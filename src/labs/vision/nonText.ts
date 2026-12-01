@@ -57,7 +57,7 @@ export function ntState({ faded, filter }: NonText): NonTextState {
     ratioText: cue.ratioText,
     result: {
       name: UI_CHECK.name,
-      level: UI_CHECK.level,
+      level: UI_CHECK.ref,
       passes,
       sentence: checkSentence(UI_CHECK, cue.ratio, 'These edges have'),
     },

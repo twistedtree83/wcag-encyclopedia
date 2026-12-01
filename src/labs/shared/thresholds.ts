@@ -16,10 +16,10 @@ export type ThresholdCheck = {
   readonly name: string;
   /** The criterion that sets it, e.g. "1.4.3". */
   readonly criterion: string;
-  /** That criterion's level, "AA" or "AAA". */
-  readonly grade: 'AA' | 'AAA';
-  /** Level and criterion, e.g. "AA · 1.4.3", from the two above. */
-  readonly level: string;
+  /** That criterion's level (CONTEXT.md, "Level"): "AA" or "AAA". */
+  readonly level: 'AA' | 'AAA';
+  /** Level and criterion as the result tiles show them, e.g. "AA · 1.4.3", from the two above. */
+  readonly ref: string;
   /** The start of its sentence, before the ratio: "Body text needs". */
   readonly needs: string;
   /**
@@ -35,7 +35,7 @@ export type ThresholdCheck = {
 function thresholdCheck(
   threshold: number,
   name: string,
-  grade: 'AA' | 'AAA',
+  level: 'AA' | 'AAA',
   criterion: string,
   text: boolean,
   verb: 'needs' | 'need' = 'needs',
@@ -44,8 +44,8 @@ function thresholdCheck(
     threshold,
     name,
     criterion,
-    grade,
-    level: `${grade} · ${criterion}`,
+    level,
+    ref: `${level} · ${criterion}`,
     needs: `${name} ${verb}`,
     scope: name.toLowerCase(),
     text,
