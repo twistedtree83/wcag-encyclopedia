@@ -142,8 +142,10 @@ component, models, query module, `lab.ts` registration and `lab.css`. The regist
 by its `lab.ts`; `src/labs/shared/` holds the parts every lab uses and is not a lab folder.
 
 **Verdict** — the line in a lab stating whether the lab's current state passes or fails, naming
-the criterion by number and carrying a glyph as well as colour: "1.4.3 fails". Every lab has
-exactly one, and it is announced politely after the reader stops changing things.
+the criterion by number and carrying a glyph as well as colour: "1.4.3 fails". A lab that judges
+one of a criterion's several thresholds adds that scope: "1.4.3 fails for body text". Every lab
+has exactly one, and it is announced politely after the reader stops changing things, and after
+Swap and Reset, naming the action.
 
 **Flagship lab** — a lab with more depth than crossing the pass/fail line once: several
 thresholds, presets, or markup the reader edits. A handful of criteria have one; every other lab
