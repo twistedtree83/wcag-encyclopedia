@@ -174,7 +174,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 | `--h1-sub` | Headline on other pages | 84px | `max(44px, min(84px, 7.5vw))` |
 | `--h2` | Section headings | 64px | `max(36px, min(64px, 6vw))` |
 | `--h3` | Card titles | 22px | Principle cards use 1.55×, rule cards 1.2× |
-| `--num` | Big numbers: ratios, stats | 64px | Hero stats and the checker score use 0.7× |
+| `--num` | Big numbers: ratios, stats | 64px | Hero stats and the colour check score use 0.7× |
 | `--lede` | Intro paragraphs | 20px | |
 | `--body` | Body text | 18px | |
 | `--small` | Meta, captions, chips, footer | 15px | Never below 13px anywhere |
@@ -214,7 +214,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 
 | Component | Desktop | Under 1100px | Under 900px |
 |---|---|---|---|
-| Home hero | Text 6 / checker 5 | Stacked | Stacked |
+| Home hero | Text 6 / colour check 5 | Stacked | Stacked |
 | Done well, done badly | 3 columns | 2 | 1 |
 | Principle cards | 4 | 2 | 1 |
 | Index cards | 3 | 2 | 1 |
@@ -295,7 +295,7 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 | Small | `.btn.sm` | 44px tall, 18px padding, 15px text. Used in cards |
 
 - Height `--btn-h` 55px, side padding `--btn-px` 24px, weight 500, fully round.
-- Label: a verb and an object ("Browse all 55 criteria", "Try it in the checker"). An arrow (→) may follow and is `aria-hidden`.
+- Label: a verb and an object ("Browse all 55 criteria", "Try it in the colour check"). An arrow (→) may follow and is `aria-hidden`.
 - Hover lifts by `--lift`; press returns to rest.
 
 ### 8.3 Home hero
@@ -352,7 +352,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 ![All six pairs](screenshots/components/pairs-grid-dark.png)
 
-- Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the checker" button that loads the bad pair and moves focus to the text-colour field.
+- Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the colour check" button that loads the bad pair and moves focus to the text-colour field.
 - Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1".
 - The badly tile's sample text is a pseudo-element hidden from assistive technology. The badge carries the meaning and includes the hex codes for screen readers.
 - The six pairs:
@@ -418,19 +418,21 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
   - three pass/fail boxes
 - Moving the slider really does fade the exhibit text. That is the lesson, and it's under the user's control.
 
-### 8.11 What the numbers mean: the contrast threshold cards
+### 8.11 Three contrast criteria: the threshold cards
 
 ![Contrast rules](screenshots/components/contrast-rules-dark.png)
 
 ![Learn cards](screenshots/components/learn-cards-dark.png)
 
-One section on the colour check page, headed "What the numbers mean": the 1 : 1 to 21 : 1 scale in its intro, then three cards: Text 4.5:1 (with large text's 3:1), Enhanced text 7:1, Controls and graphics 3:1. Each has its criterion and level, the ratio at `--num`, a bar showing the ratio out of 21, and a sentence or two. The bars are decorative and the numbers carry the meaning. The earlier separate "what the numbers mean" cards (second screenshot) repeated them and are gone.
+One section on the colour check page, headed "Three contrast criteria": the 1 : 1 to 21 : 1 scale in its intro, which says the three criteria set four thresholds, then one card per criterion, in this order: Body text 4.5 : 1 (1.4.3, with large text's 3 : 1 in its sentence), Enhanced text 7 : 1 (1.4.6), Borders, icons and controls 3 : 1 (1.4.11). Each has its criterion and level, the ratio at `--num`, a bar showing the ratio out of 21, and a sentence or two.
+
+A threshold has one name everywhere: body text, large text, enhanced text, and borders, icons and controls. The names live in the thresholds table the labs share (`src/labs/shared/thresholds.ts`), and the result tiles, these cards and every spoken result read them from it. Ratios are written with spaces, "4.5 : 1", in all copy. The bars are decorative and the numbers carry the meaning. The earlier separate "what the numbers mean" cards (second screenshot) repeated them and are gone.
 
 ### 8.12 New in 2.2
 
 ![New in 2.2](screenshots/components/new-in-2-2-dark.png)
 
-Six link cards in rotating sun, sky and rose. Each has the number in Figtree 800 at 30px, the name, and "Level X." followed by the criterion's "passes when" sentence.
+Six link cards, each in its own criterion's principle colour (sky, sun, rose or white, as the principle cards), with that principle's marker in ink (`--on-a`) above the number, so the principle is never carried by hue alone. The link names the principle for screen readers after the number. Each has the number in Figtree 800 at 30px, the name, and "Level X." followed by "Fails when:" and the fail caption, as on an index card. Ink on each accent is in the token contrast audit (§3.4).
 
 ### 8.13 Pledge panel
 
@@ -466,7 +468,7 @@ Six link cards in rotating sun, sky and rose. Each has the number in Figtree 800
 
 ![Footer](screenshots/components/footer-dark.png)
 
-Logo and a one-line description, then three link columns: Principles, Tools and About. 15px text in `--ink-2`, links underline on hover, and the top border is `--line`.
+Logo and a one-line description, then three link columns: Principles, Tools (Colour check, Search criteria, New in 2.2, Glossary, Blog) and About. The columns sit in a navigation landmark labelled "Footer". 15px text in `--ink-2`, links underline on hover, and the top border is `--line`.
 
 ### 8.16 Dashed loop lines
 
@@ -505,9 +507,9 @@ Every count comes from the corpus. The three contrast thresholds are on the colo
 Sections, in order:
 
 1. Page head with eyebrow, h1 "Colour check. *Will people read it?*", a lede that says what contrast and a contrast ratio are and which criteria set the minimum, and the preset chips
-2. The wide checker
+2. The wide colour check
 3. Done well, done badly
-4. What the numbers mean: the scale, then the three contrast thresholds, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its ratio (§8.11)
+4. Three contrast criteria: the scale, then one card per criterion, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its threshold's ratio (§8.11)
 5. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
 
 URL parameters `?fg=` and `?bg=` preload a pair.
@@ -528,7 +530,7 @@ URL parameters `?fg=` and `?bg=` preload a pair.
 
 ### 9.4 Criterion (`criterion.html?c=1.4.3`)
 
-The page parts are listed in [8.14](#814-criterion-page-parts). Screenshots show 1.4.3, which includes the colour check, and 2.4.11, which is new in 2.2 and has no checker.
+The page parts are listed in [8.14](#814-criterion-page-parts). Screenshots show 1.4.3, which includes the colour check, and 2.4.11, which is new in 2.2 and has no colour check.
 
 | 1.4.3 dark | 1.4.3 light | 2.4.11 dark | Phone |
 |---|---|---|---|

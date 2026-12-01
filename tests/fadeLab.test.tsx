@@ -30,7 +30,7 @@ describe('the fade model', () => {
     expect(fadeState(0).results.map((r) => `${r.name}, ${r.level}`)).toEqual([
       'Body text, AA · 1.4.3',
       'Large text, AA · 1.4.3',
-      'Body text, AAA · 1.4.6',
+      'Enhanced text, AAA · 1.4.6',
     ]);
   });
 
@@ -51,13 +51,13 @@ describe('the fade model', () => {
     expect(fadeState(75).results.map((r) => r.sentence)).toEqual([
       'Body text needs at least 4.5 : 1. This text has 2.78 : 1.',
       'Large text needs at least 3 : 1. This text has 2.78 : 1.',
-      'Body text at AAA needs at least 7 : 1. This text has 2.78 : 1.',
+      'Enhanced text needs at least 7 : 1. This text has 2.78 : 1.',
     ]);
   });
 
   it('describes the state in one sentence for the live region', () => {
     expect(fadeState(75).announcement).toBe(
-      '75% faded. Contrast ratio 2.78 : 1. Fails body text AA, fails large text AA, fails body text AAA.',
+      '75% faded. Contrast ratio 2.78 : 1. Fails for body text, large text, and enhanced text.',
     );
   });
 });

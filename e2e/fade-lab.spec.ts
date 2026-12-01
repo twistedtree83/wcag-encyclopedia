@@ -59,7 +59,7 @@ test('fading the text updates the exhibit, ratio, scale and results', async ({ p
     )
     .toBe(34);
   await expect(lab.locator('.ratio-scale__said')).toHaveText(
-    'On the scale from 1 : 1 to 21 : 1, 2.78 : 1 is below 3 : 1: too low for text, borders or icons.',
+    'On the scale from 1 : 1 to 21 : 1, 2.78 : 1 is below 3 : 1: too low for every threshold.',
   );
   await expect(lab.locator('.lab-res li').first()).toContainText(
     'Body text needs at least 4.5 : 1. This text has 2.78 : 1.',
@@ -78,7 +78,7 @@ test('announces once the slider rests, not on every step', async ({ page }) => {
   await expect(region).toHaveText('');
   // …then speaks the final state once.
   await expect(region).toHaveText(
-    '23% faded. Contrast ratio 10.78 : 1. Passes body text AA, passes large text AA, passes body text AAA.',
+    '23% faded. Contrast ratio 10.78 : 1. Passes for body text, large text, and enhanced text.',
   );
   // The visible ratio and results are not live regions themselves.
   await expect(lab.locator('output')).toHaveAttribute('aria-live', 'off');

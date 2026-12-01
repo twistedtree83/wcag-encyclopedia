@@ -144,7 +144,7 @@ const TIP_KEYS: LiveExample['keys'] = ['hover', 'tab', 'escape'];
  * The colour criteria's live examples (#56). Each marks the parts whose colour carries meaning
  * with `data-cue` (src/live/cues.ts), and "Vision filter" measures them through greyscale and the
  * colour-vision views. The text around them is --ink-2 (`.vis-prose`), so the depicted link is
- * under 3:1 from it in both themes and only its hue sets it apart.
+ * under 3 : 1 from it in both themes and only its hue sets it apart.
  */
 
 /*
@@ -320,7 +320,7 @@ export const G1_4: readonly CriterionRecord[] = [
       'It reads the same in WCAG 2.1 and 2.2.',
     seeAlso: [
       { num: '1.4.3', reason: 'Once colour is not the only cue, the text still needs contrast to be read.' },
-      { num: '1.4.11', reason: 'Icons and borders that stand in for colour need 3:1 contrast to be seen.' },
+      { num: '1.4.11', reason: 'Icons and borders that stand in for colour need 3 : 1 contrast to be seen.' },
       { num: '3.3.1', reason: 'An error shown in red also needs words saying what went wrong.' },
     ],
     fail: {
@@ -383,14 +383,14 @@ export const G1_4: readonly CriterionRecord[] = [
       'Find everything on the page that uses colour to say something: links in text, required or invalid form fields, chart lines and segments, status labels, selected tabs, calendar days.',
       'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia, which shows the page with no colour at all) and look at each item again.',
       'Check each one still says the same thing without colour, through an icon, a text label, an underline, a pattern or a change of shape.',
-      'For links inside a paragraph with no underline, measure the [contrast ratio](glossary#contrast-ratio), how far apart two colours are in lightness, between the link colour and the text around it. Use the DevTools colour picker or the free Colour Contrast Analyser. Below 3:1, the link needs an underline or another cue that is not colour.',
+      'For links inside a paragraph with no underline, measure the [contrast ratio](glossary#contrast-ratio), how far apart two colours are in lightness, between the link colour and the text around it. Use the DevTools colour picker or the free Colour Contrast Analyser. Below 3 : 1, the link needs an underline or another cue that is not colour.',
       'Read any instruction that names a colour, such as "fields in red are required", and check the same information is given another way.',
     ],
     questions: [
       {
         question: 'Do links in body text have to be underlined to pass 1.4.1?',
         answer:
-          'No. An underline is the simplest other cue, but W3C also accepts links that differ from the text around them by colour, when the link colour has a contrast ratio of at least 3:1 with that text.',
+          'No. An underline is the simplest other cue, but W3C also accepts links that differ from the text around them by colour, when the link colour has a contrast ratio of at least 3 : 1 with that text.',
       },
       {
         question: 'Can I use red to show an error?',
@@ -412,22 +412,22 @@ export const G1_4: readonly CriterionRecord[] = [
     since: '2.1',
     guideline: '1.4',
     labs: ['colour-check', 'non-text-contrast'],
-    gist: 'Field edges, checkboxes and focus rings need 3:1 contrast.',
+    gist: 'Field edges, checkboxes and focus rings need 3 : 1 contrast.',
     plain:
-      'The parts of controls and graphics that people need to see must stand out from the colours next to them, with a [contrast ratio](glossary#contrast-ratio) of at least 3:1, a measure of how far apart two colours are in lightness. ' +
+      'The parts of controls and graphics that people need to see must stand out from the colours next to them, with a [contrast ratio](glossary#contrast-ratio) of at least 3 : 1, a measure of how far apart two colours are in lightness. ' +
       'That covers the edge of a text field, the box of a checkbox, the outline that shows which control has [keyboard focus](glossary#keyboard-focus), and the lines of a chart. ' +
       'Text has its own, higher minimum in 1.4.3.',
     impact:
       'People with low vision often cannot make out a control or a graphic that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
       'A faint field border or checkbox can be missed altogether, so they cannot find where to type or what to tick. ' +
-      'A 3:1 difference in lightness makes these parts easier to pick out for people who do not see the full range of colours.',
+      'A 3 : 1 difference in lightness makes these parts easier to pick out for people who do not see the full range of colours.',
     history:
       '[WCAG](glossary#wcag) 1.0 (1999) asked for enough contrast in images, with no number to measure. ' +
       'WCAG 2.0 (2008) set a number for text only, in 1.4.3. ' +
-      'WCAG 2.1 (2018) added 1.4.11 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), with a 3:1 minimum for controls and the graphics people need. ' +
+      'WCAG 2.1 (2018) added 1.4.11 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), with a 3 : 1 minimum for controls and the graphics people need. ' +
       'It reads the same in WCAG 2.2, which added 2.4.13 Focus Appearance at Level AAA for the size and contrast of the focus outline.',
     seeAlso: [
-      { num: '1.4.3', reason: 'Text needs its own, higher contrast: 4.5:1 for body text.' },
+      { num: '1.4.3', reason: 'Text needs its own, higher contrast: 4.5 : 1 for body text.' },
       { num: '2.4.7', reason: 'The focus outline has to be there at all before its contrast counts.' },
       { num: '1.4.1', reason: 'A state shown by a change of colour alone fails, whatever its contrast.' },
     ],
@@ -499,15 +499,15 @@ export const G1_4: readonly CriterionRecord[] = [
       question:
         'A search button shows only a magnifying glass icon, drawn in light grey #c4c4c4 on white. Does it pass 1.4.11?',
       answer:
-        'The icon is the only thing that says what the button does, so it needs 3:1 against the white around it. ' +
-        'This grey measures about 1.7:1, so many people with low vision cannot make it out.',
+        'The icon is the only thing that says what the button does, so it needs 3 : 1 against the white around it. ' +
+        'This grey measures about 1.7 : 1, so many people with low vision cannot make it out.',
       verdict: 'fail',
     },
     procedure: [
       'List each control whose edge people need to see to find it: text inputs, checkboxes, radio buttons, switches, and buttons with only an icon.',
-      'Measure each edge against the background next to it with the DevTools colour picker or the free Colour Contrast Analyser. It needs at least 3:1.',
-      'Check each state that shows by appearance alone: the tick in a checked box, the knob of a switch, the marker under the selected tab. Each needs 3:1 against what is next to it.',
-      'Tab through the page and measure the focus indicator of each control against the background around it. It needs 3:1 too.',
+      'Measure each edge against the background next to it with the DevTools colour picker or the free Colour Contrast Analyser. It needs at least 3 : 1.',
+      'Check each state that shows by appearance alone: the tick in a checked box, the knob of a switch, the marker under the selected tab. Each needs 3 : 1 against what is next to it.',
+      'Tab through the page and measure the focus indicator of each control against the background around it. It needs 3 : 1 too.',
       'Find the graphics people need to understand the content, such as icons with no text, chart lines and pie segments, and measure each against its background. Leave out parts whose information is also given in text, such as a pie segment with its value printed on it.',
       'Leave out disabled controls, and controls left in the browser’s default style.',
     ],
@@ -518,12 +518,12 @@ export const G1_4: readonly CriterionRecord[] = [
           'No. When the text shows that it is a button, no edge is needed. A border helps some people, but 1.4.11 does not ask for one.',
       },
       {
-        question: 'Does the focus indicator need 3:1 contrast?',
+        question: 'Does the focus indicator need 3 : 1 contrast?',
         answer:
-          'Yes. A focus indicator is a visual state of the control, and W3C says it needs 3:1 against the background next to it.',
+          'Yes. A focus indicator is a visual state of the control, and W3C says it needs 3 : 1 against the background next to it.',
       },
       {
-        question: 'Do disabled controls need 3:1 contrast?',
+        question: 'Do disabled controls need 3 : 1 contrast?',
         answer:
           'No. Controls people cannot use are exempt, and so are controls whose look the browser sets and the author has not changed.',
       },
@@ -737,21 +737,21 @@ export const G1_4: readonly CriterionRecord[] = [
     since: '2.0',
     guideline: '1.4',
     labs: ['colour-check', 'fade-text'],
-    gist: 'Text needs a contrast ratio of at least 4.5:1 against its background, or 3:1 when large.',
+    gist: 'Text needs a contrast ratio of at least 4.5 : 1 against its background, or 3 : 1 when large.',
     plain:
-      'Text has to stand out from its background: body text needs a [contrast ratio](glossary#contrast-ratio), a measure of how far apart two colours are in lightness, of at least 4.5:1. ' +
-      'Large text, at least 24px, or about 18.5px when bold, needs 3:1. ' +
+      'Text has to stand out from its background: body text needs a [contrast ratio](glossary#contrast-ratio), a measure of how far apart two colours are in lightness, of at least 4.5 : 1. ' +
+      'Large text, at least 24px, or about 18.5px when bold, needs 3 : 1. ' +
       'Measure each pair with a tool rather than judging by eye, because text that looks clear on your screen can be hard to read on someone else’s.',
     impact:
       'People with low vision often cannot read text that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
-      'The 4.5:1 minimum is set for eyesight of about 20/40, a loss of sharpness typical at around age 80, so that people can read the text without software that boosts contrast. ' +
+      'The 4.5 : 1 minimum is set for eyesight of about 20/40, a loss of sharpness typical at around age 80, so that people can read the text without software that boosts contrast. ' +
       'Because the ratio measures lightness, not hue, it also works for the few people who see no colour at all.',
     history:
       '[WCAG](glossary#wcag) 1.0 (1999) asked for enough contrast between text and its background, but gave no number to measure and made it the lowest priority for text. ' +
-      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.4.3, with the first number to measure: 4.5:1, at [Level AA](glossary#level). ' +
+      'WCAG 2.0 (2008) made it [success criterion](glossary#success-criterion) 1.4.3, with the first number to measure: 4.5 : 1, at [Level AA](glossary#level). ' +
       'WCAG 2.1 (2018) left it unchanged and added 1.4.11 for icons, field borders and focus rings, and it reads the same in WCAG 2.2.',
     seeAlso: [
-      { num: '1.4.11', reason: 'Icons, field borders and focus rings need contrast too, at 3:1.' },
+      { num: '1.4.11', reason: 'Icons, field borders and focus rings need contrast too, at 3 : 1.' },
       { num: '1.4.1', reason: 'Strong contrast still fails if colour alone carries the meaning.' },
       { num: '1.4.4', reason: 'Text that is easy to read must stay readable when someone enlarges it.' },
     ],
@@ -796,14 +796,14 @@ export const G1_4: readonly CriterionRecord[] = [
     quickCheck: {
       question: 'A card’s helper text is grey #767676 on white, at 16px. Does it pass 1.4.3?',
       answer:
-        'It measures 4.54:1, just above the 4.5:1 that text of that size needs. Grey text is allowed ' +
+        'It measures 4.54 : 1, just above the 4.5 : 1 that text of that size needs. Grey text is allowed ' +
         'when it is dark enough. Measure it, because a shade or two lighter would fail.',
       verdict: 'pass',
     },
     procedure: [
       'List every text colour on the page against the background behind it, including links, buttons, placeholder text, error messages and text on images.',
       'Measure each pair with the colour picker in Chrome or Edge DevTools, which shows the contrast ratio, or with the free Colour Contrast Analyser.',
-      'Check body text reaches at least 4.5:1. Large text, at least 24px, or about 18.5px when bold, needs at least 3:1.',
+      'Check body text reaches at least 4.5 : 1. Large text, at least 24px, or about 18.5px when bold, needs at least 3 : 1.',
       'Check the states too: hover, focus, visited and selected. A link that turns paler on hover has to meet the ratio in that state as well.',
       'For text over a photo or a gradient, measure against the part of the background closest in colour to the text.',
     ],
@@ -816,12 +816,12 @@ export const G1_4: readonly CriterionRecord[] = [
       {
         question: 'Does placeholder text need to meet 1.4.3?',
         answer:
-          'Yes. Placeholder text is text, so it needs 4.5:1 against the field background, like any other text of its size.',
+          'Yes. Placeholder text is text, so it needs 4.5 : 1 against the field background, like any other text of its size.',
       },
       {
-        question: 'Does a ratio of 4.49:1 round up to pass?',
+        question: 'Does a ratio of 4.49 : 1 round up to pass?',
         answer:
-          'No. W3C says the ratio is not rounded, so anything below 4.5:1 fails for normal text, however close.',
+          'No. W3C says the ratio is not rounded, so anything below 4.5 : 1 fails for normal text, however close.',
       },
       {
         question: 'Does the text in a logo need to meet 1.4.3?',

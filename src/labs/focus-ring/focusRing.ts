@@ -3,7 +3,7 @@
  * white page (thickness, offset, colour) and the verdict says whether it can still be seen.
  *
  * No new maths: a ring is visible when it clears the site's non-text threshold (the "Borders and
- * icons" row of `THRESHOLD_CHECKS`, 3:1, judged by the contrast engine) against everything it
+ * icons" row of `THRESHOLD_CHECKS`, 3 : 1, judged by the contrast engine) against everything it
  * touches. With an offset, the gap shows the page, so the ring touches only the page. With no
  * offset it sits on the button's edge and must stand out from the button too, which is how a
  * dark ring disappears into a dark control.

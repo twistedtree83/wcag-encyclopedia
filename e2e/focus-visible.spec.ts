@@ -132,8 +132,8 @@ test('the lab verdict follows thickness, gap and colour, by keyboard', async ({ 
   const l = lab(page);
   await expect(verdict(l)).toHaveText('2.4.7 passes');
   await expect(l.locator('.ring-res li')).toHaveCount(1);
-  await expect(l.locator('.ring-res li')).toContainText('6.70:1 against the page');
-  await expect(l.locator('.ring-res li')).toContainText('Stands out: needs 3:1 (AA · 1.4.11)');
+  await expect(l.locator('.ring-res li')).toContainText('6.70 : 1 against the page');
+  await expect(l.locator('.ring-res li')).toContainText('Stands out: needs 3 : 1 (AA · 1.4.11)');
 
   // Close the gap: the blue ring now touches the dark button and is lost against it.
   await l.getByRole('slider', { name: 'Gap from the button' }).focus();

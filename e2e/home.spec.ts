@@ -82,11 +82,11 @@ test('the colour check works below the pairs heading, not in the hero', async ({
   await expect(check.locator('.score')).not.toContainText('11.74');
 });
 
-test('Try it in the checker loads the bad pair into the check and focuses it', async ({
+test('Try it in the colour check loads the bad pair into the check and focuses it', async ({
   page,
 }) => {
   await open(page);
-  await page.getByRole('button', { name: /^Try it in the checker\s*: White on yellow$/ }).click();
+  await page.getByRole('button', { name: /^Try it in the colour check\s*: White on yellow$/ }).click();
   await expect(page.locator('#hc-fg')).toBeFocused();
   await expect(page.locator('#hc-fg')).toHaveValue('#FFFFFF');
 });
@@ -145,7 +145,7 @@ test('the contrast thresholds are on the colour check page, not Home', async ({ 
   await expect(page.locator('.thresholds')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/contrast rules/i);
   await open(page, '/colour-check/');
-  await expect(page.getByRole('heading', { name: 'What the numbers mean' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Three contrast criteria' })).toBeVisible();
   await expect(page.locator('.thresholds li')).toHaveCount(3);
 });
 

@@ -108,8 +108,8 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     term: 'Contrast ratio',
     id: 'contrast-ratio',
     definition:
-      'How far apart two colours are in lightness, from 1:1 for the same colour to 21:1 for black on white. ' +
-      'Body text needs at least 4.5:1 against its background at Level AA.',
+      'How far apart two colours are in lightness, from 1 : 1 for the same colour to 21 : 1 for black on white. ' +
+      'Body text needs at least 4.5 : 1 against its background at Level AA.',
   },
   {
     term: 'Alt text',

@@ -17,12 +17,12 @@ export const COMMITMENTS = [
   {
     mark: 2,
     title: 'Keyboard first',
-    body: 'Every demo works without a mouse, and focus is always visible.',
+    body: 'Every lab and demo works without a mouse, and focus is always visible.',
   },
   {
     mark: 3,
     title: 'Broken examples are labelled',
-    body: 'Each failing exhibit is described in text, so a [screen reader](glossary#screen-reader) hears what is wrong instead of the mess itself.',
+    body: 'Each failing example and lab is described in text, so a [screen reader](glossary#screen-reader) hears what is wrong instead of the mess itself.',
   },
   {
     mark: 4,

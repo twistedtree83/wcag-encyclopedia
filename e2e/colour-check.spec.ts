@@ -63,7 +63,7 @@ test('results show pass and fail with a word for each of the four thresholds', a
   await expect(rows.nth(0)).toContainText('Body text, AA · 1.4.3');
   await expect(rows.nth(1)).toContainText('Passes');
   await expect(rows.nth(2)).toContainText('Fails');
-  await expect(rows.nth(2)).toContainText('Body text, AAA · 1.4.6');
+  await expect(rows.nth(2)).toContainText('Enhanced text, AAA · 1.4.6');
   await expect(rows.nth(3)).toContainText('Passes');
   await expect(rows.locator('svg')).toHaveCount(4);
   await expect(check(page).locator('.res a')).toHaveCount(0);
@@ -145,7 +145,7 @@ test('Swap is announced by name with the ratio and result, and again on a second
   await open(page);
   const lab = check(page);
   const swap = lab.getByRole('button', { name: 'Swap text and background colours' });
-  const said = 'Colours swapped. 11.74 to 1. Passes for all text, even AAA.';
+  const said = 'Colours swapped. 11.74 to 1. Passes for body text, large text, enhanced text, and borders, icons and controls.';
   await swap.click();
   await heard(lab, said);
   const spoken = await countSpoken(lab);
@@ -171,11 +171,11 @@ test('swap, quick-start pairs and the greyscale preview work', async ({ page }) 
   await expect(preview(page)).toHaveCSS('filter', 'grayscale(1)');
 });
 
-test('Try it in the checker loads the bad pair and moves focus to the text colour', async ({
+test('Try it in the colour check loads the bad pair and moves focus to the text colour', async ({
   page,
 }) => {
   await open(page);
-  await page.getByRole('button', { name: /^Try it in the checker\s*: White on yellow$/ }).click();
+  await page.getByRole('button', { name: /^Try it in the colour check\s*: White on yellow$/ }).click();
   await expect(textHex(page)).toHaveValue('#FFFFFF');
   await expect(bgHex(page)).toHaveValue('#F8D17D');
   await expect(textHex(page)).toBeFocused();
@@ -193,7 +193,7 @@ test('the verdict is announced politely, half a second after the last change', a
   await page.waitForTimeout(200);
   await expect(live).toHaveText('');
   // ...but once the changes stop.
-  await expect(live).toHaveText('2.84 to 1. Fails for text and for controls.');
+  await expect(live).toHaveText('2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.');
 });
 
 test('failing samples in pair cards are hidden from assistive technology', async ({ page }) => {
@@ -221,7 +221,7 @@ test('a ?fg= / ?bg= preload is not announced; the reader’s next change is', as
   await page.waitForTimeout(800);
   await expect(live).toHaveText('');
   await textHex(page).fill('999');
-  await expect(live).toHaveText('2.84 to 1. Fails for text and for controls.');
+  await expect(live).toHaveText('2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.');
 });
 
 for (const num of ['1.4.1', '1.4.3', '1.4.11']) {

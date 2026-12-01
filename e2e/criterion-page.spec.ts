@@ -20,7 +20,7 @@ test.describe('before any script runs', () => {
     expect(response?.status()).toBe(200);
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(record.name);
-    await expect(page.locator('main .plain')).toContainText('4.5:1');
+    await expect(page.locator('main .plain')).toContainText('4.5 : 1');
 
     const broken = page.getByRole('figure', { name: /broken/i });
     const fixed = page.getByRole('figure', { name: /fixed/i });

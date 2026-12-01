@@ -11,8 +11,8 @@
  *
  * The badge states pass or fail with a glyph and a word as well as colour, so it does not
  * lean on hue any more than the rest of the page does. It reads as two sentences, what the
- * threshold needs and then what this example has: "Body text needs at least 4.5:1. This text
- * has 2.8:1."
+ * threshold needs and then what this example has: "Body text needs at least 4.5 : 1. This text
+ * has 2.8 : 1."
  */
 
 import { contrastRatio, formatRatio, meetsAA, requiredRatio, type TextKind } from '../color/contrast';
@@ -22,7 +22,7 @@ import { palettes, THEMES, type Token } from '../theme/tokens';
 function needs(kind: TextKind, label: string | undefined): string {
   if (kind === 'body') return 'Body text needs';
   if (kind === 'large') return 'Large text needs';
-  return label === 'border' ? 'Borders need' : 'Borders and icons need';
+  return label === 'border' ? 'Borders need' : 'Borders, icons and controls need';
 }
 
 export function MeasuredRatio({
@@ -54,7 +54,7 @@ export function MeasuredRatio({
             </span>
             <span className="visually-hidden">{passes ? 'Passes: ' : 'Fails: '}</span>
             <span className="measured__need">
-              {`${needs(kind, label)} at least ${requiredRatio(kind)}:1.`}
+              {`${needs(kind, label)} at least ${requiredRatio(kind)} : 1.`}
             </span>
             {` This ${label ?? 'text'} has ${formatRatio(ratio)}.`}
           </p>

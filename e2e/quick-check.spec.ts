@@ -22,7 +22,7 @@ test.describe('before any script runs', () => {
     const response = await page.goto(PAGE);
     expect(response?.status()).toBe(200);
     await expect(section(page)).toContainText('Does it pass 1.4.3?');
-    await expect(section(page)).toContainText('4.54:1');
+    await expect(section(page)).toContainText('4.54 : 1');
     await expect(section(page).getByText('Passes 1.4.3')).toBeVisible();
     await expect(section(page).getByRole('button')).toHaveCount(0);
   });
@@ -50,7 +50,7 @@ test('the button reveals the answer from the keyboard, announced politely', asyn
   await expect(open_).toBeFocused();
   await expect(open_).toHaveAttribute('aria-expanded', 'true');
   await expect(region).toContainText('Passes 1.4.3');
-  await expect(region).toContainText('4.54:1');
+  await expect(region).toContainText('4.54 : 1');
 
   await page.keyboard.press('Space');
   await expect(button(page)).toHaveAttribute('aria-expanded', 'false');

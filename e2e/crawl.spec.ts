@@ -41,6 +41,17 @@ test.describe('crawl files', () => {
     }
   });
 
+  test('every built page, the 404 page included, links the favicon the build writes', () => {
+    const pages = [...ROUTES.map((r) => ({ at: r.path, file: join(r.path, 'index.html') })), { at: '', file: '404.html' }];
+    for (const { at, file } of pages) {
+      const href = /<link rel="icon" type="image\/svg\+xml" href="([^"]+)"/.exec(read(file))?.[1];
+      expect(href, file).toBeDefined();
+      // A relative href resolves from the page's own folder; the 404 page's starts at the root.
+      const target = href!.startsWith('/') ? href!.slice(1) : join(at, href!);
+      expect(read(target), file).toMatch(/^<svg /);
+    }
+  });
+
   test('robots.txt allows all and points to the sitemap', () => {
     expect(read('robots.txt')).toBe(robotsTxt());
   });

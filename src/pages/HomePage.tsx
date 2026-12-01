@@ -6,6 +6,7 @@ import { CriteriaResults } from '../components/CriteriaResults';
 import { PairCard } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
+import { Marker } from '../components/Tags';
 import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
@@ -241,8 +242,7 @@ function Lab() {
         <div>
           <h2 id="lab-title">Try it: fade the text</h2>
           <p>
-            Each criterion page has a live exhibit you can break yourself. This one is about grey
-            text.
+            Each criterion page has a lab you can break yourself. This one is about grey text.
           </p>
         </div>
         <a className="btn o" href={href(criterionPath(lab.num))}>
@@ -345,15 +345,26 @@ function NewIn22() {
         </div>
       </div>
       <ul className="news">
-        {NEW_IN_22.map((r) => (
-          <li key={r.num}>
-            <a href={href(criterionPath(r.num))}>
-              <span className="num">{r.num}</span>
-              <h3>{r.name}</h3>
-              <p>{`Level ${r.level}. ${r.pass.caption}`}</p>
-            </a>
-          </li>
-        ))}
+        {NEW_IN_22.map((r) => {
+          const principle = principleFor(r.guideline);
+          if (!principle) throw new Error(`New in 2.2: no principle for ${r.num}`);
+          return (
+            <li key={r.num} className={`p${principle.num}`}>
+              <a href={href(criterionPath(r.num))}>
+                <span className="num">
+                  <Marker principle={principle.num} />
+                  {r.num}
+                </span>
+                <span className="sr">, {principle.name}</span>
+                <h3>{r.name}</h3>
+                <p>
+                  {`Level ${r.level}. `}
+                  <b>Fails when:</b> {r.fail.caption}
+                </p>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

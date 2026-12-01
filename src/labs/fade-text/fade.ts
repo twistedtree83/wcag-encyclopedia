@@ -17,7 +17,7 @@ import {
 } from '../../color/contrast';
 import { dark } from '../../theme/tokens';
 import type { Verdict } from '../shared/LabShell';
-import { TEXT_CHECKS, checkJudgedOn, checkSentence } from '../shared/thresholds';
+import { TEXT_CHECKS, checkJudgedOn, checkSentence, resultsSaid } from '../shared/thresholds';
 
 export const FADE_DEFAULT = 18;
 export const EXHIBIT_BG = dark.exhibit;
@@ -54,15 +54,11 @@ export function fadeState(faded: number): FadeState {
   const ratio = contrastRatio(colour, EXHIBIT_BG);
   const ratioText = `${formatScore(ratio)} : 1`;
   const results = TEXT_CHECKS.map((c) => ({
-    name: c.appliesTo,
+    name: c.name,
     level: c.level,
     passes: passesThreshold(ratio, c.threshold),
     sentence: checkSentence(c, ratio, 'This text has'),
   }));
-  const verdicts = TEXT_CHECKS.map(
-    (c, i) => `${results[i]!.passes ? 'passes' : 'fails'} ${c.spoken}`,
-  );
-  const sentence = verdicts.join(', ');
   return {
     faded,
     colour,
@@ -74,6 +70,6 @@ export function fadeState(faded: number): FadeState {
       passes: passesThreshold(ratio, AA_BODY),
       scope: checkJudgedOn('1.4.3')!.scope,
     },
-    announcement: `${faded}% faded. Contrast ratio ${ratioText}. ${sentence[0]!.toUpperCase()}${sentence.slice(1)}.`,
+    announcement: `${faded}% faded. Contrast ratio ${ratioText}. ${resultsSaid(TEXT_CHECKS, ratio)}`,
   };
 }

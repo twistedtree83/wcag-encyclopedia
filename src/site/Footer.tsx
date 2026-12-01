@@ -4,7 +4,10 @@ import { FEEDBACK_FORM_URL } from './config';
 import { useRoute } from './RouteContext';
 import { PATHS } from './routes';
 
-/** Logo and one-line description, then the Principles, Tools and About columns. */
+/**
+ * Logo and one-line description, then the Principles, Tools and About columns, in a navigation
+ * landmark labelled "Footer".
+ */
 export function Footer() {
   const { href } = useRoute();
   const columns = [
@@ -19,6 +22,7 @@ export function Footer() {
         { to: href(PATHS.criteria), label: 'Search criteria' },
         { to: href(`${PATHS.criteria}?new`), label: 'New in 2.2' },
         { to: href(PATHS.glossary), label: 'Glossary' },
+        { to: href(PATHS.blog), label: 'Blog' },
       ],
     },
     {
@@ -42,18 +46,20 @@ export function Footer() {
           pass, explained in plain language and shown broken and then fixed.
         </p>
       </div>
-      {columns.map(({ heading, links }) => (
-        <div key={heading}>
-          <h2>{heading}</h2>
-          <ul>
-            {links.map(({ to, label }) => (
-              <li key={label}>
-                <a href={to}>{label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <nav aria-label="Footer">
+        {columns.map(({ heading, links }) => (
+          <div key={heading}>
+            <h2>{heading}</h2>
+            <ul>
+              {links.map(({ to, label }) => (
+                <li key={label}>
+                  <a href={to}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
     </footer>
   );
 }

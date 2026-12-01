@@ -60,7 +60,7 @@ export function contrastRatio(a: Rgb | string, b: Rgb | string): number {
 
 /** Round the way contrast tools report: one decimal place, truncated so we never over-claim. */
 export function formatRatio(ratio: number): string {
-  return `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
+  return `${(Math.floor(ratio * 10) / 10).toFixed(1)} : 1`;
 }
 
 export type TextKind = 'body' | 'large' | 'ui';

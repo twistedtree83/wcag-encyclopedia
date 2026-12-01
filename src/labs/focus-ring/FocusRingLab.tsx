@@ -144,10 +144,10 @@ export function FocusRingLab() {
             <li key={s.against} className={s.passes ? 'ok' : 'bad'}>
               <strong>
                 {s.passes ? <PassIcon /> : <FailIcon />}
-                {s.score}:1 against {s.against}
+                {s.score} : 1 against {s.against}
               </strong>
               <span>
-                {s.passes ? 'Stands out' : 'Lost'}: needs {RING_CHECK.threshold}:1 ({RING_CHECK.level})
+                {s.passes ? 'Stands out' : 'Lost'}: needs {RING_CHECK.threshold} : 1 ({RING_CHECK.level})
               </span>
             </li>
           ))

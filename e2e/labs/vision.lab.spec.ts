@@ -31,7 +31,7 @@ labCases([
       await lab.getByRole('slider', { name: 'Fade the edges' }).focus();
       await page.keyboard.press('End');
     },
-    said: '100% faded. The edges are 1.00 : 1 against the background, in full colour. Fails borders and icons AA.',
+    said: '100% faded. The edges are 1.00 : 1 against the background, in full colour. Fails for borders, icons and controls.',
   },
   {
     name: 'the rewrite-the-instruction lab on 1.3.3',

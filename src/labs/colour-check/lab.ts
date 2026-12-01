@@ -22,7 +22,7 @@ export default {
       'to fix the pair.',
     result:
       'On 1.4.3 and 1.4.1 the verdict line under the lab says whether body text reaches 4.5 : 1, ' +
-      'the 1.4.3 level. On 1.4.11 it says whether borders and icons reach 3 : 1. Below that, ' +
+      'the 1.4.3 level. On 1.4.11 it says whether borders, icons and controls reach 3 : 1. Below that, ' +
       'people with low vision, or anyone on a dim screen, can’t read the text or make out the ' +
       'control.',
   },

@@ -1,8 +1,6 @@
 import { useCallback, useId, useState } from 'react';
 import {
   AA_BODY,
-  AA_LARGE,
-  AAA_BODY,
   contrastRatio,
   formatScore,
   nearestPass,
@@ -16,7 +14,7 @@ import { LabShell, type Said, type Verdict } from '../shared/LabShell';
 import { DEFAULT_PAIR, type ColourPair } from './pairs';
 import { searchFromPair } from './pairQuery';
 import { RatioExplained } from '../shared/RatioExplained';
-import { THRESHOLD_CHECKS, checkJudgedOn, checkSentence } from '../shared/thresholds';
+import { THRESHOLD_CHECKS, checkJudgedOn, checkSentence, resultsSaid } from '../shared/thresholds';
 
 /**
  * The colour check, the site's signature lab (design guide §8.4). Built once, mounted on the
@@ -24,7 +22,7 @@ import { THRESHOLD_CHECKS, checkJudgedOn, checkSentence } from '../shared/thresh
  * in the Home hero. Every ratio it shows is measured from the two colours it is drawing with.
  *
  * State lives in `useColourPair`, owned by whoever mounts the check, so a page can load a
- * pair into it (quick-start chips, "Try it in the checker", `?fg=`/`?bg=`). It renders in the
+ * pair into it (quick-start chips, "Try it in the colour check", `?fg=`/`?bg=`). It renders in the
  * lab shell, so it has a verdict, a Reset button and the shell's polite region.
  */
 
@@ -97,15 +95,12 @@ export function useColourPair(initial: ColourPair = DEFAULT_PAIR): ColourPairSta
   return { ...model.pair, changes: model.changes, said: model.said, set, reset };
 }
 
-/** The sentence the live region reads, e.g. "2.84 to 1. Fails for text and for controls." */
+/**
+ * The sentence the live region reads, naming each threshold from the thresholds table:
+ * "2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls."
+ */
 export function announcement(ratio: number): string {
-  const said = `${formatScore(ratio)} to 1.`;
-  if (passesThreshold(ratio, AAA_BODY)) return `${said} Passes for all text, even AAA.`;
-  if (passesThreshold(ratio, AA_BODY)) return `${said} Passes for all text at AA.`;
-  if (passesThreshold(ratio, AA_LARGE)) {
-    return `${said} Passes only for large text, borders and icons.`;
-  }
-  return `${said} Fails for text and for controls.`;
+  return `${formatScore(ratio)} to 1. ${resultsSaid(THRESHOLD_CHECKS, ratio)}`;
 }
 
 /**
@@ -242,15 +237,15 @@ export function ColourCheck({
 
       <ul className="res">
         {THRESHOLD_CHECKS.map((check) => {
-          const { threshold, appliesTo, level } = check;
+          const { threshold, name, level } = check;
           const ok = passesThreshold(ratio, threshold);
           return (
-            <li className={ok ? 'ok' : 'bad'} key={`${appliesTo} ${level}`}>
+            <li className={ok ? 'ok' : 'bad'} key={name}>
               <strong>
                 {ok ? <PassIcon /> : <FailIcon />}
                 {ok ? 'Passes' : 'Fails'}
               </strong>
-              <span>{`${appliesTo}, ${level}`}</span>
+              <span>{`${name}, ${level}`}</span>
               <span>{checkSentence(check, ratio, 'This pair has')}</span>
             </li>
           );

@@ -58,7 +58,7 @@ export function AboutPage() {
             <li>
               <h4>Checked on every release</h4>
               <p>
-                An automated accessibility checker, axe, scans every built page in both themes
+                An automated accessibility test, axe, scans every built page in both themes
                 and at 320px, against WCAG 2.0, 2.1 and 2.2 at Levels A and AA plus axe&rsquo;s
                 best-practice checks. It
                 allows zero violations, and it also fails a page that scrolls sideways at
@@ -67,7 +67,7 @@ export function AboutPage() {
               <p>
                 axe cannot measure the contrast of borders, so the token contrast audit covers
                 colour: an automated test that measures every pairing of the site&rsquo;s text and
-                background colours in both themes and requires 4.5:1 for text and 3:1 for control borders, focus
+                background colours in both themes and requires 4.5 : 1 for text and 3 : 1 for control borders, focus
                 rings and graphics.
               </p>
             </li>

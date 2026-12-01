@@ -31,10 +31,10 @@ describe('each check as a sentence', () => {
       'Large text needs at least 3 : 1. This pair has 2.84 : 1.',
     );
     expect(checkSentence(aaa!, 11.74, 'This pair has')).toBe(
-      'Body text at AAA needs at least 7 : 1. This pair has 11.74 : 1.',
+      'Enhanced text needs at least 7 : 1. This pair has 11.74 : 1.',
     );
     expect(checkSentence(ui!, 1.3, 'These edges have')).toBe(
-      'Borders and icons need at least 3 : 1. These edges have 1.30 : 1.',
+      'Borders, icons and controls need at least 3 : 1. These edges have 1.30 : 1.',
     );
   });
 });
@@ -53,7 +53,7 @@ describe('the 1 to 21 scale', () => {
 
   it('says in words where the ratio sits, truncating so 4.499 is not 4.5', () => {
     expect(scaleSentence(2.84)).toBe(
-      'On the scale from 1 : 1 to 21 : 1, 2.84 : 1 is below 3 : 1: too low for text, borders or icons.',
+      'On the scale from 1 : 1 to 21 : 1, 2.84 : 1 is below 3 : 1: too low for every threshold.',
     );
     expect(scaleSentence(4.499)).toContain('4.49 : 1 is between 3 : 1 and 4.5 : 1');
     expect(scaleSentence(4.5)).toContain('between 4.5 : 1 and 7 : 1');
@@ -77,8 +77,8 @@ describe('the explanation', () => {
     expect(t).toContain('Body text needs 4.5 : 1');
     expect(t).toContain('Large text needs 3 : 1');
     expect(t).toContain('at least 24px, or 18.66px and bold');
-    expect(t).toContain('needs 7 : 1');
-    expect(t).toContain('Borders and icons need 3 : 1');
+    expect(t).toContain('Enhanced text needs 7 : 1');
+    expect(t).toContain('Borders, icons and controls need 3 : 1');
   });
 
   it('draws the scale for sighted readers and says it in words for everyone', () => {
@@ -102,15 +102,15 @@ describe('where it is shown', () => {
     expect(text(p143)).toContain('Body text needs at least 4.5 : 1. This text has');
     const p1411 = pageAt(criterionPath('1.4.11'));
     expect(p1411.match(/class="ratio-x"/g)).toHaveLength(2);
-    expect(text(p1411)).toContain('Borders and icons need at least 3 : 1. These edges have');
+    expect(text(p1411)).toContain('Borders, icons and controls need at least 3 : 1. These edges have');
   });
 
   it('in the measured badges on the 1.4.3 and 1.4.11 examples', () => {
     expect(text(pageAt(criterionPath('1.4.3')))).toMatch(
-      /Body text needs at least 4\.5:1\. This text has \d+\.\d:1\./,
+      /Body text needs at least 4\.5 : 1\. This text has \d+\.\d : 1\./,
     );
     expect(text(pageAt(criterionPath('1.4.11')))).toMatch(
-      /Borders need at least 3:1\. This border has \d+\.\d:1\./,
+      /Borders need at least 3 : 1\. This border has \d+\.\d : 1\./,
     );
   });
 });

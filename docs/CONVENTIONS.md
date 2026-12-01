@@ -117,6 +117,14 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   (`linkFrom`). `vite preview` does the same through the `notFoundPage` plugin in
   `vite.config.ts`, so a missing page in e2e is the 404 page with status 404, not an empty body.
   Its checks, axe included, are in `e2e/not-found.spec.ts`, not the per-route loops.
+- **The favicon** (`src/site/favicon.ts`) is drawn from the tokens. The prerender step writes it
+  to `dist/assets/favicon.svg` (outside Vite, so it is never inlined or hashed) and adds
+  `faviconLink()` beside the font preloads, so the `./assets/` rewrite gives every page, the
+  404 page included, its own path. `e2e/crawl.spec.ts` checks each built page's link resolves.
+- **Copy words** (`tests/copyAndCards.test.tsx`, over every rendered page and the 404 page): no
+  "checker" (not even "an automated checker", nor the W3C "Nu Html Checker": say tool, test or
+  validator), no "live exhibit"/"failing exhibit", no "Controls and graphics", and every ratio
+  written "4.5 : 1", never "4.5:1". A YAML post `description` holding " : " must be quoted.
 - `src/entry-client.tsx` reads the route from `#root[data-route]`, never from
   `location.pathname`, then calls `hydrateRoot`.
 - **Hydration rule:** never read `localStorage`, `matchMedia`, `location.search` or the theme
