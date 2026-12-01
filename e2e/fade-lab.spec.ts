@@ -38,6 +38,30 @@ test('the slider is labelled, described, and works with the keyboard', async ({ 
   await expect(lab.getByText('0% faded', { exact: true })).toBeVisible();
 });
 
+test('the slider is named "Fade the text" alone, and the name stays as it moves', async ({
+  page,
+}) => {
+  const lab = await open(page);
+  const slider = lab.getByRole('slider', { name: 'Fade the text', exact: true });
+  await expect(slider).toHaveAccessibleName('Fade the text');
+  await slider.fill('60');
+  await expect(slider).toHaveAccessibleName('Fade the text');
+  await expect(slider).toHaveAttribute('aria-valuetext', '60% faded');
+  await expect(lab.getByText('60% faded', { exact: true })).toBeVisible();
+});
+
+test('"Why the thresholds differ" has a chevron that turns when it opens', async ({ page }) => {
+  const lab = await open(page);
+  const summary = lab.locator('.ratio-why summary');
+  const chevron = () =>
+    summary.evaluate((el) => getComputedStyle(el, '::before').transform);
+  const closed = await chevron();
+  expect(closed).not.toBe('none');
+  await summary.click();
+  await expect(lab.locator('.ratio-why')).toHaveAttribute('open', '');
+  await expect.poll(chevron).not.toBe(closed);
+});
+
 test('fading the text updates the exhibit, ratio, scale and results', async ({ page }) => {
   const lab = await open(page);
   await expect(lab.locator('output')).toHaveText('11.94 : 1');

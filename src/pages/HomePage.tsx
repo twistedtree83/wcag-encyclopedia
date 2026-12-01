@@ -289,7 +289,14 @@ function Pairs() {
         </a>
       </div>
       <div className="home-chk">
-        <ColourCheck state={check} id={CHECK_ID} wide level={3} title="Check a colour pair" />
+        <ColourCheck
+          state={check}
+          id={CHECK_ID}
+          wide
+          level={3}
+          title="Check a colour pair"
+          explain={false}
+        />
       </div>
       <ul className="pairs">
         {PAIRS.map((p) => (

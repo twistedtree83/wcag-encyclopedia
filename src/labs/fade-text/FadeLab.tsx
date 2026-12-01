@@ -46,10 +46,12 @@ export function FadeLab() {
       </div>
 
       <div className="slide">
-        <label htmlFor={slider}>
-          <span>Fade the text</span>
-          <span>{faded}% faded</span>
-        </label>
+        {/* The label is the name alone, so the name stays put as the slider moves. The value is
+            shown beside it and reaches assistive technology through `aria-valuetext` only. */}
+        <div className="slide__top">
+          <label htmlFor={slider}>Fade the text</label>
+          <span aria-hidden="true">{`${faded}% faded`}</span>
+        </div>
         <input
           type="range"
           id={slider}

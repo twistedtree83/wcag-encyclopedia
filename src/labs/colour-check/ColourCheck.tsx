@@ -133,6 +133,11 @@ type Props = {
   readonly level?: 2 | 3;
   /** The criterion the verdict judges (see `pairVerdict`). */
   readonly criterion?: string;
+  /**
+   * Show what the ratio means under it (`RatioExplained`). Home sets `false`: its fade lab, just
+   * above, already shows the explanation, and the reader should not meet it twice.
+   */
+  readonly explain?: boolean;
 };
 
 export function ColourCheck({
@@ -142,6 +147,7 @@ export function ColourCheck({
   title,
   level = 2,
   criterion = '1.4.3',
+  explain = true,
 }: Props) {
   const Heading = level === 3 ? 'h3' : 'h2';
   const generated = useId();
@@ -219,6 +225,9 @@ export function ColourCheck({
         aria-label="Preview in the chosen colours"
         style={{ color: fg, background: bg }}
       >
+        {/* Drawn in the site's own colours, not the pair's, so it reads whatever the pair is:
+            it tells the reader the button, field and link below are a picture, not controls. */}
+        <p className="prev-cap">Preview</p>
         <p className="pvh">Opening hours</p>
         <p>
           Monday to Friday, nine until five. <span className="lnk">See holiday hours</span>
@@ -238,7 +247,7 @@ export function ColourCheck({
         </output>
       </div>
 
-      <RatioExplained ratio={ratio} open={wide} />
+      {explain ? <RatioExplained ratio={ratio} open={wide} /> : null}
 
       <ul className="res">
         {THRESHOLD_CHECKS.map((check) => {
@@ -286,9 +295,13 @@ export function ColourCheck({
   );
 }
 
+/** The format hint under each hex code field, which the field names as its description. */
+export const HEX_HINT = 'Hex code, 3 or 6 digits, such as #1A1C1C';
+
 /**
  * One colour: a native picker and a hex field. The hex field ignores a partly typed code
- * until it is a whole one, and shows the current colour again when it loses focus.
+ * until it is a whole one, and shows the current colour again when it loses focus. It never
+ * marks itself invalid: the visible hint says what it takes before the reader gets it wrong.
  */
 function ColourField({
   id,
@@ -332,6 +345,7 @@ function ColourField({
           spellCheck={false}
           autoComplete="off"
           maxLength={7}
+          aria-describedby={`${id}-hint`}
           value={shown}
           onChange={(e) => {
             const text = e.target.value;
@@ -342,6 +356,9 @@ function ColourField({
           onBlur={() => setDraft(null)}
         />
       </div>
+      <p className="cf-hint" id={`${id}-hint`}>
+        {HEX_HINT}
+      </p>
     </fieldset>
   );
 }

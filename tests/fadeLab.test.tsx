@@ -72,6 +72,14 @@ describe('the lab as the build writes it', () => {
     expect(html).toContain('18% faded');
   });
 
+  it('names the slider "Fade the text" alone, with the value beside the label and not in it', () => {
+    const label = html.match(/<label[^>]*>(.*?)<\/label>/)![1]!;
+    expect(label.replace(/<[^>]+>/g, '').trim()).toBe('Fade the text');
+    expect(html).toMatch(/aria-valuetext="18% faded"/);
+    // Shown beside the label for sighted readers; hidden from AT, which hears the value text.
+    expect(html).toMatch(/<span[^>]*aria-hidden="true"[^>]*>18% faded<\/span>/);
+  });
+
   it('shows the ratio and the three results', () => {
     expect(html).toContain('11.94 : 1');
     expect(html.match(/Passes/g)).toHaveLength(3);
