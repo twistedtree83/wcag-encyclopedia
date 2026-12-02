@@ -82,11 +82,11 @@ test('the colour check works below the pairs heading, not in the hero', async ({
   await expect(check.locator('.score')).not.toContainText('11.74');
 });
 
-test('Try it in the checker loads the bad pair into the check and focuses it', async ({
+test('Try it in the colour check loads the bad pair into the check and focuses it', async ({
   page,
 }) => {
   await open(page);
-  await page.getByRole('button', { name: /^Try it in the checker\s*: White on yellow$/ }).click();
+  await page.getByRole('button', { name: /^Try it in the colour check\s*: White on yellow$/ }).click();
   await expect(page.locator('#hc-fg')).toBeFocused();
   await expect(page.locator('#hc-fg')).toHaveValue('#FFFFFF');
 });
@@ -109,26 +109,52 @@ test('each principle card is one link to All criteria filtered to that principle
   await expect(page.locator('.count')).toHaveText('Showing 20 of 55 criteria.');
 });
 
-test('the index shows six cards, then every match once a filter is set', async ({ page }) => {
+test('the index shows no cards until a search or chip, then every match', async ({ page }) => {
   await open(page);
   const index = page.locator('#index');
-  await expect(index.locator('.grid > li')).toHaveCount(6);
-  await expect(index.locator('.count')).toHaveText('Showing 6 of 55 criteria.');
-  await expect(index.getByRole('link', { name: 'See all 55 criteria' })).toHaveAttribute(
-    'href',
-    'criteria/',
-  );
+  const seeAll = index.getByRole('link', { name: 'See all 55 criteria' });
+  await expect(index.getByRole('searchbox', { name: 'Search criteria' })).toBeVisible();
+  await expect(index.locator('.grid > li')).toHaveCount(0);
+  await expect(index.locator('.count')).toHaveText('');
+  await expect(seeAll).toHaveAttribute('href', 'criteria/');
 
   await index.getByRole('button', { name: 'Understandable' }).click();
   await expect(index.locator('.grid > li')).toHaveCount(13);
   await expect(index.locator('.count')).toHaveText('Showing 13 of 55 criteria.');
-  await expect(index.getByRole('link', { name: 'See all 55 criteria' })).toHaveAttribute(
-    'href',
-    'criteria/?p=3',
-  );
+  // "See all" opens all 55, whatever the panel holds.
+  await expect(seeAll).toHaveAttribute('href', 'criteria/');
 
-  await index.getByLabel('Search criteria').fill('zzzz');
-  await expect(index.locator('.empty')).toBeVisible();
+  await index.getByRole('button', { name: 'All', exact: true }).first().click();
+  await index.getByLabel('Search criteria').fill('focus');
+  await expect(index.locator('.count')).toHaveText(/^Showing \d+ of 55 criteria\.$/);
+  const n = Number((await index.locator('.count').textContent())!.match(/\d+/)![0]);
+  expect(n).toBeGreaterThan(0);
+  await expect(index.locator('.grid > li')).toHaveCount(n);
+  await expect(seeAll).toHaveAttribute('href', 'criteria/');
+  // Home's filter state is not mirrored to the URL.
+  expect(new URL(page.url()).search).toBe('');
+});
+
+test('with no match, the clear button empties the panel and returns focus to the search', async ({
+  page,
+}) => {
+  await open(page);
+  const index = page.locator('#index');
+  const search = index.getByRole('searchbox', { name: 'Search criteria' });
+  await search.fill('zzzz');
+  const empty = index.locator('.empty');
+  await expect(empty).toContainText('Nothing matches. Try a number such as 2.4');
+  // The message, not the button, which always names filters.
+  await expect(empty.locator('p')).not.toContainText(/filter/i);
+
+  await index.getByRole('group', { name: 'Level' }).getByRole('button', { name: 'AA', exact: true }).click();
+  await expect(empty).toContainText('fewer filters');
+  await empty.getByRole('button', { name: 'Clear search and filters' }).click();
+
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(index.locator('.empty')).toHaveCount(0);
+  await expect(index.locator('button[aria-pressed="true"]')).toHaveText(['All', 'All']);
 });
 
 test('the fade lab works on Home', async ({ page }) => {
@@ -145,7 +171,7 @@ test('the contrast thresholds are on the colour check page, not Home', async ({ 
   await expect(page.locator('.thresholds')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/contrast rules/i);
   await open(page, '/colour-check/');
-  await expect(page.getByRole('heading', { name: 'What the numbers mean' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Three contrast criteria' })).toBeVisible();
   await expect(page.locator('.thresholds li')).toHaveCount(3);
 });
 

@@ -26,6 +26,7 @@ export { jsonLdProblems } from './site/jsonLd';
 export { escapeMarkup } from './site/text';
 export { canonicalProblems, canonicalTag, openGraphProblems, pageHistory, pageSources, robotsTxt, sitemapProblems, sitemapXml } from './site/crawl';
 export { pageDates } from './site/pageDates';
+export { FAVICON_PATH, faviconLink, faviconSvg } from './site/favicon';
 export { CARD_FONTS, CARD_HEIGHT, CARD_WIDTH, cardContrastProblems, shareCard, toSatori } from './site/share';
 
 /**

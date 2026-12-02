@@ -59,8 +59,8 @@ The design has two themes:
 
 This is a site about accessibility, so its own design has to pass. These rules come before taste.
 
-1. **Text contrast of 4.5:1 or more,** everywhere, in both themes. Large text (24px, or 18.66px bold) may go to 3:1, but the design does not rely on that.
-2. **Control and graphic contrast of 3:1 or more.** Field borders, chip borders, focus rings, icons and the principle shapes must reach 3:1 against what is next to them (criterion 1.4.11).
+1. **Text contrast of 4.5 : 1 or more,** everywhere, in both themes. Large text (24px, or 18.66px bold) may go to 3 : 1, but the design does not rely on that.
+2. **Control and graphic contrast of 3 : 1 or more.** Field borders, chip borders, focus rings, icons and the principle shapes must reach 3 : 1 against what is next to them (criterion 1.4.11).
 3. **Colour never carries meaning alone.** Each principle has a colour and a shape. Pass and fail always show an icon (✓ or ✗) and a word. Links in body text are underlined.
 4. **Focus is always visible.** A 3px outline in the focus colour, 3px offset, on every interactive element.
 5. **Targets are at least 44 by 44px.** Chips, buttons, nav links, checkboxes with their labels, and the swap button all meet this.
@@ -107,7 +107,7 @@ Every page passes an automated axe scan against WCAG 2.0, 2.1 and 2.2 at Levels 
 | `--err-text` | Error and fail text | `--a3` dark, `#A83226` light | "Fails when:", ✗ Fails |
 | `--ok-text` | Pass text | `--a1` dark, `--a-ink` light | ✓ Passes |
 
-Pastels are **fills**, never text, in the light theme. On white or paper they fall to about 1.5–2:1. In the dark theme sky and rose are bright enough to be used as text.
+Pastels are **fills**, never text, in the light theme. On white or paper they fall to about 1.5–2 : 1. In the dark theme sky and rose are bright enough to be used as text.
 
 Four palettes are available in the tweak bar. Karma is the default.
 
@@ -148,8 +148,14 @@ Each principle has a colour **and** a shape, so the grouping survives greyscale 
 | Control borders on cards | 3 | 3.7 | 4.3 |
 | Focus ring on page | 3 | 9.7 | 15.4 |
 | Focus ring on panels | 3 | 11.7 | 17.1 |
+| Slider thumb and filled track (ink) on panels | 3 | 15.4 | 17.1 |
+| Marker edge on cards | 3 | 3.7 | 4.3 |
+| Marker edge on page | 3 | 4.2 | 3.8 |
+| Marker edge on the filter panel | 3 | 5.0 | 4.3 |
+| Marker edge on a pressed chip | 3 | 3.1 | 4.0 |
+| Marker edge on the pledge panel | 3 | 3.1 | 4.0 |
 
-The tightest pair is control borders on cards in the dark theme, at 3.7:1. Don't darken `--line-2` or lighten `--card-bg` without re-checking it. `--line-2` was `#6A6B70` in an earlier version, which failed at 2.4–2.7:1.
+The tightest pairs are the marker edge on a pressed chip and on the pledge panel in the dark theme, at 3.05 : 1. Don't darken `--line-2` (which `--mk-edge` aliases) or lighten `--chip-on-bg`, `--pledge-bg` or `--card-bg` without re-checking them. `--line-2` was `#6A6B70` in an earlier version, which failed at 2.4–2.7 : 1.
 
 ---
 
@@ -174,7 +180,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 | `--h1-sub` | Headline on other pages | 84px | `max(44px, min(84px, 7.5vw))` |
 | `--h2` | Section headings | 64px | `max(36px, min(64px, 6vw))` |
 | `--h3` | Card titles | 22px | Principle cards use 1.55×, rule cards 1.2× |
-| `--num` | Big numbers: ratios, stats | 64px | Hero stats and the checker score use 0.7× |
+| `--num` | Big numbers: ratios, stats | 64px | Hero stats and the colour check score use 0.7× |
 | `--lede` | Intro paragraphs | 20px | |
 | `--body` | Body text | 18px | |
 | `--small` | Meta, captions, chips, footer | 15px | Never below 13px anywhere |
@@ -196,7 +202,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 - Line length is capped: ledes at 52ch, section intros at 56ch, criterion explanations at 54ch.
 - Sentence case everywhere. The only capitals are on the "Broken" and "Fixed" stage labels, set at 14px with 0.04em tracking.
 - The accent word in a headline (*everyone.*, *Will people read it?*) is in `--accent-text`, not italic.
-- Numbers in ratios are written `4.5 : 1` with spaces in big displays, and `4.5:1` inside sentences.
+- Numbers in ratios are always written `4.5 : 1`, with spaces, in big displays and inside sentences alike.
 
 ---
 
@@ -214,7 +220,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 
 | Component | Desktop | Under 1100px | Under 900px |
 |---|---|---|---|
-| Home hero | Text 6 / checker 5 | Stacked | Stacked |
+| Home hero | Text 6 / colour check 5 | Stacked | Stacked |
 | Done well, done badly | 3 columns | 2 | 1 |
 | Principle cards | 4 | 2 | 1 |
 | Index cards | 3 | 2 | 1 |
@@ -295,7 +301,7 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 | Small | `.btn.sm` | 44px tall, 18px padding, 15px text. Used in cards |
 
 - Height `--btn-h` 55px, side padding `--btn-px` 24px, weight 500, fully round.
-- Label: a verb and an object ("Browse all 55 criteria", "Try it in the checker"). An arrow (→) may follow and is `aria-hidden`.
+- Label: a verb and an object ("Browse all 55 criteria", "Try it in the colour check"). An arrow (→) may follow and is `aria-hidden`.
 - Hover lifts by `--lift`; press returns to rest.
 
 ### 8.3 Home hero
@@ -321,26 +327,33 @@ Anatomy, top to bottom:
 2. **Inputs:**
    - "Text colour" and "Background", each a fieldset with a legend, a native colour picker and a hex text field.
    - The hex field accepts 3- or 6-digit codes, with or without `#`.
-   - A partly typed code is ignored until it is valid, and restored when the field loses focus.
+   - A partly typed code is ignored until it is valid, and restored when the field loses focus. The field never sets `aria-invalid`.
+   - Under each field a visible hint in `--ink-2`, "Hex code, 3 or 6 digits, such as #1A1C1C", says what it takes before the reader gets it wrong. The field names the hint as its description (`aria-describedby`).
    - A round **swap** button between them has the label "Swap text and background colours".
+   - **Focus:** the picker and the hex field each draw their own 3px `--focus` ring, inset inside the shared frame so the frame does not clip it. There is no ring on the frame round both, so a keyboard user can tell which of the two has focus. The ring sits on the frame's `--bg` (3 : 1 or more in both themes, in the token audit as "focus ring on the page"); on the picker a band of `--bg` separates it from the swatch, whatever colour the swatch is.
 3. **Preview:** drawn entirely in the two chosen colours, so you see the pair in use and not as a swatch. It contains:
    - a 26px heading ("Opening hours")
    - a body sentence with an underlined link
-   - an outlined button and an outlined field, both bordered in the text colour, which tests the 3:1 rule
+   - an outlined button and an outlined field, both bordered in the text colour, which tests the 3 : 1 rule
    - small print at 14px
 
    The preview has a faint inner edge so a white background still reads as a box on a white card.
+
+   A small "Preview" caption sits at its top left, in `--ink` on a `--bg` pill whatever the pair is, so a reader does not try to press the sample button or type in the sample field. The samples keep their styling and stay inert (plain elements, not controls).
+
+   On Home the check leaves out what the ratio means (the scale and "Why the thresholds differ"): the fade lab just above it already shows it. The Colour check page and the criterion pages keep it.
 4. **Score:** the ratio in Figtree 800, truncated (not rounded) to two decimals, so 4.499 shows as 4.49 and never falsely passes.
 5. **Results:** four boxes, each with an icon, "Passes" or "Fails", the rule and the threshold:
-   - Body text AA, 4.5:1 (1.4.3)
-   - Large text AA, 3:1 (1.4.3)
-   - Body text AAA, 7:1 (1.4.6)
-   - Borders and icons AA, 3:1 (1.4.11)
+   - Body text AA, 4.5 : 1 (1.4.3)
+   - Large text AA, 3 : 1 (1.4.3)
+   - Enhanced text AAA, 7 : 1 (1.4.6)
+   - Borders, icons and controls AA, 3 : 1 (1.4.11)
 6. **Fix suggestion:** appears when body text fails.
-   - It finds the closest colour of the same hue that reaches 4.5:1 by mixing towards black and towards white, and keeps the smaller change.
-   - A button applies it, for example "Use #767676".
+   - It finds the closest colour of the same hue that reaches 4.5 : 1 by mixing towards black and towards white, and keeps the smaller change.
+   - A button applies it, for example "Use #767676". The row goes once the pair passes, so pressing it moves focus to the text colour's hex field.
 7. **Preview in greyscale** checkbox.
-8. **Live verdict** for screen readers, announced half a second after the last change: "2.84 to 1. Fails for text and for controls."
+8. **Live verdict** for screen readers, announced half a second after the last change: "2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls." Swap names itself first ("Colours swapped. 11.74 to 1. …"), and is spoken again on a second press although the words are the same. Reset is announced by the lab shell, as in every lab: "Lab reset. 1.4.3 passes for body text." The starting pair and a pair loaded from the URL are not announced.
+9. **Verdict line** under the lab names the threshold it judged: "1.4.3 fails for body text" on Home, the Colour check page, 1.4.3 (and unscoped on 1.4.1, which has no ratio of its own); "1.4.11 fails for borders, icons and controls" on 1.4.11. So a pair between 3 : 1 and 4.5 : 1 fails body text beside a tile that says large text passes, and the two do not contradict each other.
 
 On the Colour check page the card is wide: inputs and results on the left, a large preview on the right. Quick-start chips above it load common pairs ("Ink on paper", "Grey on white", and so on). Each chip shows two overlapping dots.
 
@@ -350,7 +363,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 ![All six pairs](screenshots/components/pairs-grid-dark.png)
 
-- Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the checker" button that loads the bad pair and moves focus to the text-colour field.
+- Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the colour check" button that loads the bad pair and moves focus to the text-colour field.
 - Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1".
 - The badly tile's sample text is a pseudo-element hidden from assistive technology. The badge carries the meaning and includes the hex codes for screen readers.
 - The six pairs:
@@ -385,7 +398,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 - Chips are toggle buttons with `aria-pressed`, at least 44px tall and fully round. Selected chips are ink-filled.
 - Search matches the number, name, plain explanation and "fails when" text.
 - A results line below ("Showing 6 of 55 criteria.") is a polite live region.
-- If nothing matches, a dashed box suggests what to try.
+- If nothing matches, a dashed box suggests what to try and holds a "Clear search and filters" button (outline style). The message mentions filters only when a chip is set. The button resets the search and every chip, brings the results back and moves focus to that panel's search field.
 
 ### 8.8 Index cards
 
@@ -393,6 +406,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 - The whole card is a link to the criterion page.
 - Top row: shape marker, number, an optional "New in 2.2" tag, and the level badge on the right.
+- Every shape marker has a 1.5px `--mk-edge` edge (`--line-2`), except on the "New in 2.2" cards, where the marker sits on its principle's own fill and is drawn in `--on-a` with no edge. The sky, sun and rose fills are under 3 : 1 on a white card, so the edge is what draws the shape; it is in the token audit at 3 : 1 on every surface a marker sits on. The triangle's edge is a triangular ring laid over its fill, since its clip-path would cut an inset edge off the slanted sides.
 - Then the name (h3, 22px Figtree 700) and, at the bottom, "**Fails when:** …" with the label in `--err-text`. This line can be hidden with `data-failline="off"`.
 - The principle name is in the link for screen readers but not shown, because the marker shows it.
 
@@ -410,25 +424,28 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 - Left: criterion meta, name and plain explanation.
 - Right: a lab panel with:
   - an exhibit on `--exhibit` (sample heading and paragraph)
-  - a labelled "Fade the text" slider, described for screen readers
+  - a labelled "Fade the text" slider, described for screen readers. The label holds only the name; the value ("18% faded") is shown beside it, hidden from assistive technology, and reaches it through the slider's value text alone, so the name does not change as it moves. The thumb and filled track take `--ink` as their accent colour (3 : 1 or more on the panel in both themes, in the token audit).
   - the live ratio
   - a scale bar on a log scale with ticks at 3, 4.5, 7 and 21
+  - "Why the thresholds differ", a disclosure whose summary has a chevron: it points right when closed and turns down when open
   - three pass/fail boxes
 - Moving the slider really does fade the exhibit text. That is the lesson, and it's under the user's control.
 
-### 8.11 What the numbers mean: the contrast threshold cards
+### 8.11 Three contrast criteria: the threshold cards
 
 ![Contrast rules](screenshots/components/contrast-rules-dark.png)
 
 ![Learn cards](screenshots/components/learn-cards-dark.png)
 
-One section on the colour check page, headed "What the numbers mean": the 1 : 1 to 21 : 1 scale in its intro, then three cards: Text 4.5:1 (with large text's 3:1), Enhanced text 7:1, Controls and graphics 3:1. Each has its criterion and level, the ratio at `--num`, a bar showing the ratio out of 21, and a sentence or two. The bars are decorative and the numbers carry the meaning. The earlier separate "what the numbers mean" cards (second screenshot) repeated them and are gone.
+One section on the colour check page, headed "Three contrast criteria": the 1 : 1 to 21 : 1 scale in its intro, which says the three criteria set four thresholds, then one card per criterion, in this order: Body text 4.5 : 1 (1.4.3, with large text's 3 : 1 in its sentence), Enhanced text 7 : 1 (1.4.6), Borders, icons and controls 3 : 1 (1.4.11). Each has its criterion and level, the ratio at `--num`, a bar showing the ratio out of 21, and a sentence or two.
+
+A threshold has one name everywhere: body text, large text, enhanced text, and borders, icons and controls. The names live in the thresholds table the labs share (`src/labs/shared/thresholds.ts`), and the result tiles, these cards and every spoken result read them from it. Ratios are written with spaces, "4.5 : 1", in all copy. The bars are decorative and the numbers carry the meaning. The earlier separate "what the numbers mean" cards (second screenshot) repeated them and are gone.
 
 ### 8.12 New in 2.2
 
 ![New in 2.2](screenshots/components/new-in-2-2-dark.png)
 
-Six link cards in rotating sun, sky and rose. Each has the number in Figtree 800 at 30px, the name, and "Level X." followed by the criterion's "passes when" sentence.
+Six link cards, each in its own criterion's principle colour (sky, sun, rose or white, as the principle cards), with that principle's marker in ink (`--on-a`) above the number, so the principle is never carried by hue alone. The link names the principle for screen readers after the number. Each has the number in Figtree 800 at 30px, the name, and "Level X." followed by "Fails when:" and the fail caption, as on an index card. Ink on each accent is in the token contrast audit (§3.4).
 
 ### 8.13 Pledge panel
 
@@ -464,7 +481,7 @@ Six link cards in rotating sun, sky and rose. Each has the number in Figtree 800
 
 ![Footer](screenshots/components/footer-dark.png)
 
-Logo and a one-line description, then three link columns: Principles, Tools and About. 15px text in `--ink-2`, links underline on hover, and the top border is `--line`.
+Logo and a one-line description, then three link columns: Principles, Tools (Colour check, Search criteria, New in 2.2, Glossary, Blog) and About. The columns sit in a navigation landmark labelled "Footer". 15px text in `--ink-2`, links underline on hover, and the top border is `--line`.
 
 ### 8.16 Dashed loop lines
 
@@ -488,7 +505,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
 6. Done well, done badly, with the colour check above the pairs it loads
-7. The index: filters and six cards, then "See all 55 criteria"
+7. The index: the filter panel, then "See all 55 criteria". No index cards and no results line until the reader types a search or presses a chip; then every match shows, with the results line. The state stays on the page (not in the URL), and "See all" always opens the unfiltered All criteria page.
 8. New in 2.2
 9. The pledge
 
@@ -503,9 +520,9 @@ Every count comes from the corpus. The three contrast thresholds are on the colo
 Sections, in order:
 
 1. Page head with eyebrow, h1 "Colour check. *Will people read it?*", a lede that says what contrast and a contrast ratio are and which criteria set the minimum, and the preset chips
-2. The wide checker
+2. The wide colour check
 3. Done well, done badly
-4. What the numbers mean: the scale, then the three contrast thresholds, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its ratio (§8.11)
+4. Three contrast criteria: the scale, then one card per criterion, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its threshold's ratio (§8.11)
 5. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
 
 URL parameters `?fg=` and `?bg=` preload a pair.
@@ -526,7 +543,7 @@ URL parameters `?fg=` and `?bg=` preload a pair.
 
 ### 9.4 Criterion (`criterion.html?c=1.4.3`)
 
-The page parts are listed in [8.14](#814-criterion-page-parts). Screenshots show 1.4.3, which includes the colour check, and 2.4.11, which is new in 2.2 and has no checker.
+The page parts are listed in [8.14](#814-criterion-page-parts). Screenshots show 1.4.3, which includes the colour check, and 2.4.11, which is new in 2.2 and has no colour check.
 
 | 1.4.3 dark | 1.4.3 light | 2.4.11 dark | Phone |
 |---|---|---|---|
@@ -567,7 +584,7 @@ The page parts are listed in [8.14](#814-criterion-page-parts). Screenshots show
 Check each item on every new page or component:
 
 - [ ] Skip link to `#main`; landmarks for header, nav (labelled "Main"), main and footer; one h1; headings in order.
-- [ ] All text meets 4.5:1 and controls meet 3:1 in **both** themes. Run the tweak bar audit, or the table in 3.4.
+- [ ] All text meets 4.5 : 1 and controls meet 3 : 1 in **both** themes. Run the tweak bar audit, or the table in 3.4.
 - [ ] Focus visible on every interactive element (3px `--focus` outline, 3px offset). Nothing removes outlines without replacing them.
 - [ ] Targets at least 44 × 44px.
 - [ ] Toggle buttons use `aria-pressed`. Expanding controls use `aria-expanded` and `aria-controls`.
@@ -661,6 +678,7 @@ Default (dark) values. Light-theme overrides are in [section 3](#3-colour).
 | | `--btn-bg` `--btn-fg` `--btn2-line` | `var(--a2)` `var(--on-a)` `var(--line-2)` |
 | Navigation | `--nav-on-bg` `--nav-on-fg` `--nav-gap` | `var(--ink)` `var(--bg)` `6px` |
 | Cards | `--card-bg` `--lift` `--pc-h` `--prev-pad` | `var(--raise)` `4px` `340px` `24px` |
+| Markers | `--mk-edge` | `var(--line-2)` |
 | Chips and badges | `--chip-on-bg` `--chip-on-fg` `--badge-bg` `--badge-fg` | `var(--ink)` `var(--bg)` `var(--ink)` `var(--bg)` |
 | Loops | `--loop` `--loop-w` `--loop-dash` `--loop-o` | `#8E8F93` `1.6px` `10px` `1` |
 | Motion | `--speed` | `.15s` |

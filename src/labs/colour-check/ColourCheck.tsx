@@ -1,9 +1,5 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import {
-  AA_BODY,
-  AA_LARGE,
-  AA_UI,
-  AAA_BODY,
   contrastRatio,
   formatScore,
   nearestPass,
@@ -17,7 +13,13 @@ import { LabShell, type Said, type Verdict } from '../shared/LabShell';
 import { DEFAULT_PAIR, type ColourPair } from './pairs';
 import { searchFromPair } from './pairQuery';
 import { RatioExplained } from '../shared/RatioExplained';
-import { THRESHOLD_CHECKS, checkSentence } from '../shared/thresholds';
+import {
+  BODY_TEXT,
+  THRESHOLD_CHECKS,
+  checkJudgedOn,
+  checkSentence,
+  resultsSaid,
+} from '../shared/thresholds';
 
 /**
  * The colour check, the site's signature lab (design guide §8.4). Built once, mounted on the
@@ -25,15 +27,15 @@ import { THRESHOLD_CHECKS, checkSentence } from '../shared/thresholds';
  * in the Home hero. Every ratio it shows is measured from the two colours it is drawing with.
  *
  * State lives in `useColourPair`, owned by whoever mounts the check, so a page can load a
- * pair into it (quick-start chips, "Try it in the checker", `?fg=`/`?bg=`). It renders in the
+ * pair into it (quick-start chips, "Try it in the colour check", `?fg=`/`?bg=`). It renders in the
  * lab shell, so it has a verdict, a Reset button and the shell's polite region.
  */
 
 /**
  * The pair on screen, and what the live region may speak. Only the reader's own changes move
- * `changes` and `heard`; a load they did not make (a `?fg=`/`?bg=` preload) moves `pair` alone,
+ * `changes` and `said`; a load they did not make (a `?fg=`/`?bg=` preload) moves `pair` alone,
  * so it is never announced, whatever the reader did before it. Reset goes back to `start` and
- * clears `heard`, so it is not announced either.
+ * clears `said`: the lab shell announces Reset itself, as it does in every lab.
  */
 export type PairModel = {
   /** The pair the check started with, which Reset returns to. */
@@ -41,67 +43,94 @@ export type PairModel = {
   readonly pair: ColourPair;
   /** Counts the reader's changes; the verdict is announced after each one. */
   readonly changes: number;
-  /** The pair as of the reader's last change, or `null` before they made one. */
-  readonly heard: ColourPair | null;
+  /**
+   * What to announce for the reader's last change, or `null` before they made one. A new
+   * object for each change, so the shell speaks a second Swap although its words are the same.
+   */
+  readonly said: Said | null;
+};
+
+/** How a pair was loaded: by the reader (announced), or not (a preload), and by which action. */
+export type PairLoad = {
+  readonly announce: boolean;
+  /** Names an action that may leave the ratio as it was, said first: "Colours swapped." */
+  readonly action?: string;
 };
 
 export function initialPairModel(pair: ColourPair): PairModel {
-  return { start: pair, pair, changes: 0, heard: null };
+  return { start: pair, pair, changes: 0, said: null };
 }
 
 export function nextPairModel(
   model: PairModel,
   fg: string,
   bg: string,
-  announce: boolean,
+  { announce, action }: PairLoad,
 ): PairModel {
   const pair = { fg, bg };
-  return announce
-    ? { ...model, pair, changes: model.changes + 1, heard: pair }
-    : { ...model, pair };
+  if (!announce) return { ...model, pair };
+  const result = announcement(contrastRatio(fg, bg));
+  return {
+    ...model,
+    pair,
+    changes: model.changes + 1,
+    said: { text: action ? `${action} ${result}` : result },
+  };
 }
 
 export function resetPairModel(model: PairModel): PairModel {
-  return { ...model, pair: model.start, heard: null };
+  return { ...model, pair: model.start, said: null };
 }
 
 export type ColourPairState = ColourPair & {
   readonly changes: number;
-  readonly heard: ColourPair | null;
+  readonly said: Said | null;
   /** Load a pair. `announce: false` for loads the reader did not make (URL preload). */
-  readonly set: (fg: string, bg: string, options?: { announce?: boolean }) => void;
-  /** Back to the starting pair, unannounced. */
+  readonly set: (fg: string, bg: string, options?: Partial<PairLoad>) => void;
+  /** Back to the starting pair; the lab shell announces it. */
   readonly reset: () => void;
 };
 
 export function useColourPair(initial: ColourPair = DEFAULT_PAIR): ColourPairState {
   const [model, setModel] = useState<PairModel>(() => initialPairModel(initial));
-  const set = useCallback<ColourPairState['set']>((fg, bg, { announce = true } = {}) => {
-    setModel((m) => nextPairModel(m, fg, bg, announce));
+  const set = useCallback<ColourPairState['set']>((fg, bg, { announce = true, ...rest } = {}) => {
+    setModel((m) => nextPairModel(m, fg, bg, { ...rest, announce }));
   }, []);
   const reset = useCallback(() => setModel(resetPairModel), []);
-  return { ...model.pair, changes: model.changes, heard: model.heard, set, reset };
+  return { ...model.pair, changes: model.changes, said: model.said, set, reset };
 }
 
-/** The sentence the live region reads, e.g. "2.84 to 1. Fails for text and for controls." */
+/**
+ * The sentence the live region reads, naming each threshold from the thresholds table:
+ * "2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls."
+ */
 export function announcement(ratio: number): string {
-  const said = `${formatScore(ratio)} to 1.`;
-  if (passesThreshold(ratio, AAA_BODY)) return `${said} Passes for all text, even AAA.`;
-  if (passesThreshold(ratio, AA_BODY)) return `${said} Passes for all text at AA.`;
-  if (passesThreshold(ratio, AA_LARGE)) {
-    return `${said} Passes only for large text, borders and icons.`;
-  }
-  return `${said} Fails for text and for controls.`;
+  return `${formatScore(ratio)} to 1. ${resultsSaid(THRESHOLD_CHECKS, ratio)}`;
 }
 
 /**
  * The check's verdict on the criterion page it is shown on, named for that page's criterion:
- * 1.4.11 needs 3 : 1 for borders and icons; everywhere else (1.4.3, and 1.4.1, which has no
- * ratio of its own) it judges body text against 4.5 : 1.
+ * 1.4.11 needs 3 : 1 for borders, icons and controls; everywhere else (1.4.3, and 1.4.1, which
+ * has no ratio of its own) it judges body text against 4.5 : 1. It names the threshold it
+ * judged where the criterion has several to choose from (1.4.3) or names its one (1.4.11);
+ * 1.4.1 has none of its own, so its verdict stays unscoped.
  */
 export function pairVerdict({ fg, bg }: ColourPair, criterion: string): Verdict {
-  const ratio = contrastRatio(fg, bg);
-  return { criterion, passes: passesThreshold(ratio, criterion === '1.4.11' ? AA_UI : AA_BODY) };
+  const check = checkJudgedOn(criterion);
+  const passes = passesThreshold(contrastRatio(fg, bg), (check ?? BODY_TEXT).threshold);
+  return check ? { criterion, passes, scope: check.scope } : { criterion, passes };
+}
+
+/** The text-colour hex field's id in the check with this id: `cc` gives `cc-fg`. */
+export const textColourId = (id: string) => `${id}-fg`;
+
+/**
+ * After a page loads a pair into the check with this id: bring the check into view and put
+ * focus in its text colour, where the reader carries on.
+ */
+export function showCheck(id: string) {
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  document.getElementById(textColourId(id))?.focus({ preventScroll: true });
 }
 
 type Props = {
@@ -116,6 +145,11 @@ type Props = {
   readonly level?: 2 | 3;
   /** The criterion the verdict judges (see `pairVerdict`). */
   readonly criterion?: string;
+  /**
+   * Show what the ratio means under it (`RatioExplained`). Home sets `false`: its fade lab, just
+   * above, already shows the explanation, and the reader should not meet it twice.
+   */
+  readonly explain?: boolean;
 };
 
 export function ColourCheck({
@@ -125,22 +159,17 @@ export function ColourCheck({
   title,
   level = 2,
   criterion = '1.4.3',
+  explain = true,
 }: Props) {
   const Heading = level === 3 ? 'h3' : 'h2';
   const generated = useId();
   const id = given ?? `cc${generated.replace(/[^a-zA-Z0-9]/g, '')}`;
-  const { fg, bg, heard, set, reset } = state;
+  const { fg, bg, said, set, reset } = state;
   const [grey, setGrey] = useState(false);
 
   const ratio = contrastRatio(fg, bg);
-  const bodyFails = !passesThreshold(ratio, AA_BODY);
+  const bodyFails = !passesThreshold(ratio, BODY_TEXT.threshold);
   const fix = bodyFails ? nearestPass(fg, bg) : null;
-
-  // Keyed on the reader's changes only: a preload or Reset leaves no new `heard`, so is unspoken.
-  const said = useMemo<Said | null>(
-    () => (heard ? { text: announcement(contrastRatio(heard.fg, heard.bg)) } : null),
-    [heard],
-  );
 
   return (
     <LabShell
@@ -166,7 +195,7 @@ export function ColourCheck({
       </p>
       <div className="chk-in">
         <ColourField
-          id={`${id}-fg`}
+          id={textColourId(id)}
           legend="Text colour"
           name="Text colour"
           value={fg}
@@ -176,7 +205,7 @@ export function ColourCheck({
           type="button"
           className="swap"
           aria-label="Swap text and background colours"
-          onClick={() => set(bg, fg)}
+          onClick={() => set(bg, fg, { action: 'Colours swapped.' })}
         >
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <path
@@ -208,6 +237,9 @@ export function ColourCheck({
         aria-label="Preview in the chosen colours"
         style={{ color: fg, background: bg }}
       >
+        {/* Drawn in the site's own colours, not the pair's, so it reads whatever the pair is:
+            it tells the reader the button, field and link below are a picture, not controls. */}
+        <p className="prev-cap">Preview</p>
         <p className="pvh">Opening hours</p>
         <p>
           Monday to Friday, nine until five. <span className="lnk">See holiday hours</span>
@@ -222,24 +254,24 @@ export function ColourCheck({
       <div className="score">
         <span>Contrast ratio</span>
         {/* <output> is a live status region by default; the verdict below speaks instead. */}
-        <output htmlFor={`${id}-fg ${id}-bg`} aria-live="off">
+        <output htmlFor={`${textColourId(id)} ${id}-bg`} aria-live="off">
           {`${formatScore(ratio)} : 1`}
         </output>
       </div>
 
-      <RatioExplained ratio={ratio} open={wide} />
+      {explain ? <RatioExplained ratio={ratio} open={wide} /> : null}
 
       <ul className="res">
         {THRESHOLD_CHECKS.map((check) => {
-          const { threshold, appliesTo, level } = check;
+          const { threshold, name, ref } = check;
           const ok = passesThreshold(ratio, threshold);
           return (
-            <li className={ok ? 'ok' : 'bad'} key={`${appliesTo} ${level}`}>
+            <li className={ok ? 'ok' : 'bad'} key={name}>
               <strong>
                 {ok ? <PassIcon /> : <FailIcon />}
                 {ok ? 'Passes' : 'Fails'}
               </strong>
-              <span>{`${appliesTo}, ${level}`}</span>
+              <span>{`${name}, ${ref}`}</span>
               <span>{checkSentence(check, ratio, 'This pair has')}</span>
             </li>
           );
@@ -252,7 +284,16 @@ export function ColourCheck({
             Closest passing text colour: <b>{fix}</b>
             {`, ${formatScore(contrastRatio(fix, bg))} : 1`}
           </span>
-          <button type="button" className="btn o sm" onClick={() => set(fix, bg)}>
+          <button
+            type="button"
+            className="btn o sm"
+            onClick={() => {
+              set(fix, bg);
+              // The row goes once the pair passes, and this button with it: focus moves to
+              // the colour it changed, never to the page.
+              document.getElementById(textColourId(id))?.focus();
+            }}
+          >
             {`Use ${fix}`}
           </button>
         </div>
@@ -266,9 +307,13 @@ export function ColourCheck({
   );
 }
 
+/** The format hint under each hex code field, which the field names as its description. */
+export const HEX_HINT = 'Hex code, 3 or 6 digits, such as #1A1C1C';
+
 /**
  * One colour: a native picker and a hex field. The hex field ignores a partly typed code
- * until it is a whole one, and shows the current colour again when it loses focus.
+ * until it is a whole one, and shows the current colour again when it loses focus. It never
+ * marks itself invalid: the visible hint says what it takes before the reader gets it wrong.
  */
 function ColourField({
   id,
@@ -312,6 +357,7 @@ function ColourField({
           spellCheck={false}
           autoComplete="off"
           maxLength={7}
+          aria-describedby={`${id}-hint`}
           value={shown}
           onChange={(e) => {
             const text = e.target.value;
@@ -322,6 +368,9 @@ function ColourField({
           onBlur={() => setDraft(null)}
         />
       </div>
+      <p className="cf-hint" id={`${id}-hint`}>
+        {HEX_HINT}
+      </p>
     </fieldset>
   );
 }

@@ -60,7 +60,7 @@ export function contrastRatio(a: Rgb | string, b: Rgb | string): number {
 
 /** Round the way contrast tools report: one decimal place, truncated so we never over-claim. */
 export function formatRatio(ratio: number): string {
-  return `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
+  return `${(Math.floor(ratio * 10) / 10).toFixed(1)} : 1`;
 }
 
 export type TextKind = 'body' | 'large' | 'ui';
@@ -118,7 +118,7 @@ function toHex({ r, g, b }: Rgb): string {
 /**
  * The closest colour of the same hue as `fg` that reaches `target` against `bg`: mix `fg`
  * towards black and towards white in 1% steps, and keep whichever needs the smaller change.
- * `null` only if neither direction gets there (cannot happen for the 4.5:1 threshold).
+ * `null` only if neither direction gets there (cannot happen for the 4.5 : 1 threshold).
  */
 export function nearestPass(fg: string, bg: string, target = AA_BODY): string | null {
   const from = parseHex(fg);

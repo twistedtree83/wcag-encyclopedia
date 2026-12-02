@@ -3,19 +3,17 @@
  * the white card they sit on, and looks at them through the vision filter. The edge grey runs
  * from #6A6A6A at 0% faded (the passing edge token in light) to the card's own white at 100%.
  *
- * The threshold row is the colour check's "Borders and icons" (`thresholds.ts`), and the ratio is
+ * The threshold row is the colour check's "Borders, icons and controls" (`thresholds.ts`), and the ratio is
  * the contrast engine's, measured through the filter (`vision.ts`).
  */
 
 import { filterName, seeCue, type VisionFilter } from '../../live/vision';
 import type { Verdict } from '../shared/LabShell';
-import { THRESHOLD_CHECKS, checkSentence } from '../shared/thresholds';
+import { BORDERS_ICONS_CONTROLS as UI_CHECK, checkSentence } from '../shared/thresholds';
 
 export const NT_BG = '#FFFFFF';
 const DARKEST = 0x6a;
 const LIGHTEST = 0xff;
-
-const UI_CHECK = THRESHOLD_CHECKS.find((c) => !c.text)!;
 
 export type NonText = { readonly faded: number; readonly filter: VisionFilter };
 
@@ -30,7 +28,7 @@ export type NonTextState = {
     readonly name: string;
     readonly level: string;
     readonly passes: boolean;
-    /** "Borders and icons need at least 3 : 1. These edges have 1.30 : 1." */
+    /** "Borders, icons and controls need at least 3 : 1. These edges have 1.30 : 1." */
     readonly sentence: string;
   };
   readonly verdict: Verdict;
@@ -58,14 +56,14 @@ export function ntState({ faded, filter }: NonText): NonTextState {
     ratio: cue.ratio,
     ratioText: cue.ratioText,
     result: {
-      name: UI_CHECK.appliesTo,
-      level: UI_CHECK.level,
+      name: UI_CHECK.name,
+      level: UI_CHECK.ref,
       passes,
       sentence: checkSentence(UI_CHECK, cue.ratio, 'These edges have'),
     },
     verdict: { criterion: '1.4.11', passes },
     said:
       `${faded}% faded. The edges are ${cue.ratioText} against the background, in ` +
-      `${filterName(filter).toLowerCase()}. ${passes ? 'Passes' : 'Fails'} ${UI_CHECK.spoken}.`,
+      `${filterName(filter).toLowerCase()}. ${passes ? 'Passes' : 'Fails'} for ${UI_CHECK.scope}.`,
   };
 }

@@ -117,6 +117,14 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   (`linkFrom`). `vite preview` does the same through the `notFoundPage` plugin in
   `vite.config.ts`, so a missing page in e2e is the 404 page with status 404, not an empty body.
   Its checks, axe included, are in `e2e/not-found.spec.ts`, not the per-route loops.
+- **The favicon** (`src/site/favicon.ts`) is drawn from the tokens. The prerender step writes it
+  to `dist/assets/favicon.svg` (outside Vite, so it is never inlined or hashed) and adds
+  `faviconLink()` beside the font preloads, so the `./assets/` rewrite gives every page, the
+  404 page included, its own path. `e2e/crawl.spec.ts` checks each built page's link resolves.
+- **Copy words** (`tests/copyAndCards.test.tsx`, over every rendered page and the 404 page): no
+  "checker" (not even "an automated checker", nor the W3C "Nu Html Checker": say tool, test or
+  validator), no "live exhibit"/"failing exhibit", no "Controls and graphics", and every ratio
+  written "4.5 : 1", never "4.5:1". A YAML post `description` holding " : " must be quoted.
 - `src/entry-client.tsx` reads the route from `#root[data-route]`, never from
   `location.pathname`, then calls `hydrateRoot`.
 - **Hydration rule:** never read `localStorage`, `matchMedia`, `location.search` or the theme
@@ -301,6 +309,10 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
 - Contrast maths lives in `src/color/contrast.ts`. Ratios are truncated, never rounded:
   `formatScore`, `passesThreshold`. Threshold lists live in `src/labs/shared/thresholds.ts`. Don't
   re-implement either in a lab.
+- Judge against a named threshold (`BODY_TEXT`, `LARGE_TEXT`, `ENHANCED_TEXT`,
+  `BORDERS_ICONS_CONTROLS`) or `checkJudgedOn(criterion)`, never by looking one up by its ratio:
+  large text and borders, icons and controls are both 3, so a ratio names neither. Each
+  threshold's `name` is the one source of its wording, on tiles, cards and in what is spoken.
 - Never call a threshold or a criterion a "rule" in code, class names or copy. That includes a
   record's `procedure` and `questions`, even about CSS ("styles on `:focus`", not "`:focus`
   rules"). Only the full unit run catches it, since `tests/styleRules.test.ts` reads every record.
@@ -339,9 +351,14 @@ and the one polite region. To add a lab:
    The mock passes axe in every state like the rest of the lab. Only a mock that depicts a
    failure axe would flag (failing contrast) carries `data-depicts-failure`, on exactly the
    depicted content and only while it fails.
-3. `verdict` is `{ criterion, passes }` for what's on screen. `said` is a new `{ text }` object
-   for each change the reader makes, and `null` (or unchanged) otherwise. Reset sets it to
-   `null`, so it is never announced. Don't add a live region of your own.
+3. `verdict` is `{ criterion, passes, scope? }` for what's on screen; `scope` names the
+   threshold judged when the criterion has several ("1.4.3 fails for body text"), and only the
+   contrast labs set it. `said` is a new `{ text }` object for each change the reader makes,
+   and `null` (or unchanged) otherwise: the starting state, a URL preload. An action that may
+   leave the result as it was names itself first ("Colours swapped. …"). Reset sets it to
+   `null`: the shell announces Reset itself in every lab ("Lab reset. <verdict>."). The shell
+   empties the region before each message, so a repeat of the same words is spoken again.
+   Don't add a live region of your own.
 4. Register it in `src/labs/<name>/lab.ts`: `export default { id, title, criteria, steps, Lab } satisfies
    LabEntry;`. `steps` is "How to use this lab" (goal, controls, what to try, what the result
    means), which the shell shows above the lab on criterion pages; `tests/labSteps.test.tsx` holds every lab to it. A step that puts a control in curly quotes (“Live captions”) must quote what the lab shows when it opens, as `tests/labStepNames.test.tsx` checks; the only other quotes are values the reader types (type “#999999”). with `flagshipFor: '<num>'` if it is that criterion's flagship, and
@@ -431,6 +448,10 @@ one entry per line so parallel work merges cleanly, and check each step:
   counts as a Tab stop.
 - `aria-labelledby` and `<label for>` ids resolve only inside the example root, so keep labels
   inside the example.
+- A focus ring on a control inside `.cf` (the colour field) must be inset (`outline-offset:
+  -3px`): `.cf` keeps `overflow: hidden`, which clips an outward ring.
+- To count announcements in e2e, use `countSpoken(lab)` from `e2e/labs/support.ts`: the shell
+  empties the region and refills it, so reading its text once misses a repeat.
 - Memoise a lab's `said` on what it derives from. A new object every render restarts the 500 ms
   timer, so the lab never announces.
 - axe's `color-contrast` skips inert content and `link-in-text-block` doesn't. A hue-only link
@@ -480,6 +501,11 @@ one entry per line so parallel work merges cleanly, and check each step:
   was cut (`git merge-base --is-ancestor <target> <branch>`), the merged tree is the tree that
   passed, so the gate is not re-run; confirm with `npm run build`. If the target has moved, run
   the full `npm run verify` on the merge.
+- A state that lives only in component state (Home's index while filtered or empty) has no URL,
+  so `axeStates([...urls])` can't reach it. Drive it in the spec instead, as `e2e/axe.spec.ts`
+  does by typing into Home's search.
+- The copy-words test reads rendered pages only. The design guide, docs and code comments are
+  held to the same words and "4.5 : 1" notation by review alone.
 - Open pages with `open(page, url)` from `e2e/support/open.ts`: it checks the page was built
   (200), waits for `<html data-hydrated="true">` and then for `document.fonts.ready`, so
   controls are live and geometry is measured in the real fonts. After a reload or a navigation

@@ -847,7 +847,7 @@ export const G2_5: readonly CriterionRecord[] = [
       'W3C’s working group chose 24 pixels after reviewing the targets on busy websites, judging the sizes advised for touchscreens too large to require of every pointer.',
     seeAlso: [
       { num: '2.5.2', reason: 'When a press does land on the wrong target, people need a way to back out.' },
-      { num: '1.4.11', reason: 'A target people can hit also has to be seen: its edges need 3:1 contrast.' },
+      { num: '1.4.11', reason: 'A target people can hit also has to be seen: its edges need 3 : 1 contrast.' },
     ],
     fail: {
       caption: 'Sixteen-pixel icons, packed edge to edge.',

@@ -38,18 +38,22 @@ describe('the Colour check page', () => {
     expect(h2s(html)).toEqual([
       'Your colours',
       'Done well, done badly',
-      'What the numbers mean',
+      'Three contrast criteria',
       'What a ratio can’t tell you',
     ]);
   });
 
-  it('shows the three contrast thresholds under what the numbers mean, 1.4.6 labelled AAA and never linked', () => {
+  it('shows the three contrast criteria, which set four thresholds, 1.4.6 labelled AAA and never linked', () => {
     const t = text(main(pageAt(PATHS.colourCheck).html));
-    const at = t.indexOf('What the numbers mean');
+    const at = t.indexOf('Three contrast criteria');
     const thresholds = t.slice(at, t.indexOf('What a ratio can’t tell you'));
     for (const ratio of ['4.5 : 1', '7 : 1', '3 : 1']) expect(thresholds).toContain(ratio);
     expect(thresholds).toContain('1.4.6 · Level AAA, not in the index');
     expect(thresholds).not.toMatch(/contrast rules/i);
+    expect(thresholds).toContain('three criteria set four thresholds');
+    // One card per criterion, in order, each named from the thresholds table.
+    const cards = [...main(pageAt(PATHS.colourCheck).html).matchAll(/<li><p class="k">[^<]*<\/p><h3>([^<]*)<\/h3>/g)].map((m) => m[1]);
+    expect(cards).toEqual(['Body text', 'Enhanced text', 'Borders, icons and controls']);
   });
 
   it('marks Colour check as the current nav item', () => {
@@ -68,8 +72,8 @@ describe('the Colour check page', () => {
     for (const rule of [
       'Body text, AA · 1.4.3',
       'Large text, AA · 1.4.3',
-      'Body text, AAA · 1.4.6',
-      'Borders and icons, AA · 1.4.11',
+      'Enhanced text, AAA · 1.4.6',
+      'Borders, icons and controls, AA · 1.4.11',
     ]) {
       expect(text(m)).toContain(rule);
     }
@@ -86,7 +90,7 @@ describe('the Colour check page', () => {
   it('shows six pairs, the bad sample hidden from assistive technology and described in its badge', () => {
     const m = main(pageAt(PATHS.colourCheck).html);
     const pairs = m.slice(m.indexOf('class="pairs"'));
-    expect(pairs.match(/Try it in the checker/g)).toHaveLength(6);
+    expect(pairs.match(/Try it in the colour check/g)).toHaveLength(6);
     // The failing sample text is a pseudo-element: no text node, hidden from AT.
     expect(pairs.match(/<span class="sm"[^>]*data-t="Opening hours" aria-hidden="true"><\/span>/g))
       .toHaveLength(6);
@@ -120,6 +124,24 @@ describe('the colour check lab', () => {
     });
   }
 
+  it('shows each hex code field its format, and the field names the hint as its description', () => {
+    const m = main(pageAt(PATHS.colourCheck).html);
+    for (const name of ['Text colour', 'Background']) {
+      const field = new RegExp(`<input[^>]*aria-label="${name} hex code"[^>]*>`).exec(m)![0];
+      expect(field).not.toContain('aria-invalid');
+      const described = /aria-describedby="([^"]+)"/.exec(field)![1]!;
+      const hint = new RegExp(`<[a-z]+[^>]*id="${described}"[^>]*>(.*?)</`).exec(m)![1]!;
+      expect(text(hint).trim()).toBe('Hex code, 3 or 6 digits, such as #1A1C1C');
+    }
+  });
+
+  it('captions the preview "Preview", its samples still inert', () => {
+    const m = main(pageAt(PATHS.colourCheck).html);
+    const preview = m.slice(m.indexOf('aria-label="Preview in the chosen colours"'));
+    expect(text(preview)).toMatch(/^[^>]*> Preview Opening hours/);
+    expect(preview.slice(0, preview.indexOf('Small print'))).not.toMatch(/<(button|input|a)\b/);
+  });
+
   it('is not on criteria about something else', () => {
     expect(main(pageAt(criterionPath('2.4.7')).html)).not.toContain('Text colour hex code');
   });
@@ -127,41 +149,59 @@ describe('the colour check lab', () => {
 
 describe('what the colour check announces', () => {
   const start = initialPairModel({ fg: '#1A1C1C', bg: '#F8D17D' });
+  const change = { announce: true } as const;
+  const preload = { announce: false } as const;
+  const swap = { announce: true, action: 'Colours swapped.' } as const;
 
   it('announces nothing before the reader changes anything', () => {
-    expect(start.heard).toBeNull();
+    expect(start.said).toBeNull();
     expect(start.changes).toBe(0);
   });
 
   it('never announces a load the reader did not make (a ?fg=/?bg= preload), even after a change of theirs', () => {
-    const mine = nextPairModel(start, '#999999', '#FFFFFF', true);
+    const mine = nextPairModel(start, '#999999', '#FFFFFF', change);
     expect(mine.changes).toBe(1);
-    expect(mine.heard).toEqual({ fg: '#999999', bg: '#FFFFFF' });
+    expect(mine.said).toEqual({ text: '2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.' });
 
-    const preloaded = nextPairModel(mine, '#B5B5B5', '#FFFFFF', false);
+    const preloaded = nextPairModel(mine, '#B5B5B5', '#FFFFFF', preload);
     expect(preloaded.pair).toEqual({ fg: '#B5B5B5', bg: '#FFFFFF' });
     // Nothing the announcement keys on has moved, so no new verdict is spoken.
     expect(preloaded.changes).toBe(1);
-    expect(preloaded.heard).toBe(mine.heard);
+    expect(preloaded.said).toBe(mine.said);
   });
 
   it('announces each change the reader makes', () => {
-    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', false);
-    expect(preloaded.heard).toBeNull();
-    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', true);
+    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', preload);
+    expect(preloaded.said).toBeNull();
+    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', change);
     expect(mine.changes).toBe(1);
-    expect(mine.heard).toEqual({ fg: '#777777', bg: '#FFFFFF' });
+    expect(mine.said).toEqual({ text: '4.47 to 1. Passes for large text, and borders, icons and controls. Fails for body text and enhanced text.' });
   });
-  it('Reset returns to the starting pair and announces nothing, even after a preload', () => {
-    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', false);
-    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', true);
+
+  it('names a swap, then gives the ratio and result', () => {
+    const swapped = nextPairModel(start, '#F8D17D', '#1A1C1C', swap);
+    expect(swapped.said).toEqual({ text: 'Colours swapped. 11.74 to 1. Passes for body text, large text, enhanced text, and borders, icons and controls.' });
+  });
+
+  it('has something new to say on a second swap, although the words are the same', () => {
+    const once = nextPairModel(start, '#F8D17D', '#1A1C1C', swap);
+    const twice = nextPairModel(once, '#1A1C1C', '#F8D17D', swap);
+    const thrice = nextPairModel(twice, '#F8D17D', '#1A1C1C', swap);
+    expect(thrice.said).toEqual(once.said);
+    // A new object is a new announcement: the lab shell speaks each one.
+    expect(thrice.said).not.toBe(once.said);
+  });
+
+  it('Reset returns to the starting pair and leaves the saying to the lab shell, even after a preload', () => {
+    const preloaded = nextPairModel(start, '#B5B5B5', '#FFFFFF', preload);
+    const mine = nextPairModel(preloaded, '#777777', '#FFFFFF', change);
     const reset = resetPairModel(mine);
     expect(reset.pair).toEqual({ fg: '#1A1C1C', bg: '#F8D17D' });
-    expect(reset.heard).toBeNull();
+    // The shell announces Reset itself, as it does for every lab.
+    expect(reset.said).toBeNull();
     // The next change of the reader's is still announced.
-    expect(nextPairModel(reset, '#999999', '#FFFFFF', true).heard).toEqual({
-      fg: '#999999',
-      bg: '#FFFFFF',
+    expect(nextPairModel(reset, '#999999', '#FFFFFF', change).said).toEqual({
+      text: '2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.',
     });
   });
 });

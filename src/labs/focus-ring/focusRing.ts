@@ -2,8 +2,8 @@
  * The 2.4.7 flagship lab's model (#44): the reader styles the focus ring on a dark button on a
  * white page (thickness, offset, colour) and the verdict says whether it can still be seen.
  *
- * No new maths: a ring is visible when it clears the site's non-text threshold (the "Borders and
- * icons" row of `THRESHOLD_CHECKS`, 3:1, judged by the contrast engine) against everything it
+ * No new maths: a ring is visible when it clears the site's non-text threshold (`BORDERS_ICONS_CONTROLS`
+ * in the thresholds table, 3 : 1, judged by the contrast engine) against everything it
  * touches. With an offset, the gap shows the page, so the ring touches only the page. With no
  * offset it sits on the button's edge and must stand out from the button too, which is how a
  * dark ring disappears into a dark control.
@@ -11,7 +11,7 @@
 
 import { contrastRatio, formatScore, passesThreshold } from '../../color/contrast';
 import type { Verdict } from '../shared/LabShell';
-import { THRESHOLD_CHECKS } from '../shared/thresholds';
+import { BORDERS_ICONS_CONTROLS } from '../shared/thresholds';
 
 export type RingColour = 'blue' | 'black' | 'grey' | 'yellow';
 
@@ -41,7 +41,7 @@ export const RING_COLOURS: readonly { value: RingColour; label: string; hex: str
 export const RING_START: Ring = { width: 3, offset: 2, colour: 'blue' };
 
 /** The threshold a ring is judged at: the non-text row of the site's threshold list. */
-export const RING_CHECK = THRESHOLD_CHECKS.find((c) => !c.text)!;
+export const RING_CHECK = BORDERS_ICONS_CONTROLS;
 
 export const hexOf = (colour: RingColour): string =>
   RING_COLOURS.find((c) => c.value === colour)!.hex;

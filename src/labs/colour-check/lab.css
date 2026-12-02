@@ -16,7 +16,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 12px;
-  align-items: end;
+  align-items: center;
   margin: 0 0 18px;
 }
 .chk fieldset {
@@ -68,12 +68,30 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
-.cf:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+/* The format hint under each hex code field (its description). */
+.cf-hint {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
 }
+/* Each input draws its own ring, inside the frame that clips it (overflow: hidden), so the
+   reader can tell the picker from the hex code field. The ring sits on the frame's --bg: on the
+   picker, a band of --bg lies between it and the swatch (the swatch wrapper's padding). */
 .cf input:focus-visible {
-  outline: 0;
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--rad-sm);
+}
+/* The caption over the preview, in the site's colours whatever the pair is. */
+.prev .prev-cap {
+  justify-self: start;
+  margin: 0 0 4px;
+  padding: 2px 10px;
+  border-radius: var(--rad-badge);
+  background: var(--bg);
+  color: var(--ink);
+  font: 700 13px/1.5 var(--fb), sans-serif;
 }
 .prev .pvh {
   font: 700 calc(26px * var(--ts)) / 1.1 var(--fh), sans-serif;

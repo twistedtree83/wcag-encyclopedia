@@ -1,15 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
-import { searchFromQuery } from '../catalog/urlQuery';
-import { Filters } from '../components/Filters';
+import { Filters, clearFilters } from '../components/Filters';
 import { CriteriaResults } from '../components/CriteriaResults';
 import { PairCard } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
+import { Marker } from '../components/Tags';
 import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
-import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
 import { PAIRS, type ColourPair } from '../labs/colour-check/pairs';
 import { useRoute } from '../site/RouteContext';
@@ -18,8 +18,8 @@ import { PATHS, criterionPath } from '../site/routes';
 /** Home's colour check, and its text-colour hex field (`hc-fg`). */
 const CHECK_ID = 'hc';
 
-/** How many index cards Home shows before any filter is set. */
-const INDEX_PREVIEW = 6;
+/** Home's filter panel, and its search field (`home-search`). */
+const INDEX_ID = 'home';
 
 /** The criterion the lab section is about. */
 const LAB_CRITERION = '1.4.3';
@@ -241,8 +241,7 @@ function Lab() {
         <div>
           <h2 id="lab-title">Try it: fade the text</h2>
           <p>
-            Each criterion page has a live exhibit you can break yourself. This one is about grey
-            text.
+            Each criterion page has a lab you can break yourself. This one is about grey text.
           </p>
         </div>
         <a className="btn o" href={href(criterionPath(lab.num))}>
@@ -270,8 +269,7 @@ function Pairs() {
 
   const tryPair = ({ fg, bg }: ColourPair) => {
     set(fg, bg);
-    document.getElementById(CHECK_ID)?.scrollIntoView({ block: 'start' });
-    document.getElementById(`${CHECK_ID}-fg`)?.focus({ preventScroll: true });
+    showCheck(CHECK_ID);
   };
 
   return (
@@ -290,7 +288,14 @@ function Pairs() {
         </a>
       </div>
       <div className="home-chk">
-        <ColourCheck state={check} id={CHECK_ID} wide level={3} title="Check a colour pair" />
+        <ColourCheck
+          state={check}
+          id={CHECK_ID}
+          wide
+          level={3}
+          title="Check a colour pair"
+          explain={false}
+        />
       </div>
       <ul className="pairs">
         {PAIRS.map((p) => (
@@ -302,14 +307,14 @@ function Pairs() {
 }
 
 /**
- * The index: the filter panel and the first six cards. Any filter shows every match, the same
- * way the All criteria page does; the state stays on this page.
+ * The index: the filter panel, and no cards until the reader searches or presses a chip. Any
+ * search text or chip shows every match, the same way the All criteria page does. The state
+ * stays on this page, not in the URL, and "See all" always opens the unfiltered page.
  */
 function Index() {
   const { href } = useRoute();
   const [query, setQuery] = useState<Query>(EMPTY_QUERY);
-  const matches = filterCriteria(CORPUS, query);
-  const shown = isFiltering(query) ? matches : matches.slice(0, INDEX_PREVIEW);
+  const shown = filterCriteria(CORPUS, query);
   return (
     <section className="band index" id="index" aria-labelledby="index-title">
       <div className="bh">
@@ -321,10 +326,16 @@ function Index() {
           </p>
         </div>
       </div>
-      <Filters id="home" query={query} onChange={(over) => setQuery({ ...query, ...over })} />
-      <CriteriaResults records={shown} counts={{ shown: shown.length, total: TOTAL }} />
+      <Filters id={INDEX_ID} query={query} onChange={(over) => setQuery({ ...query, ...over })} />
+      <CriteriaResults
+        records={shown}
+        counts={{ shown: shown.length, total: TOTAL }}
+        query={query}
+        onClear={() => clearFilters(INDEX_ID, setQuery)}
+        idle={!isFiltering(query)}
+      />
       <p className="more">
-        <a className="btn o" href={href(PATHS.criteria + searchFromQuery(query))}>
+        <a className="btn o" href={href(PATHS.criteria)}>
           {`See all ${TOTAL} criteria`}
         </a>
       </p>
@@ -345,15 +356,26 @@ function NewIn22() {
         </div>
       </div>
       <ul className="news">
-        {NEW_IN_22.map((r) => (
-          <li key={r.num}>
-            <a href={href(criterionPath(r.num))}>
-              <span className="num">{r.num}</span>
-              <h3>{r.name}</h3>
-              <p>{`Level ${r.level}. ${r.pass.caption}`}</p>
-            </a>
-          </li>
-        ))}
+        {NEW_IN_22.map((r) => {
+          const principle = principleFor(r.guideline);
+          if (!principle) throw new Error(`New in 2.2: no principle for ${r.num}`);
+          return (
+            <li key={r.num} className={`p${principle.num}`}>
+              <a href={href(criterionPath(r.num))}>
+                <span className="num">
+                  <Marker principle={principle.num} />
+                  {r.num}
+                </span>
+                <span className="sr">, {principle.name}</span>
+                <h3>{r.name}</h3>
+                <p>
+                  {`Level ${r.level}. `}
+                  <b>Fails when:</b> {r.fail.caption}
+                </p>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

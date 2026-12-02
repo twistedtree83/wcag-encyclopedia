@@ -97,7 +97,7 @@ export const G1_1: readonly CriterionRecord[] = [
             </li>
           </ul>
           <p className="example-note">
-            All three have alt attributes, so an automated checker reports no error. All three
+            All three have alt attributes, so an automated test reports no error. All three
             are useless: two withhold the information, and the third adds noise.
           </p>
         </>

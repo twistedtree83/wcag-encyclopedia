@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EMPTY_QUERY, type Query } from '../src/catalog/filter';
-import { queryFromSearch, searchFromQuery, resultsLine } from '../src/catalog/urlQuery';
+import { emptyMessage, queryFromSearch, searchFromQuery, resultsLine } from '../src/catalog/urlQuery';
 
 /**
  * The All criteria page keeps its filters in the URL, so a filtered view can be shared:
@@ -89,5 +89,21 @@ describe('the results line', () => {
     expect(resultsLine({ shown: 6, total: 55 })).toBe('Showing 6 of 55 criteria.');
     expect(resultsLine({ shown: 55, total: 55 })).toBe('Showing 55 of 55 criteria.');
     expect(resultsLine({ shown: 0, total: 55 })).toBe('Showing 0 of 55 criteria.');
+  });
+});
+
+describe('the empty message', () => {
+  it('says what to try, and leaves filters out when no chip is set', () => {
+    const message = emptyMessage(q({ text: 'zzzz' }));
+    expect(message).toBe('Nothing matches. Try a number such as 2.4, or a shorter word.');
+    expect(message).not.toMatch(/filter/i);
+  });
+
+  it('suggests fewer filters once any chip is set', () => {
+    for (const query of [q({ principle: 2 }), q({ level: 'A' }), q({ newIn22: true, text: 'x' })]) {
+      expect(emptyMessage(query)).toBe(
+        'Nothing matches. Try a number such as 2.4, a shorter word, or fewer filters.',
+      );
+    }
   });
 });

@@ -93,6 +93,9 @@ function withAliases(base: Record<BaseToken, string>, theme: 'light' | 'dark') {
     'btn-bg': base.a2,
     'btn-fg': base['on-a'],
     'btn2-line': base['line-2'],
+    // The edge round every principle marker. The sky, sun and rose fills are under 3 : 1 on a
+    // white card, so the edge is what draws the marker's shape (1.4.11).
+    'mk-edge': base['line-2'],
     'nav-on-bg': base.ink,
     'nav-on-fg': base.bg,
     'chip-on-bg': base.ink,
@@ -126,7 +129,7 @@ export const THEMES: readonly ThemeName[] = ['light', 'dark'];
  *
  * This list is the audit's scope. When a component introduces a new pairing, it is added
  * here: an unlisted pairing is an untested pairing. `kind` selects the threshold:
- * `body` 4.5:1, `large` and `ui` 3:1.
+ * `body` 4.5 : 1, `large` and `ui` 3 : 1.
  */
 export type TokenPair = {
   readonly fg: Token;
@@ -178,7 +181,7 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   { fg: 'badge-fg', bg: 'badge-bg', kind: 'body', where: 'Level AA badge' },
   { fg: 'tag-fg', bg: 'tag-bg', kind: 'body', where: 'Passes/Fails badge on the pair tiles' },
 
-  // Non-text: control borders and the focus ring must clear 3:1 (1.4.11).
+  // Non-text: control borders and the focus ring must clear 3 : 1 (1.4.11).
   { fg: 'line-2', bg: 'bg', kind: 'ui', where: 'control borders on the page' },
   { fg: 'line-2', bg: 'deep', kind: 'ui', where: 'control borders on panels' },
   { fg: 'line-2', bg: 'card-bg', kind: 'ui', where: 'control borders on cards (the tightest pair)' },
@@ -186,6 +189,12 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   { fg: 'focus', bg: 'bg', kind: 'ui', where: 'focus ring on the page' },
   { fg: 'focus', bg: 'deep', kind: 'ui', where: 'focus ring on panels' },
   { fg: 'focus', bg: 'raise', kind: 'ui', where: 'focus ring on raised surfaces and cards' },
+  { fg: 'ink', bg: 'deep', kind: 'ui', where: 'range slider thumb and filled track on its panel' },
+  { fg: 'mk-edge', bg: 'card-bg', kind: 'ui', where: 'principle marker edge on an index card' },
+  { fg: 'mk-edge', bg: 'bg', kind: 'ui', where: 'principle marker edge on the page' },
+  { fg: 'mk-edge', bg: 'deep', kind: 'ui', where: 'principle marker edge on the filter panel' },
+  { fg: 'mk-edge', bg: 'chip-on-bg', kind: 'ui', where: 'principle marker edge on a pressed chip' },
+  { fg: 'mk-edge', bg: 'pledge-bg', kind: 'ui', where: 'principle marker edge on the pledge panel' },
 
   // Colours used inside examples, on the stage they mount in. A fail example must break
   // exactly the criterion it illustrates, never a second one by accident.
@@ -207,14 +216,14 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
     bg: 'deep',
     kind: 'body',
     expect: 'fail',
-    where: 'depicted body text in a failing example (1.4.3), must stay under 4.5:1',
+    where: 'depicted body text in a failing example (1.4.3), must stay under 4.5 : 1',
   },
   {
     fg: 'ex-border-weak',
     bg: 'deep',
     kind: 'ui',
     expect: 'fail',
-    where: 'depicted control edge in a failing example (1.4.11), must stay under 3:1',
+    where: 'depicted control edge in a failing example (1.4.11), must stay under 3 : 1',
   },
   // Live examples (#56) sit on the card surface inside the stage.
   { fg: 'ex-link', bg: 'card-bg', kind: 'body', where: 'depicted link in a live example (1.4.1)' },
@@ -229,7 +238,7 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
     bg: 'card-bg',
     kind: 'ui',
     expect: 'fail',
-    where: 'control edge in a failing live example (1.4.11), must stay under 3:1',
+    where: 'control edge in a failing live example (1.4.11), must stay under 3 : 1',
   },
   {
     fg: 'ex-text-strong',
@@ -242,7 +251,7 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
     bg: 'card-bg',
     kind: 'body',
     expect: 'fail',
-    where: 'body text in a failing live example (1.4.3), must stay under 4.5:1',
+    where: 'body text in a failing live example (1.4.3), must stay under 4.5 : 1',
   },
   { fg: 'ex-on-button', bg: 'ex-go', kind: 'body', where: 'the green button’s label (1.3.3)' },
   { fg: 'ex-on-button', bg: 'ex-stop', kind: 'body', where: 'the red button’s label (1.3.3)' },

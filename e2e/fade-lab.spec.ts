@@ -38,6 +38,30 @@ test('the slider is labelled, described, and works with the keyboard', async ({ 
   await expect(lab.getByText('0% faded', { exact: true })).toBeVisible();
 });
 
+test('the slider is named "Fade the text" alone, and the name stays as it moves', async ({
+  page,
+}) => {
+  const lab = await open(page);
+  const slider = lab.getByRole('slider', { name: 'Fade the text', exact: true });
+  await expect(slider).toHaveAccessibleName('Fade the text');
+  await slider.fill('60');
+  await expect(slider).toHaveAccessibleName('Fade the text');
+  await expect(slider).toHaveAttribute('aria-valuetext', '60% faded');
+  await expect(lab.getByText('60% faded', { exact: true })).toBeVisible();
+});
+
+test('"Why the thresholds differ" has a chevron that turns when it opens', async ({ page }) => {
+  const lab = await open(page);
+  const summary = lab.locator('.ratio-why summary');
+  const chevron = () =>
+    summary.evaluate((el) => getComputedStyle(el, '::before').transform);
+  const closed = await chevron();
+  expect(closed).not.toBe('none');
+  await summary.click();
+  await expect(lab.locator('.ratio-why')).toHaveAttribute('open', '');
+  await expect.poll(chevron).not.toBe(closed);
+});
+
 test('fading the text updates the exhibit, ratio, scale and results', async ({ page }) => {
   const lab = await open(page);
   await expect(lab.locator('output')).toHaveText('11.94 : 1');
@@ -59,7 +83,7 @@ test('fading the text updates the exhibit, ratio, scale and results', async ({ p
     )
     .toBe(34);
   await expect(lab.locator('.ratio-scale__said')).toHaveText(
-    'On the scale from 1 : 1 to 21 : 1, 2.78 : 1 is below 3 : 1: too low for text, borders or icons.',
+    'On the scale from 1 : 1 to 21 : 1, 2.78 : 1 is below 3 : 1: too low for every threshold.',
   );
   await expect(lab.locator('.lab-res li').first()).toContainText(
     'Body text needs at least 4.5 : 1. This text has 2.78 : 1.',
@@ -78,7 +102,7 @@ test('announces once the slider rests, not on every step', async ({ page }) => {
   await expect(region).toHaveText('');
   // …then speaks the final state once.
   await expect(region).toHaveText(
-    '23% faded. Contrast ratio 10.78 : 1. Passes body text AA, passes large text AA, passes body text AAA.',
+    '23% faded. Contrast ratio 10.78 : 1. Passes for body text, large text, and enhanced text.',
   );
   // The visible ratio and results are not live regions themselves.
   await expect(lab.locator('output')).toHaveAttribute('aria-live', 'off');

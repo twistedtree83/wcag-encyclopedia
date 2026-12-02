@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { open as openPage } from './support/open';
+import { countSpoken, heard, HEARD_WITHIN_MS } from './labs/support';
+import { contrastRatio } from '../src/color/contrast';
 
 /**
  * The colour check in the built site: on its own page (wide, with quick-start pairs and the
@@ -38,8 +40,18 @@ test('typing a hex code updates the preview, ratio and results; a partial code i
   await textHex(page).fill('#12');
   await expect(textHex(page)).toHaveValue('#12');
   await expect(score(page)).toHaveText('2.84 : 1');
+  await expect(textHex(page)).not.toHaveAttribute('aria-invalid', /.*/);
   await textHex(page).blur();
   await expect(textHex(page)).toHaveValue('#999999');
+});
+
+test('each hex code field shows its format and is described by it', async ({ page }) => {
+  await open(page);
+  for (const field of [textHex(page), bgHex(page)]) {
+    await expect(field).toHaveAccessibleDescription('Hex code, 3 or 6 digits, such as #1A1C1C');
+  }
+  await expect(check(page).getByText('Hex code, 3 or 6 digits, such as #1A1C1C')).toHaveCount(2);
+  await expect(preview(page).getByText('Preview', { exact: true })).toBeVisible();
 });
 
 test('the colour picker updates the check', async ({ page }) => {
@@ -61,7 +73,7 @@ test('results show pass and fail with a word for each of the four thresholds', a
   await expect(rows.nth(0)).toContainText('Body text, AA · 1.4.3');
   await expect(rows.nth(1)).toContainText('Passes');
   await expect(rows.nth(2)).toContainText('Fails');
-  await expect(rows.nth(2)).toContainText('Body text, AAA · 1.4.6');
+  await expect(rows.nth(2)).toContainText('Enhanced text, AAA · 1.4.6');
   await expect(rows.nth(3)).toContainText('Passes');
   await expect(rows.locator('svg')).toHaveCount(4);
   await expect(check(page).locator('.res a')).toHaveCount(0);
@@ -79,6 +91,77 @@ test('a failing pair offers the nearest passing colour, and the button applies i
   await expect(textHex(page)).toHaveValue('#767676');
   await expect(score(page)).toHaveText('4.54 : 1');
   await expect(check(page).locator('.fix')).toHaveCount(0);
+  // The button went with the row it was in: focus moves to the colour it changed.
+  await expect(textHex(page)).toBeFocused();
+});
+
+/** The ring drawn round the focused element: its style, width, colour and box. */
+const ringOn = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    const css = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const reach = Number.parseFloat(css.outlineOffset) + Number.parseFloat(css.outlineWidth);
+    const wrap = el.closest('.cf') as HTMLElement;
+    const w = wrap.getBoundingClientRect();
+    const clips = getComputedStyle(wrap).overflow !== 'visible';
+    return {
+      label: el.getAttribute('aria-label'),
+      style: css.outlineStyle,
+      width: Number.parseFloat(css.outlineWidth),
+      colour: css.outlineColor,
+      // The ring lies inside the field's frame, or the frame does not clip it.
+      inside:
+        !clips ||
+        (r.left - reach >= w.left - 0.5 &&
+          r.right + reach <= w.right + 0.5 &&
+          r.top - reach >= w.top - 0.5 &&
+          r.bottom + reach <= w.bottom + 0.5),
+      frame: getComputedStyle(wrap).outlineStyle,
+      // What the ring sits on: the frame's background.
+      behind: getComputedStyle(wrap).backgroundColor,
+    };
+  });
+
+const hex = (rgb: string) =>
+  `#${(rgb.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`in the ${colorScheme} theme the picker and the hex code field each show their own focus ring`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await open(page);
+    // Reach the picker by keyboard, as a keyboard user does.
+    await check(page).getByLabel('Text colour hex code').focus();
+    await page.keyboard.press('Shift+Tab');
+    for (const label of ['Text colour picker', 'Text colour hex code']) {
+      const ring = await ringOn(page);
+      expect(ring.label).toBe(label);
+      expect(ring.style).toBe('solid');
+      expect(ring.width).toBeGreaterThanOrEqual(2);
+      expect(ring.inside, 'the frame clips the ring').toBe(true);
+      // No shared ring on the frame round both.
+      expect(ring.frame).toBe('none');
+      expect(contrastRatio(hex(ring.colour), hex(ring.behind))).toBeGreaterThanOrEqual(3);
+      await page.keyboard.press('Tab');
+    }
+  });
+}
+
+test('Swap is announced by name with the ratio and result, and again on a second Swap', async ({
+  page,
+}) => {
+  await open(page);
+  const lab = check(page);
+  const swap = lab.getByRole('button', { name: 'Swap text and background colours' });
+  const said = 'Colours swapped. 11.74 to 1. Passes for body text, large text, enhanced text, and borders, icons and controls.';
+  await swap.click();
+  await heard(lab, said);
+  const spoken = await countSpoken(lab);
+  await swap.click();
+  await heard(lab, said);
+  await expect.poll(spoken, { timeout: HEARD_WITHIN_MS }).toBe(1);
 });
 
 test('swap, quick-start pairs and the greyscale preview work', async ({ page }) => {
@@ -98,11 +181,11 @@ test('swap, quick-start pairs and the greyscale preview work', async ({ page }) 
   await expect(preview(page)).toHaveCSS('filter', 'grayscale(1)');
 });
 
-test('Try it in the checker loads the bad pair and moves focus to the text colour', async ({
+test('Try it in the colour check loads the bad pair and moves focus to the text colour', async ({
   page,
 }) => {
   await open(page);
-  await page.getByRole('button', { name: /^Try it in the checker\s*: White on yellow$/ }).click();
+  await page.getByRole('button', { name: /^Try it in the colour check\s*: White on yellow$/ }).click();
   await expect(textHex(page)).toHaveValue('#FFFFFF');
   await expect(bgHex(page)).toHaveValue('#F8D17D');
   await expect(textHex(page)).toBeFocused();
@@ -120,7 +203,7 @@ test('the verdict is announced politely, half a second after the last change', a
   await page.waitForTimeout(200);
   await expect(live).toHaveText('');
   // ...but once the changes stop.
-  await expect(live).toHaveText('2.84 to 1. Fails for text and for controls.');
+  await expect(live).toHaveText('2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.');
 });
 
 test('failing samples in pair cards are hidden from assistive technology', async ({ page }) => {
@@ -148,7 +231,7 @@ test('a ?fg= / ?bg= preload is not announced; the reader’s next change is', as
   await page.waitForTimeout(800);
   await expect(live).toHaveText('');
   await textHex(page).fill('999');
-  await expect(live).toHaveText('2.84 to 1. Fails for text and for controls.');
+  await expect(live).toHaveText('2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.');
 });
 
 for (const num of ['1.4.1', '1.4.3', '1.4.11']) {
@@ -194,3 +277,20 @@ test('at 390px the check stacks with no sideways scroll', async ({ page }) => {
   );
   expect(overflows).toBe(false);
 });
+
+for (const { where, url, lab } of [
+  { where: 'Home', url: '/', lab: '#hc' },
+  { where: '1.4.3', url: '/criteria/1.4.3/', lab: '.lab-slot form.chk' },
+]) {
+  test(`on ${where}, a pair between 3 : 1 and 4.5 : 1 fails for body text beside a large text pass`, async ({
+    page,
+  }) => {
+    await open(page, url);
+    const form = page.locator(lab);
+    await form.getByLabel('Text colour hex code').fill('777777');
+    await form.getByLabel('Background hex code').fill('FFFFFF');
+    await expect(form.locator('output')).toHaveText('4.47 : 1');
+    await expect(form.locator('.lab-verdict')).toHaveText('1.4.3 fails for body text');
+    await expect(form.locator('.res li').nth(1)).toContainText('Passes');
+  });
+}

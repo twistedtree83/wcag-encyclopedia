@@ -290,11 +290,17 @@ section.band {
 
 /* --- Markers and badges ----------------------------------------------------------------- */
 
+/* Every marker has a 1.5px --mk-edge: the sky, sun and rose fills are under 3 : 1 on a white
+   card, so the edge draws the shape (1.4.11, in the token audit). The triangle's clip-path
+   would cut an inset shadow off its slanted sides, so its edge is a triangular ring laid over
+   the fill (an even-odd polygon: the outer triangle less one 1.5px inside it). */
 .mk {
+  position: relative;
   display: inline-block;
   flex: none;
   width: 14px;
   height: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--mk-edge);
 }
 .mk.p1 {
   background: var(--a1);
@@ -305,12 +311,29 @@ section.band {
 }
 .mk.p3 {
   background: var(--a3);
+  box-shadow: none;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.mk.p3::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mk-edge);
+  clip-path: polygon(
+    evenodd,
+    50% 0,
+    100% 100%,
+    0 100%,
+    50% 0,
+    50% 24%,
+    17.3% 89.3%,
+    82.7% 89.3%,
+    50% 24%
+  );
 }
 .mk.p4 {
   background: var(--a4);
   transform: rotate(45deg) scale(0.78);
-  box-shadow: inset 0 0 0 1.5px var(--line-2);
 }
 
 .lv {
@@ -411,13 +434,18 @@ section.band {
 
 footer.foot {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 3fr;
   gap: 32px;
   margin-top: var(--sp);
   padding: 44px 0 48px;
   border-top: var(--bwid) solid var(--line);
   color: var(--ink-2);
   font-size: var(--small);
+}
+footer.foot nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
 }
 footer.foot h2 {
   font: 600 var(--small) var(--fb), sans-serif;
@@ -789,7 +817,8 @@ footer.foot p {
   border-radius: var(--rad);
   background: var(--deep);
 }
-.slide label {
+.slide label,
+.slide__top {
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -797,11 +826,16 @@ footer.foot p {
   font-weight: 600;
   font-size: var(--small);
 }
+.slide__top label {
+  margin: 0;
+}
+/* The thumb and filled track are in ink: 3 : 1 or more on the panel in both themes (the token
+   audit's "range slider" pair). Sun is too pale on a white panel. */
 .slide input {
   width: 100%;
   height: 44px;
   margin: 0;
-  accent-color: var(--btn-bg);
+  accent-color: var(--ink);
 }
 .labout {
   display: flex;
@@ -1219,11 +1253,14 @@ footer.foot p {
 }
 .index .empty {
   margin: 0;
-  padding: 40px;
+  padding: clamp(20px, 6vw, 40px);
   border: var(--bwid) dashed var(--line-2);
   border-radius: var(--rad);
   color: var(--ink-2);
   text-align: center;
+}
+.index .empty p {
+  margin: 0 0 20px;
 }
 
 /* --- Home (R-08) ----------------------------------------------------------------------- */
@@ -1485,7 +1522,7 @@ footer.foot p {
   font-size: 16px;
 }
 
-/* New in 2.2: link cards in rotating sun, sky and rose. */
+/* New in 2.2: link cards in their own principle's colour, each with its marker in ink. */
 .news {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1507,19 +1544,35 @@ footer.foot p {
   text-decoration: none;
   transition: transform var(--speed);
 }
-.news li:nth-child(3n + 2) a {
+.news .p1 a {
   background: var(--a1);
 }
-.news li:nth-child(3n) a {
+.news .p3 a {
   background: var(--a3);
+}
+.news .p4 a {
+  background: var(--a4);
 }
 .news a:hover {
   transform: translateY(calc(var(--lift) * -1));
 }
 .news .num {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   grid-row: span 2;
   padding-top: 2px;
   font: 800 30px/1 var(--fh), sans-serif;
+}
+.news .mk {
+  width: 18px;
+  height: 18px;
+  background: var(--on-a);
+  box-shadow: none;
+}
+/* In ink on its own accent the marker needs no --mk-edge, the triangle's ring included. */
+.news .mk::before {
+  content: none;
 }
 .news h3 {
   font: var(--hw2) calc(var(--h3) * var(--ts)) / 1.15 var(--fh), sans-serif;
@@ -2813,7 +2866,7 @@ footer.foot p {
   list-style: none;
 }
 
-/* 1.4.1: the sentence is --ink-2, so the depicted link is under 3:1 from it in both themes. */
+/* 1.4.1: the sentence is --ink-2, so the depicted link is under 3 : 1 from it in both themes. */
 .vis-prose {
   margin: 0;
   font-size: 17px;
@@ -3500,9 +3553,33 @@ footer.foot p {
 .ratio-why summary {
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
   font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+.ratio-why summary::-webkit-details-marker {
+  display: none;
+}
+/* The chevron says it opens: it points right when closed and down when open. */
+.ratio-why summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.ratio-why[open] summary::before {
+  transform: rotate(45deg);
+}
+/* In a lab panel the panel's gap already spaces the explanation from the results. */
+.lab .ratio-x {
+  margin-bottom: 0;
 }
 .ratio-why ul {
   display: grid;
@@ -3876,10 +3953,10 @@ footer.foot p {
     font-size: 17px;
   }
   footer.foot {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
-  footer.foot > div:first-child {
-    grid-column: 1 / -1;
+  footer.foot nav {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

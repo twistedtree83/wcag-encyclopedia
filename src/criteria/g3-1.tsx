@@ -126,7 +126,7 @@ export const G3_1: readonly CriterionRecord[] = [
       'Open the page, right-click and choose View Page Source. Find the opening html element and check that it has a lang attribute.',
       'Check that the value is a real language code for the language of the page, such as en for English or fr for French. An empty value, or a word such as english, does not count.',
       'Read the page and work out which language most of its text is in. Check that lang names that language; when two languages share the page equally, it names the one that comes first.',
-      'Run a free checker such as axe DevTools or the W3C Nu Html Checker and look for a missing or invalid lang attribute. Repeat on each page template the site uses.',
+      'Run a free tool such as axe DevTools or the W3C HTML validator and look for a missing or invalid lang attribute. Repeat on each page template the site uses.',
       'Turn on a screen reader (NVDA on Windows, VoiceOver on a Mac) and read the first paragraph. Listen for the right voice and accent; English read with a French accent means lang is missing or wrong.',
     ],
     questions: [
@@ -209,7 +209,7 @@ export const G3_1: readonly CriterionRecord[] = [
         'An English page has <html lang="en">. A German quotation sits in a blockquote with lang="en", because the template puts that on every blockquote. Does it pass 3.1.2?',
       answer:
         'The quotation has a lang attribute, but it names the wrong language, so a screen reader reads the German with English pronunciation. ' +
-        'An automated checker will not catch it, because "en" is a valid code. ' +
+        'An automated test will not catch it, because "en" is a valid code. ' +
         'Set lang="de" on that blockquote.',
       verdict: 'fail',
     },
@@ -232,9 +232,9 @@ export const G3_1: readonly CriterionRecord[] = [
           'Only when it has not become part of the surrounding language. One word can need its own lang, but a word such as rendezvous in English text is English now and needs nothing.',
       },
       {
-        question: 'Can an automated checker test 3.1.2?',
+        question: 'Can an automated tool test 3.1.2?',
         answer:
-          'No, not on its own. A checker can find a lang value that is not a valid code, but it cannot tell that a passage is in another language. You have to read the page.',
+          'No, not on its own. A tool can find a lang value that is not a valid code, but it cannot tell that a passage is in another language. You have to read the page.',
       },
     ],
   },

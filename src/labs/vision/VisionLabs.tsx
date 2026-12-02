@@ -135,7 +135,7 @@ export function UseOfColourLab() {
   );
 }
 
-/** 1.4.11: fade the edges of a field and a checkbox until they fail 3:1. */
+/** 1.4.11: fade the edges of a field and a checkbox until they fail 3 : 1. */
 export function NonTextContrastLab() {
   const id = useId();
   const prefix = filterPrefix(id);

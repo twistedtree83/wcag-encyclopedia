@@ -9,15 +9,10 @@
  * and written by the contrast engine, so the two labs always agree on a pair.
  */
 
-import {
-  AA_BODY,
-  contrastRatio,
-  formatScore,
-  passesThreshold,
-} from '../../color/contrast';
+import { contrastRatio, formatScore, passesThreshold } from '../../color/contrast';
 import { dark } from '../../theme/tokens';
 import type { Verdict } from '../shared/LabShell';
-import { TEXT_CHECKS, checkSentence } from '../shared/thresholds';
+import { BODY_TEXT, TEXT_CHECKS, checkSentence, resultsSaid } from '../shared/thresholds';
 
 export const FADE_DEFAULT = 18;
 export const EXHIBIT_BG = dark.exhibit;
@@ -41,7 +36,7 @@ export type FadeState = {
   /** "11.94 : 1" — two decimals, truncated so it never over-claims. */
   readonly ratioText: string;
   readonly results: readonly FadeResult[];
-  /** The lab's verdict: 1.4.3, judged on body text (4.5 : 1). */
+  /** The lab's verdict: 1.4.3, judged on body text (4.5 : 1), and saying so. */
   readonly verdict: Verdict;
   /** One sentence for the polite live region. */
   readonly announcement: string;
@@ -54,22 +49,22 @@ export function fadeState(faded: number): FadeState {
   const ratio = contrastRatio(colour, EXHIBIT_BG);
   const ratioText = `${formatScore(ratio)} : 1`;
   const results = TEXT_CHECKS.map((c) => ({
-    name: c.appliesTo,
-    level: c.level,
+    name: c.name,
+    level: c.ref,
     passes: passesThreshold(ratio, c.threshold),
     sentence: checkSentence(c, ratio, 'This text has'),
   }));
-  const verdicts = TEXT_CHECKS.map(
-    (c, i) => `${results[i]!.passes ? 'passes' : 'fails'} ${c.spoken}`,
-  );
-  const sentence = verdicts.join(', ');
   return {
     faded,
     colour,
     ratio,
     ratioText,
     results,
-    verdict: { criterion: '1.4.3', passes: passesThreshold(ratio, AA_BODY) },
-    announcement: `${faded}% faded. Contrast ratio ${ratioText}. ${sentence[0]!.toUpperCase()}${sentence.slice(1)}.`,
+    verdict: {
+      criterion: BODY_TEXT.criterion,
+      passes: passesThreshold(ratio, BODY_TEXT.threshold),
+      scope: BODY_TEXT.scope,
+    },
+    announcement: `${faded}% faded. Contrast ratio ${ratioText}. ${resultsSaid(TEXT_CHECKS, ratio)}`,
   };
 }

@@ -99,3 +99,32 @@ test('the deliberate-failure exclusion is in use', async ({ page }) => {
  * in the URL declares its states in its own `e2e/labs/<lab>.lab.spec.ts` (ADR 0004).
  */
 axeStates(['/criteria/?p=2', '/criteria/?q=zzzz']);
+
+/**
+ * Home's index keeps its state on the page, not in the URL, so its empty state (the message and
+ * the "Clear search and filters" button) is reached by typing, then scanned in every mode.
+ */
+for (const mode of MODES) {
+  test(`/ with the index's empty state has no accessibility violations (${mode.name})`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: mode.width, height: 800 });
+    await page.emulateMedia({ colorScheme: mode.colorScheme });
+    await openSitePage(page, '/');
+    await page.locator('#index').getByRole('searchbox', { name: 'Search criteria' }).fill('zzzz');
+    await expect(page.getByRole('button', { name: 'Clear search and filters' })).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .withTags(SITE_TAGS)
+      .exclude('[data-depicts-failure]')
+      .analyze();
+    expect(
+      results.violations,
+      results.violations.map((v) => `${v.id}: ${v.help}`).join('\n'),
+    ).toEqual([]);
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflows, 'the empty state scrolls in two directions').toBe(false);
+  });
+}
