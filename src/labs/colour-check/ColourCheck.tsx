@@ -23,7 +23,7 @@ import {
 
 /**
  * The colour check, the site's signature lab (design guide §8.4). Built once, mounted on the
- * Colour check page (wide), in the "Try it yourself" section of 1.4.1, 1.4.3 and 1.4.11, and
+ * Colour check page (wide), in the "Try it yourself" section of 1.4.3 and 1.4.11, and
  * in the Home hero. Every ratio it shows is measured from the two colours it is drawing with.
  *
  * State lives in `useColourPair`, owned by whoever mounts the check, so a page can load a
@@ -109,16 +109,14 @@ export function announcement(ratio: number): string {
 }
 
 /**
- * The check's verdict on the criterion page it is shown on, named for that page's criterion:
- * 1.4.11 needs 3 : 1 for borders, icons and controls; everywhere else (1.4.3, and 1.4.1, which
- * has no ratio of its own) it judges body text against 4.5 : 1. It names the threshold it
- * judged where the criterion has several to choose from (1.4.3) or names its one (1.4.11);
- * 1.4.1 has none of its own, so its verdict stays unscoped.
+ * The check's verdict on the criterion page it is shown on, named for the threshold it judged:
+ * body text at 4.5 : 1 on 1.4.3, and borders, icons and controls at 3 : 1 on 1.4.11. Anywhere
+ * else it judges body text and says 1.4.3, never a criterion that sets no ratio.
  */
 export function pairVerdict({ fg, bg }: ColourPair, criterion: string): Verdict {
-  const check = checkJudgedOn(criterion);
-  const passes = passesThreshold(contrastRatio(fg, bg), (check ?? BODY_TEXT).threshold);
-  return check ? { criterion, passes, scope: check.scope } : { criterion, passes };
+  const check = checkJudgedOn(criterion) ?? BODY_TEXT;
+  const passes = passesThreshold(contrastRatio(fg, bg), check.threshold);
+  return { criterion: check.criterion, passes, scope: check.scope };
 }
 
 /** The text-colour hex field's id in the check with this id: `cc` gives `cc-fg`. */

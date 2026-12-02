@@ -305,7 +305,7 @@ export const G1_4: readonly CriterionRecord[] = [
     level: 'A',
     since: '2.0',
     guideline: '1.4',
-    labs: ['colour-check', 'use-of-colour'],
+    labs: ['use-of-colour'],
     plain:
       'Colour can carry meaning, but never on its own. ' +
       'Whatever a colour tells people, such as which words are links or which field has an error, must also show another way: a text label, an icon, an underline or a change of shape. ' +

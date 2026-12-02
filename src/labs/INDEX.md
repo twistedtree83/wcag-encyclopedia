@@ -17,9 +17,9 @@ Each folder's `lab.ts` registers its labs; `shared/` holds what every lab uses.
 | `sensory-instruction` | Try it: rewrite the instruction | 1.3.3 Sensory Characteristics | [`vision/`](./vision/) |
 | `orientation` | Try it: turn the phone | 1.3.4 Orientation | [`orientation/`](./orientation/) |
 | `input-purpose` | Try it: tag the fields | 1.3.5 Identify Input Purpose | [`input-purpose/`](./input-purpose/) |
-| `colour-check` | Try it: check your own colours | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum) (flagship); 1.4.11 Non-text Contrast | [`colour-check/`](./colour-check/) |
 | `use-of-colour` | Try it: take the colour away | 1.4.1 Use of Color | [`vision/`](./vision/) |
 | `audio-control` | Try it: quiet the autoplay | 1.4.2 Audio Control | [`timing/`](./timing/) |
+| `colour-check` | Try it: check your own colours | 1.4.3 Contrast (Minimum) (flagship); 1.4.11 Non-text Contrast | [`colour-check/`](./colour-check/) |
 | `fade-text` | Try it: fade the text | 1.4.3 Contrast (Minimum) | [`fade-text/`](./fade-text/) |
 | `resize-text` | Try it: text to 200% | 1.4.4 Resize Text | [`text-fit/`](./text-fit/) |
 | `images-of-text` | Try it: zoom and restyle the heading | 1.4.5 Images of Text | [`images-of-text/`](./images-of-text/) |

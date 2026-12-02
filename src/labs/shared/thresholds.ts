@@ -112,7 +112,7 @@ export function resultsSaid(checks: readonly ThresholdCheck[], ratio: number): s
 /**
  * The threshold a contrast lab judges on a criterion: the first listed for it, so body text
  * (4.5 : 1) on 1.4.3 and borders, icons and controls (3 : 1) on 1.4.11. `undefined` for a
- * criterion with no threshold here (1.4.1).
+ * criterion with no threshold here.
  */
 export function checkJudgedOn(criterion: string): ThresholdCheck | undefined {
   return THRESHOLD_CHECKS.find((c) => c.criterion === criterion);

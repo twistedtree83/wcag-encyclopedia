@@ -114,7 +114,7 @@ describe('the Colour check page', () => {
 });
 
 describe('the colour check lab', () => {
-  for (const num of ['1.4.1', '1.4.3', '1.4.11']) {
+  for (const num of ['1.4.3', '1.4.11']) {
     it(`${num} shows it under Try it yourself`, () => {
       const m = main(pageAt(criterionPath(num)).html);
       expect(h2s(m)).toContain('Try it yourself');
@@ -123,6 +123,12 @@ describe('the colour check lab', () => {
       expect(text(m)).toContain('Open the full colour check');
     });
   }
+
+  it('is not on 1.4.1, which sets no contrast ratio for it to judge', () => {
+    const m = main(pageAt(criterionPath('1.4.1')).html);
+    expect(text(m)).toContain('Try it: take the colour away');
+    expect(text(m)).not.toContain('Try it: check your own colours');
+  });
 
   it('shows each hex code field its format, and the field names the hint as its description', () => {
     const m = main(pageAt(PATHS.colourCheck).html);

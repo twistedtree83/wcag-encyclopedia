@@ -65,16 +65,17 @@ describe('the verdict', () => {
     expect(pairVerdict(pairs.under3, '1.4.11')).toEqual(ui(false));
     expect(pairVerdict(pairs.grey, '1.4.11')).toEqual(ui(true));
     expect(pairVerdict(pairs.over7, '1.4.11')).toEqual(ui(true));
-    // Use of colour has no ratio of its own, so no threshold to name: the check judges text
-    // contrast there, as 1.4.1, unscoped.
-    expect(pairVerdict(pairs.grey, '1.4.1')).toEqual({ criterion: '1.4.1', passes: false });
+    // Use of colour sets no ratio, so the check never judges it: asked about 1.4.1, it still
+    // names the threshold it measured, 1.4.3 body text, not a 1.4.1 pass or fail.
+    expect(pairVerdict(pairs.grey, '1.4.1')).toEqual(body(false));
     expect(verdictText(pairVerdict(pairs.grey, '1.4.3'))).toBe('1.4.3 fails for body text');
   });
 });
 
 describe('every lab in the shell, before any script runs', () => {
   const pages = [
-    { path: criterionPath('1.4.1'), labs: 2, verdicts: ['1.4.1 passes', '1.4.1 fails'] },
+    // Only the use-of-colour lab: the colour check measures contrast, which 1.4.1 doesn't ask for.
+    { path: criterionPath('1.4.1'), labs: 1, verdicts: ['1.4.1 fails'] },
     {
       path: criterionPath('1.4.3'),
       labs: 2,
