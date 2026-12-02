@@ -75,12 +75,11 @@ describe('the home page', () => {
     expect(textOf(hero())).toContain('Web accessibility, explained');
   });
 
-  it('opens by saying what web accessibility and WCAG are, before any jargon', () => {
-    const first = lede();
-    expect(first).toMatch(/^Web accessibility means /);
-    // WCAG is spelt out the first time it appears.
-    expect(first).toContain('Web Content Accessibility Guidelines (WCAG)');
-    expect(first.indexOf('WCAG')).toBe(first.indexOf('(WCAG)') + 1);
+  it('opens with a two-sentence lede: what web accessibility is, then what the site does', () => {
+    const said = lede();
+    expect(said).toMatch(/^Web accessibility means /);
+    // Two sentences, so the first screen on a phone reaches the buttons (#147).
+    expect(said.split(/(?<=[.!?])\s+/)).toHaveLength(2);
     for (const term of [
       /success criteri/i,
       /\bLevel\b/,
@@ -91,13 +90,20 @@ describe('the home page', () => {
       /screen reader/i,
       /\bARIA\b/,
     ]) {
-      expect(first, String(term)).not.toMatch(term);
+      expect(said, String(term)).not.toMatch(term);
     }
   });
 
-  it('gives the WHO figure and links the WHO fact sheet as its source', () => {
-    expect(lede()).toContain('about one in six people worldwide');
-    expect(links(hero()).map((l) => l.href)).toContain(
+  it('says what WCAG is in the "What is WCAG?" intro, spelt out the first time it appears', () => {
+    const intro = textOf(one(section('wcag'), tag('p'), 'What is WCAG? intro'));
+    expect(intro).toContain('Web Content Accessibility Guidelines (WCAG)');
+    expect(intro.indexOf('WCAG')).toBe(intro.indexOf('(WCAG)') + 1);
+  });
+
+  it('gives the WHO figure in the "What is WCAG?" intro and links the WHO fact sheet', () => {
+    const intro = one(section('wcag'), tag('p'), 'What is WCAG? intro');
+    expect(textOf(intro)).toContain('about one in six people worldwide');
+    expect(links(intro).map((l) => l.href)).toContain(
       'https://www.who.int/news-room/fact-sheets/detail/disability-and-health',
     );
   });
