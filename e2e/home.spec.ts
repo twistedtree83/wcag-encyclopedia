@@ -115,7 +115,7 @@ test('the index shows no cards until a search or chip, then every match', async 
   const seeAll = index.getByRole('link', { name: 'See all 55 criteria' });
   await expect(index.getByRole('searchbox', { name: 'Search criteria' })).toBeVisible();
   await expect(index.locator('.grid > li')).toHaveCount(0);
-  await expect(index.locator('.count')).toHaveText('');
+  await expect(index.locator('.count')).toHaveText('Search, or pick a principle or level, to list criteria.');
   await expect(seeAll).toHaveAttribute('href', 'criteria/');
 
   await index.getByRole('button', { name: 'Understandable' }).click();
@@ -155,6 +155,10 @@ test('with no match, the clear button empties the panel and returns focus to the
   await expect(search).toBeFocused();
   await expect(index.locator('.empty')).toHaveCount(0);
   await expect(index.locator('button[aria-pressed="true"]')).toHaveText(['All', 'All']);
+  // The idle line fills the polite region, so the clear is spoken and the space is explained.
+  const count = index.locator('.count');
+  await expect(count).toHaveAttribute('aria-live', 'polite');
+  await expect(count).toHaveText('Search, or pick a principle or level, to list criteria.');
 });
 
 test('the fade lab works on Home', async ({ page }) => {

@@ -200,11 +200,15 @@ describe('the home page', () => {
     expect(intro).toContain('Each principle has a colour and a number here');
   });
 
-  it('shows the search panel, no index cards and no count line, and a link to all 55', () => {
+  it('shows the search panel, no index cards, the idle line and a link to all 55', () => {
     const index = section('index');
     expect(find(index, (el) => el.tag === 'form' && el.attrs.role === 'search')).toBeTruthy();
     expect(findAll(index, (el) => el.tag === 'a' && hasClass('surf')(el))).toHaveLength(0);
     expect(textOf(index)).not.toMatch(/Showing \d+ of 55 criteria/);
+    // The idle line is in the built page, so a screen reader reads it as content, not news.
+    const count = one(index, hasClass('count'), 'count line');
+    expect(count.attrs['aria-live']).toBe('polite');
+    expect(textOf(count)).toBe('Search, or pick a principle or level, to list criteria.');
     expect(links(index).map(({ a, href, text }) => [a.attrs.class, href, text])).toContainEqual([
       'btn o',
       'criteria/',

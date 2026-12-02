@@ -505,7 +505,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
 6. Done well, done badly, with the colour check above the pairs it loads
-7. The index: the filter panel, then "See all 55 criteria". No index cards and no results line until the reader types a search or presses a chip; then every match shows, with the results line. The state stays on the page (not in the URL), and "See all" always opens the unfiltered All criteria page.
+7. The index: the filter panel, then "See all 55 criteria". No index cards until the reader types a search or presses a chip; until then the results line reads "Search, or pick a principle or level, to list criteria.", so the empty space is explained and a clear back to it is announced. Then every match shows, with the "Showing N of 55 criteria." line. The state stays on the page (not in the URL), and "See all" always opens the unfiltered All criteria page.
 8. New in 2.2
 9. The pledge
 
