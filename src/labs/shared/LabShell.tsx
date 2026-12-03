@@ -40,8 +40,9 @@ export type Verdict = {
   readonly criterion: string;
   readonly passes: boolean;
   /**
-   * Which of the criterion's several thresholds the lab judges, when it judges one of them:
-   * "body text" on 1.4.3. Left out when the criterion has one threshold or none.
+   * Which threshold the verdict judges, when the lab shows several: "body text" in the fade
+   * lab, "borders, icons and controls" in the colour check on 1.4.11. Left out when the lab
+   * shows one threshold or none.
    */
   readonly scope?: string;
 };
