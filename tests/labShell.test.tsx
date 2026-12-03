@@ -29,7 +29,7 @@ describe('the verdict', () => {
     expect(verdictText({ criterion: '2.5.8', passes: true })).toBe('2.5.8 passes');
   });
 
-  it('adds the scope when the lab judges one of several thresholds', () => {
+  it('adds the scope when the lab shows several thresholds', () => {
     expect(verdictText({ criterion: '1.4.3', passes: false, scope: 'body text' })).toBe(
       '1.4.3 fails for body text',
     );
