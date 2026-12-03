@@ -130,7 +130,7 @@ A new primary source is one line in `SOURCE_DOMAINS`, reviewed with the post tha
 
 Cite the WCAG 2.2 Understanding pages and techniques (`w3.org/WAI/WCAG22/…`). The 2.0 and 2.1
 copies are no longer maintained and some changed: the 2.0 G183 asked for a cue on hover and
-focus, the current one asks only for 3:1 against the surrounding text. `tests/w3cSources.test.ts`
+focus, the current one asks only for 3 : 1 against the surrounding text. `tests/w3cSources.test.ts`
 fails a post, record or page that links to an old copy _(tested)_. A review that corrects a fact
 names the 2.2 page it read, and checks it there rather than from memory. Read a technique's
 procedure, not only its summary. EUR-Lex refuses automated readers, so read an
