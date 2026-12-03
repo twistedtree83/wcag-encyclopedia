@@ -221,7 +221,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 | Component | Desktop | Under 1100px | Under 900px |
 |---|---|---|---|
 | Home hero | Text 6 / colour check 5 | Stacked | Stacked |
-| Done well, done badly | 3 columns | 2 | 1 |
+| Done badly, done well | 3 columns | 2 | 1 |
 | Principle cards | 4 | 2 | 1 |
 | Index cards | 3 | 2 | 1 |
 | Contrast rules, New in 2.2 | 3 | 2 (news) | 1 |
@@ -360,7 +360,7 @@ Anatomy, top to bottom:
 
 On the Colour check page the card is wide: inputs and results on the left, a large preview on the right. Quick-start chips above it load common pairs ("Ink on paper", "Grey on white", and so on). Each chip shows two overlapping dots.
 
-### 8.5 Done well, done badly
+### 8.5 Done badly, done well
 
 ![Pair card](screenshots/components/pair-card-dark.png)
 
@@ -524,7 +524,7 @@ Sections, in order:
 
 1. Page head with eyebrow, h1 "Colour check. *Will people read it?*", a lede that says what contrast and a contrast ratio are and which criteria set the minimum, and the preset chips
 2. The wide colour check
-3. Done well, done badly
+3. Done badly, done well
 4. Three contrast criteria: the scale, then one card per criterion, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its threshold's ratio (§8.11)
 5. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
 

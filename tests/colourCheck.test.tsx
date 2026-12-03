@@ -43,7 +43,7 @@ describe('the Colour check page', () => {
     expect(text(main(html))).toContain('Colour check. Will people read it?');
     expect(h2s(html)).toEqual([
       'Your colours',
-      'Done well, done badly',
+      'Done badly, done well',
       'Three contrast criteria',
       'What a ratio can’t tell you',
     ]);

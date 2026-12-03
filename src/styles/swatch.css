@@ -1027,7 +1027,7 @@ footer.foot p {
   margin-left: -8px;
 }
 
-/* Done well, done badly */
+/* Done badly, done well */
 .pairs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

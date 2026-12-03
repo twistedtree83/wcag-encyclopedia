@@ -12,7 +12,7 @@ export const pairCardId = (title: string) =>
     .replace(/^-|-$/g, '')}`;
 
 /**
- * One "Done well, done badly" card (design guide §8.5): the mistake, the pair drawn badly and
+ * One "Done badly, done well" card (design guide §8.5): the mistake, the pair drawn badly and
  * well, one sentence of advice, and a button that loads the bad pair into the colour check.
  * Render inside `ul.pairs`.
  */

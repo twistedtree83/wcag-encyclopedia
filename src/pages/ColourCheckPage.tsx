@@ -12,7 +12,7 @@ const CHECK_ID = 'cc';
 
 /**
  * The Colour check page (design guide §9.2): head with quick-start chips, the wide check,
- * "Done well, done badly", what the numbers mean, the three contrast thresholds, and what a
+ * "Done badly, done well", what the numbers mean, the three contrast thresholds, and what a
  * ratio can't tell you.
  * `?fg=` and `?bg=` preload a pair once the page is live.
  */
@@ -68,7 +68,7 @@ export function ColourCheckPage() {
       <section className="band" aria-labelledby="pairs-title">
         <div className="bh">
           <div>
-            <h2 id="pairs-title">Done well, done badly</h2>
+            <h2 id="pairs-title">Done badly, done well</h2>
             <p>
               Six mistakes we see most, each next to its fix. Load one into the colour check and
               try your own fix.

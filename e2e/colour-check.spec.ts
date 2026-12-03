@@ -5,7 +5,7 @@ import { contrastRatio } from '../src/color/contrast';
 
 /**
  * The colour check in the built site: on its own page (wide, with quick-start pairs and the
- * "Done well, done badly" cards) and as the lab on 1.4.3 and 1.4.11. The axe scan of
+ * "Done badly, done well" cards) and as the lab on 1.4.3 and 1.4.11. The axe scan of
  * these pages runs from `axe.spec.ts` through ROUTES.
  *
  * Expected ratios are measured values from the design guide, not recomputed here.
