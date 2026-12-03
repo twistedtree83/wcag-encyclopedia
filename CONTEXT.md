@@ -196,8 +196,9 @@ Silent, so audio description appears as on-screen cues. Not a video file.
 examples, and any diff, demo or lab. The unit people link to.
 
 **Learning path** — the one curated order of six criteria a newcomer starts with, shown as
-"Start here" on Home. Each criterion page on it names its step and the next one. It is not
-saved anywhere; the step comes from the page.
+"Start here" on Home. Each criterion page on it names its step and the next one; the step
+comes from the page. The steps a reader has opened are kept in the browser's localStorage, so
+Home can mark them "Read".
 
 **Glossary** — `/glossary/`, the page defining the words a newcomer meets, one **glossary
 entry** (a term and one or two plain sentences) each. A page links a term's first use to its
