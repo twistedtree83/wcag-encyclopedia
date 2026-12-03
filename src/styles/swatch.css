@@ -1115,6 +1115,20 @@ footer.foot p {
   align-self: flex-start;
   margin-top: auto;
 }
+/* `BackToPair`, after "Try it in the colour check": the way back to the card the pair came from. */
+.pair-back {
+  margin: -10px 0 14px;
+  font-size: var(--small);
+  font-weight: 600;
+}
+.pair-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* What a ratio can't tell you */
 .limits {
