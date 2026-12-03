@@ -30,7 +30,7 @@ test('the page head names all criteria and charts the split by principle', async
     await expect(rows.nth(i)).toContainText(String(byPrinciple(p.num)));
   }
   await expect(
-    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Criteria' }),
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'All criteria' }),
   ).toHaveAttribute('aria-current', 'page');
 });
 
@@ -125,9 +125,12 @@ test('the results line is a polite live region', async ({ page }) => {
 test('a query with no matches shows the dashed suggestion box', async ({ page }) => {
   await open(page, `${PAGE}?q=zzzz`);
   await expect(cards(page)).toHaveCount(0);
-  await expect(results(page)).toHaveText(`Showing 0 of ${TOTAL} criteria.`);
+  await expect(results(page)).toHaveText(
+    `Showing 0 of ${TOTAL} criteria. Try a number such as 2.4, or a shorter word.`,
+  );
   const empty = page.locator('main .empty');
-  await expect(empty).toContainText('Nothing matches. Try a number such as 2.4');
+  await expect(empty).toContainText('Nothing matches “zzzz”. Try a number such as 2.4');
+  await expect(empty.getByRole('button', { name: 'Clear search', exact: true })).toHaveClass('btn p');
   await expect(empty).toHaveCSS('border-top-style', 'dashed');
   // Search text and no chip: the message does not blame filters.
   await expect(empty.locator('p')).not.toContainText(/filter/i);

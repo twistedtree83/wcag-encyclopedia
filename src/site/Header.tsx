@@ -19,7 +19,7 @@ const SECTION: Record<PageKind, string | undefined> = {
 
 const LINKS = [
   { to: PATHS.home, label: 'Home' },
-  { to: PATHS.criteria, label: 'Criteria' },
+  { to: PATHS.criteria, label: 'All criteria' },
   { to: PATHS.colourCheck, label: 'Colour check' },
   { to: PATHS.blog, label: 'Blog' },
   { to: PATHS.about, label: 'About' },

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EMPTY_QUERY, type Query } from '../src/catalog/filter';
-import { emptyMessage, queryFromSearch, searchFromQuery, resultsLine } from '../src/catalog/urlQuery';
+import { clearLabel, emptyHint, emptyMessage, queryFromSearch, searchFromQuery, resultsLine } from '../src/catalog/urlQuery';
 
 /**
  * The All criteria page keeps its filters in the URL, so a filtered view can be shared:
@@ -93,17 +93,36 @@ describe('the results line', () => {
 });
 
 describe('the empty message', () => {
-  it('says what to try, and leaves filters out when no chip is set', () => {
+  it('repeats what was typed and says what to try, leaving filters out when no chip is set', () => {
     const message = emptyMessage(q({ text: 'zzzz' }));
-    expect(message).toBe('Nothing matches. Try a number such as 2.4, or a shorter word.');
+    expect(message).toBe('Nothing matches “zzzz”. Try a number such as 2.4, or a shorter word.');
     expect(message).not.toMatch(/filter/i);
   });
 
   it('suggests fewer filters once any chip is set', () => {
-    for (const query of [q({ principle: 2 }), q({ level: 'A' }), q({ newIn22: true, text: 'x' })]) {
+    expect(emptyMessage(q({ newIn22: true, text: 'x' }))).toBe(
+      'Nothing matches “x”. Try a number such as 2.4, a shorter word, or fewer filters.',
+    );
+    for (const query of [q({ principle: 2 }), q({ level: 'A' })]) {
       expect(emptyMessage(query)).toBe(
         'Nothing matches. Try a number such as 2.4, a shorter word, or fewer filters.',
       );
     }
+  });
+
+  it('gives the hint alone, for the live region', () => {
+    expect(emptyHint(q({ text: 'zzzz' }))).toBe('Try a number such as 2.4, or a shorter word.');
+    expect(emptyHint(q({ level: 'AA', text: 'zzzz' }))).toBe(
+      'Try a number such as 2.4, a shorter word, or fewer filters.',
+    );
+  });
+});
+
+describe('the clear button', () => {
+  it('names only what is set', () => {
+    expect(clearLabel(q({ text: 'zzzz' }))).toBe('Clear search');
+    expect(clearLabel(q({ principle: 2 }))).toBe('Clear filters');
+    expect(clearLabel(q({ newIn22: true }))).toBe('Clear filters');
+    expect(clearLabel(q({ level: 'AA', text: 'zzzz' }))).toBe('Clear search and filters');
   });
 });

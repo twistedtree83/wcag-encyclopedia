@@ -309,7 +309,7 @@ function Pairs() {
 /**
  * The index: the filter panel, and no cards until the reader searches or presses a chip. Any
  * search text or chip shows every match, the same way the All criteria page does. The state
- * stays on this page, not in the URL, and "See all" always opens the unfiltered page.
+ * stays on this page, not in the URL, and "Browse all" always opens the unfiltered page.
  */
 function Index() {
   const { href } = useRoute();
@@ -319,7 +319,7 @@ function Index() {
     <section className="band index" id="index" aria-labelledby="index-title">
       <div className="bh">
         <div>
-          <h2 id="index-title">The index</h2>
+          <h2 id="index-title">All criteria</h2>
           <p>
             Every Level A and AA success criterion in WCAG 2.2. Search by number, name, or the
             way it usually goes wrong.
@@ -336,7 +336,7 @@ function Index() {
       />
       <p className="more">
         <a className="btn o" href={href(PATHS.criteria)}>
-          {`See all ${TOTAL} criteria`}
+          {`Browse all ${TOTAL} criteria`}
         </a>
       </p>
     </section>

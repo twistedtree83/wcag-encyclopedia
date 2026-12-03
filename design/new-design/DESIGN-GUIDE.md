@@ -397,8 +397,9 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
   - level chips: All, A, AA and "New in 2.2"
 - Chips are toggle buttons with `aria-pressed`, at least 44px tall and fully round. Selected chips are ink-filled.
 - Search matches the number, name, plain explanation and "fails when" text.
-- A results line below ("Showing 6 of 55 criteria.") is a polite live region.
-- If nothing matches, a dashed box suggests what to try and holds a "Clear search and filters" button (outline style). The message mentions filters only when a chip is set. The button resets the search and every chip, brings the results back and moves focus to that panel's search field.
+- A results line below ("Showing 6 of 55 criteria.") is a polite live region. The cards follow each keystroke, but the line waits 500 ms after the last change (the lab shell's delay), so typing a word is announced once. Home's idle line is the exception and is set at once.
+- If nothing matches, a dashed box repeats the search and suggests what to try ("Nothing matches “zzzz”. Try a number such as 2.4, or a shorter word.") and holds the clear button, filled (`btn p`) so it stands apart from the outlined "Browse all 55 criteria" below. The message mentions filters only when a chip is set, and the button names only what is set: "Clear search", "Clear filters" or "Clear search and filters". It resets the search and every chip, brings the results back and moves focus to that panel's search field. While the count is 0 the results line also carries the hint, as screen-reader text, so the live region says what to try.
+- The destination is named "All criteria" everywhere: the main nav, the breadcrumb, the footer, Home's section heading. Buttons to it say "Browse all 55 criteria".
 
 ### 8.8 Index cards
 
@@ -505,7 +506,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
 6. Done well, done badly, with the colour check above the pairs it loads
-7. The index: the filter panel, then "See all 55 criteria". No index cards until the reader types a search or presses a chip; until then the results line reads "Search, or pick a principle or level, to list criteria.", so the empty space is explained and a clear back to it is announced. Then every match shows, with the "Showing N of 55 criteria." line. The state stays on the page (not in the URL), and "See all" always opens the unfiltered All criteria page.
+7. All criteria: the filter panel, then "Browse all 55 criteria". No index cards until the reader types a search or presses a chip; until then the results line reads "Search, or pick a principle or level, to list criteria.", so the empty space is explained and a clear back to it is announced. Then every match shows, with the "Showing N of 55 criteria." line. The state stays on the page (not in the URL), and "Browse all" always opens the unfiltered All criteria page.
 8. New in 2.2
 9. The pledge
 
@@ -533,7 +534,7 @@ URL parameters `?fg=` and `?bg=` preload a pair.
 
 ### 9.3 All criteria (`criteria.html`)
 
-- Page head with eyebrow "The index", h1 "All 55 criteria" and a lede that says what WCAG, a success criterion and a level are before the cards, plus a "How they split by principle" chart on the right with a line on what a principle is and a marker, name, count and bar for each principle.
+- Page head with eyebrow "Search and filter", h1 "All 55 criteria" and a lede that says what WCAG, a success criterion and a level are before the cards, plus a "How they split by principle" chart on the right with a line on what a principle is and a marker, name, count and bar for each principle.
 - Then the full filterable index.
 - URL parameters: `?p=1` to `?p=4` for a principle, `?q=` for a search, and `?new` for criteria new in 2.2.
 
