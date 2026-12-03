@@ -91,6 +91,28 @@ test('Try it in the colour check loads the bad pair into the check and focuses i
   await expect(page.locator('#hc-fg')).toHaveValue('#FFFFFF');
 });
 
+test('after Try it in the colour check, one link returns to that card', async ({ page }) => {
+  await open(page);
+  const card = page.locator('.pairs > li').filter({ hasText: 'Pale grey on white' });
+  const tryIt = card.getByRole('button', { name: /^Try it in the colour check/ });
+  await tryIt.click();
+  const back = page.locator('#hc').getByRole('link', { name: /^Back to/ });
+  await expect(back).toHaveCount(1);
+  await expect(back).toHaveAccessibleName('Back to “Pale grey on white”');
+  await expect(back).toBeInViewport();
+  await back.click();
+  await expect(tryIt).toBeFocused();
+  await expect(card).toBeInViewport();
+});
+
+test('the fade lab adds no heading to the page', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#lab .lab__exhibit')).toContainText('Opening hours');
+  await expect(page.locator('#lab').getByRole('heading', { name: 'Opening hours' })).toHaveCount(
+    0,
+  );
+});
+
 test('each principle card is one link to All criteria filtered to that principle', async ({
   page,
 }) => {

@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useState, type ReactNode } from 'react';
 import {
   contrastRatio,
   formatScore,
@@ -172,6 +172,8 @@ type Props = {
    * above, already shows the explanation, and the reader should not meet it twice.
    */
   readonly explain?: boolean;
+  /** A way back to where the pair came from (`BackToPair`), shown under the instruction. */
+  readonly back?: ReactNode;
 };
 
 export function ColourCheck({
@@ -182,6 +184,7 @@ export function ColourCheck({
   level = 2,
   criterion = '1.4.3',
   explain = true,
+  back,
 }: Props) {
   const Heading = level === 3 ? 'h3' : 'h2';
   const generated = useId();
@@ -218,6 +221,7 @@ export function ColourCheck({
         Pick a text colour and a background. Everything below is drawn in those two colours and
         measured live.
       </p>
+      {back}
       <div className="chk-in">
         <ColourField
           key={`fg${resets}`}
@@ -310,7 +314,7 @@ export function ColourCheck({
       {fix ? (
         <div className="fix">
           <span>
-            Closest passing text colour: <b>{fix}</b>
+            Closest text colour that passes for body text: <b>{fix}</b>
             {`, ${formatScore(contrastRatio(fix, bg))} : 1`}
           </span>
           <button
@@ -336,8 +340,12 @@ export function ColourCheck({
   );
 }
 
-/** The format hint under each hex code field, which the field names as its description. */
-export const HEX_HINT = 'Hex code, 3 or 6 digits, such as #1A1C1C';
+/**
+ * The format hint under each hex code field, which the field names as its description. The
+ * example is one unbroken run, so a narrow field wraps before "such as", never inside it.
+ */
+const HEX_HINT_FORMAT = 'Hex code, 3 or 6 digits, ';
+const HEX_HINT_EXAMPLE = 'such as #1A1C1C';
 
 /**
  * One colour: a native picker and a hex field. The hex field ignores a partly typed code
@@ -415,7 +423,8 @@ function ColourField({
         />
       </div>
       <p className="cf-hint" id={`${id}-hint`}>
-        {HEX_HINT}
+        {HEX_HINT_FORMAT}
+        <span className="cf-eg">{HEX_HINT_EXAMPLE}</span>
       </p>
       {keptShown ? (
         <p className="cf-hint cf-kept" id={`${id}-kept`}>

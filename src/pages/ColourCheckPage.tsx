@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { AA_BODY } from '../color/contrast';
-import { PairCard } from '../components/PairCard';
+import { BackToPair, PairCard, usePairTry } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Thresholds } from '../components/Thresholds';
-import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { pairFromSearch } from '../labs/colour-check/pairQuery';
-import { PAIRS, PRESETS, type ColourPair } from '../labs/colour-check/pairs';
+import { PAIRS, PRESETS } from '../labs/colour-check/pairs';
 
 /** The id of the wide check, and of its text-colour hex field (`cc-fg`). */
 const CHECK_ID = 'cc';
@@ -28,10 +28,7 @@ export function ColourCheckPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const tryPair = ({ fg, bg }: ColourPair) => {
-    set(fg, bg);
-    showCheck(CHECK_ID);
-  };
+  const { tryPair, from } = usePairTry(state, CHECK_ID);
 
   return (
     <>
@@ -60,7 +57,13 @@ export function ColourCheckPage() {
         </ul>
       </section>
 
-      <ColourCheck state={state} id={CHECK_ID} wide title="Your colours" />
+      <ColourCheck
+        state={state}
+        id={CHECK_ID}
+        wide
+        title="Your colours"
+        back={from ? <BackToPair pair={from} /> : null}
+      />
 
       <section className="band" aria-labelledby="pairs-title">
         <div className="bh">

@@ -39,11 +39,16 @@
   border-radius: var(--rad-sm);
   background: var(--bg);
 }
+/* The picker fills the frame's full height (the browser's own is 27px), so every part of the
+   cell that looks like the control is the control. */
 .cf input[type='color'] {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
+  align-self: stretch;
   width: 52px;
+  height: auto;
+  margin: 0;
   padding: 0;
   border: 0;
   border-right: var(--bwid) solid var(--line-2);
@@ -74,6 +79,10 @@
   color: var(--ink-2);
   font-size: 13px;
   line-height: 1.4;
+}
+/* The example never breaks, so it is never left on a line of its own. */
+.cf-eg {
+  white-space: nowrap;
 }
 /* Under the hint: a part-typed code was dropped and the colour kept (also announced). */
 .cf-kept {
@@ -163,6 +172,20 @@
   height: 20px;
   margin: 0;
   accent-color: var(--btn-bg);
+}
+/* After "Try it in the colour check": the way back to the card the pair came from. */
+.pair-back {
+  margin: -10px 0 14px;
+  font-size: var(--small);
+  font-weight: 600;
+}
+.pair-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .lab-more {
   margin: 18px 0 0;
