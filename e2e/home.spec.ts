@@ -287,7 +287,6 @@ test.describe('layout, per the design guide', () => {
           .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
         expect(new Set(lefts).size, `${list} is not one column`).toBe(1);
       }
-      await expect(page.locator('.loop')).toBeHidden();
       expect(await overflows(page)).toBe(false);
     });
   }
@@ -426,4 +425,101 @@ test.describe('the first screen on a phone', () => {
       expect(all.at(-1)!.left).toBe(Math.max(...all.map((p) => p.left)));
     });
   }
+});
+
+/**
+ * Layout polish from the review of 2 December (#155): no decorative line crosses text, the
+ * pledge bullets share one marker, the pair badges wrap alike, the step titles line up, and the
+ * fade lab's info column leaves no tall empty space beside the lab.
+ */
+test.describe('layout polish', () => {
+  type Box = { left: number; top: number; right: number; bottom: number };
+  const overlaps = (a: Box, b: Box) =>
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+  for (const width of [390, 1440, 1920]) {
+    test(`at ${width}px no decorative line crosses text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      // Decorative drawings: hidden svgs bigger than an icon.
+      const lines = await page.locator('main svg[aria-hidden="true"]').evaluateAll((svgs) =>
+        svgs
+          .filter((s) => {
+            const r = s.getBoundingClientRect();
+            return r.width * r.height > 48 * 48;
+          })
+          .flatMap((s) => [...s.querySelectorAll('path, line, polyline, circle')])
+          .map((p) => p.getBoundingClientRect().toJSON() as Box),
+      );
+      const text = await page
+        .locator('main :is(h1, h2, h3, p, a, li)')
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as Box));
+      for (const line of lines) {
+        expect(
+          text.some((t) => overlaps(line, t)),
+          'a decorative line crosses text',
+        ).toBe(false);
+      }
+    });
+  }
+
+  test('the pledge bullets share one neutral marker', async ({ page }) => {
+    await open(page);
+    const markers = await page
+      .locator('.pledge li > [aria-hidden="true"]')
+      .evaluateAll((els) => els.map((el) => el.outerHTML));
+    expect(markers).toHaveLength(4);
+    expect(new Set(markers).size).toBe(1);
+    expect(markers[0]).not.toMatch(/\bp[1-4]\b/);
+  });
+
+  test('at 390px both badges on each pair card take the same number of lines', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    const cards = await page
+      .locator('.pairs > li')
+      .evaluateAll((lis) =>
+        lis.map((li) =>
+          [...li.querySelectorAll('.tag')].map((t) => t.getBoundingClientRect().height),
+        ),
+      );
+    expect(cards).toHaveLength(6);
+    for (const [bad, good] of cards) expect(Math.abs(bad! - good!)).toBeLessThan(2);
+  });
+
+  for (const width of [390, 1440]) {
+    test(`at ${width}px the step card titles share a left edge`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      const insets = await page
+        .locator('.path > li > a')
+        .evaluateAll((cards) =>
+          cards.map((a) =>
+            Math.round(
+              a.querySelector('h3')!.getBoundingClientRect().left - a.getBoundingClientRect().left,
+            ),
+          ),
+        );
+      expect(insets).toHaveLength(6);
+      expect(new Set(insets).size).toBe(1);
+    });
+  }
+
+  test('at 1440px the fade lab has no tall empty column beside it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page);
+    // The info column's text, measured from its children: the column itself stretches.
+    const text = await page.locator('#lab .spot .info > *').evaluateAll((els) => {
+      const boxes = els.map((el) => el.getBoundingClientRect());
+      const top = Math.min(...boxes.map((b) => b.top));
+      return {
+        right: Math.max(...boxes.map((b) => b.right)),
+        top,
+        bottom: Math.max(...boxes.map((b) => b.bottom)),
+      };
+    });
+    const lab = (await page.locator('#lab .spot > :last-child').boundingBox())!;
+    if (text.right <= lab.x) expect(lab.height - (text.bottom - text.top)).toBeLessThan(200);
+    else expect(lab.y).toBeGreaterThanOrEqual(text.bottom);
+  });
 });

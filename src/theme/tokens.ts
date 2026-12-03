@@ -33,7 +33,6 @@ const darkBase = {
   exhibit: '#121313',
   'pledge-bg': '#F3F3F0',
   'pledge-fg': '#1A1C1C',
-  loop: '#8E8F93',
   /** The Passes/Fails badge on the pair tiles: the same ink-on-white chip in both themes. */
   'tag-bg': '#1A1C1C',
   'tag-fg': '#FFFFFF',
@@ -71,7 +70,6 @@ const lightBase: Record<BaseToken, string> = {
   a4: '#E4E2DC',
   'pledge-bg': '#1A1C1C',
   'pledge-fg': '#F3F3F0',
-  loop: '#A9A7A0',
 
   'ex-link': '#1668C4',
   'ex-border-weak': '#EBEBEB',

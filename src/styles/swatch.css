@@ -549,10 +549,11 @@ footer.foot p {
   margin: 0 0 4px;
   font: var(--hw2) 19px/1.2 var(--fh), sans-serif;
 }
-.pledge li span:not(.mk) {
+.pledge li span {
   font-size: 16px;
 }
-.pledge .mk {
+/* One neutral tick for every commitment, in the panel's own ink. */
+.pledge li > svg {
   width: 20px;
   height: 20px;
   margin-top: 2px;
@@ -1059,6 +1060,7 @@ footer.foot p {
   padding: 16px 14px;
   border-radius: calc(var(--rad) * 0.5);
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35);
+  container-type: inline-size;
 }
 .tile .sm {
   font: 700 19px/1.15 var(--fh), sans-serif;
@@ -1083,6 +1085,25 @@ footer.foot p {
 }
 .tag svg {
   flex: none;
+}
+.tag__score {
+  white-space: nowrap;
+}
+/* The longest badge ("Badly · 2.05 : 1") is about 135px. A tile narrower than that puts every
+   ratio on a second line, so the badly and well badges always take the same number of lines
+   (the tile is the container). */
+@container (max-width: 140px) {
+  .tag {
+    flex-wrap: wrap;
+    row-gap: 0;
+    border-radius: var(--rad-badge);
+  }
+  .tag__dot {
+    display: none;
+  }
+  .tag__score {
+    flex-basis: 100%;
+  }
 }
 .pairs p {
   margin: 0;
@@ -1276,33 +1297,14 @@ footer.foot p {
   font-weight: 600;
 }
 
-/* Dashed loop lines: decorative, behind the content, gone under 900px. */
-.loop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.loop path {
-  fill: none;
-  stroke: var(--loop);
-  stroke-width: 1.6px;
-  stroke-dasharray: 10px 9px;
-}
-
 /* Home's hero: words only, so the first screen explains before anything measures. */
 .hero {
-  position: relative;
   padding: 48px 0 0;
 }
 .hero .lede {
   max-width: 62ch;
 }
 .hero .txt {
-  position: relative;
-  z-index: 1;
   padding-top: 24px;
 }
 .hero h1 {
@@ -1374,8 +1376,11 @@ footer.foot p {
 }
 .path .num {
   grid-row: span 2;
+  /* One width for every number, so the titles beside them share a left edge. */
+  width: 3em;
   padding-top: 2px;
   font: 800 26px/1 var(--fh), sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .path h3 {
   font: var(--hw2) calc(var(--h3) * var(--ts)) / 1.15 var(--fh), sans-serif;
@@ -1468,12 +1473,19 @@ footer.foot p {
   margin: 28px 0 0;
 }
 
-/* The lab section: the criterion on the left, the fade lab on the right. */
+/* The lab section: the criterion above the fade lab. Side by side, its few lines left a tall
+   empty column beside the lab, so on wide screens the info is a row of its own: meta and name
+   on the left, the plain explanation on the right. */
 .spot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.spot .info {
+  display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 40px;
-  align-items: stretch;
+  grid-template-rows: auto 1fr;
+  column-gap: 40px;
 }
 .spot .info h3 {
   margin: 8px 0 18px;
@@ -1481,6 +1493,8 @@ footer.foot p {
   letter-spacing: -0.015em;
 }
 .spot .info > p:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   margin: 0;
   color: var(--ink-2);
 }
@@ -3843,8 +3857,8 @@ footer.foot p {
   .path {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .spot {
-    grid-template-columns: minmax(0, 1fr);
+  .spot .info {
+    display: block;
   }
   .limits {
     grid-template-columns: minmax(0, 1fr);
@@ -3958,9 +3972,6 @@ footer.foot p {
   }
   .princ a {
     min-height: calc(340px * 0.68);
-  }
-  .loop {
-    display: none;
   }
   .chk,
   .wide {

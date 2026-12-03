@@ -69,7 +69,7 @@ This is a site about accessibility, so its own design has to pass. These rules c
    - Its badge describes it in words, for example "Badly · 2.05 : 1".
    - A screen reader hears the description, never the unreadable text.
 7. **Nothing moves if you've asked it not to.** All transitions stop under `prefers-reduced-motion`, and the tweak bar's motion switch can turn hover movement off.
-8. **Pages reflow to 390px without sideways scrolling.** Grids collapse to one column, and the decorative loop lines disappear.
+8. **Pages reflow to 390px without sideways scrolling.** Grids collapse to one column.
 9. **One h1 per page, headings in order, landmarks on every page:** skip link, header, nav, main and footer.
 10. **Live changes are announced.** The colour check's verdict, result counts in the index and the tweak bar's status line use polite live regions. Updates are delayed slightly so a screen reader isn't flooded while someone drags a picker.
 
@@ -269,7 +269,7 @@ Motion only ever shows a change the reader caused, and never carries meaning on 
 - **State changes use `--speed-state` with `--ease-out`.** A lab or stage changing because the reader changed something.
 - **A verdict flip settles.** The verdict line changes colour and its text scales from 0.94 back to 1 (`.settle`, keyframes `lab-settle`). No shake, no bounce, no overshoot. The first render never animates.
 - **Every animated change ends in a readable state and a text verdict**, so missing the animation loses nothing.
-- **Banned:** scroll-triggered entrances, parallax, page transitions, loops, and anything that runs without the reader causing it. The dashed loop lines are static.
+- **Banned:** scroll-triggered entrances, parallax, page transitions, loops, and anything that runs without the reader causing it.
 - The colour preview fades to greyscale over 0.2s when that option is checked.
 - New work never transitions `filter`: the vision filter on labs and stages switches instantly.
 - **`prefers-reduced-motion: reduce` and `data-motion="off"` make every change instant**: no transitions, no animations, no smooth scrolling. `data-motion="off"` also sets the lift to 0.
@@ -315,7 +315,7 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 - At 900px and below the hero's top padding drops to 8px above and inside the text block.
 - Primary button "Start here", secondary button "Browse all 55 criteria".
 - No colour check and no stats row: the first screen explains, and nothing on it measures (§9.1). The screenshot shows the earlier hero.
-- Dashed loop lines sit behind, never crossing text.
+- No decorative lines. The dashed loop lines that sat behind it crossed the lede once the colour check left, so they were removed (§8.16).
 
 ### 8.4 Colour check (the signature component)
 
@@ -368,7 +368,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 - Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the colour check" button that loads the bad pair and moves focus to the text-colour field.
 - The check then shows one link back to the card the pair came from (a later card replaces it). It brings the card into view and puts focus on that card's "Try it in the colour check", where the reader left.
-- Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1".
+- Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1". A tile too narrow for the longest badge (a container query at 140px, as on a 390px phone) puts every ratio on a second line under the word and drops the dot, so the badly and well badges always take the same number of lines.
 - The badly tile's sample text is a pseudo-element hidden from assistive technology. The badge carries the meaning and includes the hex codes for screen readers.
 - The six pairs:
 
@@ -426,8 +426,8 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 ![Demo lab](screenshots/components/demo-lab-dark.png)
 
-- Left: criterion meta, name and plain explanation.
-- Right: a lab panel with:
+- On Home, the criterion sits above the lab, not beside it: on wide screens its meta and name on the left and the plain explanation on the right, stacked below 1100px. Side by side, its few lines left a tall empty column next to the lab.
+- Below it, full width: a lab panel with:
   - an exhibit on `--exhibit` (sample heading and paragraph). The sample heading, "Opening hours", is drawn as a heading but is a paragraph, as in the colour check's preview, so a sample that fails on purpose is not among the page's headings.
   - a labelled "Fade the text" slider, described for screen readers. The label holds only the name; the value ("18% faded") is shown beside it, hidden from assistive technology, and reaches it through the slider's value text alone, so the name does not change as it moves. The thumb and filled track take `--ink` as their accent colour (3 : 1 or more on the panel in both themes, in the token audit).
   - the live ratio
@@ -457,7 +457,7 @@ Six link cards, each in its own criterion's principle colour (sky, sun, rose or 
 ![Pledge](screenshots/components/pledge-dark.png)
 
 - An inverted panel: light in the dark theme, dark in the light theme.
-- The heading "This site meets the criteria it explains.", a paragraph, and four commitments, each marked with a principle shape:
+- The heading "This site meets the criteria it explains.", a paragraph, and four commitments, each marked with the same neutral tick in the panel's ink (the principle shapes mean a principle, and these carry none):
   - checked on every release
   - keyboard first
   - fail examples are labelled
@@ -490,9 +490,7 @@ Logo and a one-line description, then three link columns: Principles, Tools (Col
 
 ### 8.16 Dashed loop lines
 
-- Decorative SVG paths behind headers: 1.6px stroke in `--loop`, dashes of 10 with 9 gaps.
-- They are `aria-hidden`, ignore the pointer, sit behind content, never cross text, and are removed under 900px.
-- Colour, thickness, dash length and opacity are all tokens. `data-loops="off"` removes them.
+Removed. Home's hero was the last place they were drawn, and there they crossed the lede. The `--loop` colour went with them. Any later decoration must not cross text: Home's e2e checks that no decorative line overlaps text at 390, 1440 and 1920.
 
 ---
 
@@ -506,7 +504,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 
 1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a two-sentence lede that says what web accessibility is and what the site does, and buttons to Start here and All criteria. No colour check.
 2. What is WCAG?: an intro with the WHO figure (about one in six people worldwide) linked to its fact sheet and what WCAG is, then four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
-3. Start here: the learning path's six criteria in path order, each with a line on what it teaches.
+3. Start here: the learning path's six criteria in path order, each with a line on what it teaches. The step number has a fixed width (3em, tabular figures), so the titles beside it share a left edge.
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
 6. Done badly, done well, with the colour check above the pairs it loads
@@ -632,7 +630,6 @@ The tweak bar is a design tool built into the mockup. Open it with the **Tweaks*
 - Principle cards
 - Filters, chips and badges
 - Colour check and demos
-- Dashed loop lines
 - Pledge panel and footer
 - Motion
 
@@ -685,7 +682,6 @@ Default (dark) values. Light-theme overrides are in [section 3](#3-colour).
 | Cards | `--card-bg` `--lift` `--pc-h` `--prev-pad` | `var(--raise)` `4px` `340px` `24px` |
 | Markers | `--mk-edge` | `var(--line-2)` |
 | Chips and badges | `--chip-on-bg` `--chip-on-fg` `--badge-bg` `--badge-fg` | `var(--ink)` `var(--bg)` `var(--ink)` `var(--bg)` |
-| Loops | `--loop` `--loop-w` `--loop-dash` `--loop-o` | `#8E8F93` `1.6px` `10px` `1` |
 | Motion | `--speed` | `.15s` |
 
 ---
@@ -700,7 +696,6 @@ Set on `<html>`. The defaults are listed first.
 | `data-nav` | `pill`, `underline`, `plain` | How the current nav item is marked |
 | `data-cards` | `filled`, `outline` | Card surfaces |
 | `data-shadow` | `none`, `soft`, `hard` | Shadow on cards and panels |
-| `data-loops` | `on`, `off` | Dashed loop lines |
 | `data-hero` | `split`, `stacked` | Home hero layout |
 | `data-motion` | `on`, `off` | Hover movement and transitions |
 | `data-eyebrow` | `normal`, `caps` | Eyebrow in sentence case or spaced capitals |

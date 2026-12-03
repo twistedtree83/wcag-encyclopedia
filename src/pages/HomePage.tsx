@@ -75,10 +75,6 @@ function Hero() {
   const { href } = useRoute();
   return (
     <section className="hero" aria-labelledby="home-title">
-      <svg className="loop" viewBox="0 0 1168 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M640 860 C 700 800, 660 720, 560 740" />
-        <path d="M560 20 C 600 80, 520 140, 600 180" />
-      </svg>
       <div className="txt">
         <p className="eyebrow">Web accessibility, explained</p>
         <h1 id="home-title">
