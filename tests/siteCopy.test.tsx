@@ -34,3 +34,38 @@ describe('what a success criterion is', () => {
     expect(footer(page(''))).toContain('broken and then fixed');
   });
 });
+
+/**
+ * One name for the criteria list (#153): "All criteria" wherever the page is named, and every
+ * button to it says "Browse all 55 criteria". "The index" and "See all" are gone from the page.
+ */
+describe('the name of the criteria list', () => {
+  /** Each page, and the relative address it links the criteria list by. */
+  const HREFS: Record<string, string> = {
+    '': 'criteria/',
+    'criteria/1.4.3/': '../',
+    'about/': '../criteria/',
+    'glossary/': '../criteria/',
+  };
+  const PATHS = Object.keys(HREFS);
+  const body = page;
+
+  it('is linked only as All criteria or Browse all 55 criteria', () => {
+    for (const path of PATHS) {
+      const href = HREFS[path]!.replaceAll('.', '\\.').replaceAll('/', '\\/');
+      const anchor = new RegExp(`<a [^>]*href="${href}"[^>]*>(.*?)</a>`, 'gs');
+      const links = [...body(path).matchAll(anchor)];
+      const names = links.map((m) => text(m[1]!).trim());
+      expect(names.length, path).toBeGreaterThan(0);
+      for (const name of names) {
+        expect(['All criteria', 'Browse all 55 criteria'], `${path}: ${name}`).toContain(name);
+      }
+    }
+  });
+
+  it('is never called the index or See all', () => {
+    for (const path of [...PATHS, 'criteria/']) {
+      expect(text(body(path)), path).not.toMatch(/The index|See all/);
+    }
+  });
+});

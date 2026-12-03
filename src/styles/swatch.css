@@ -3884,11 +3884,13 @@ footer.foot p {
     margin-left: 0;
   }
   header.top nav ul {
-    gap: 2px;
+    gap: 0;
   }
   /* Sized so the five links fit one row at 390px; narrower screens wrap them. */
   header.top nav a {
-    padding: 10px 6px;
+    justify-content: center;
+    min-width: 44px;
+    padding: 10px 4px;
     font-size: 16px;
   }
   .hero,

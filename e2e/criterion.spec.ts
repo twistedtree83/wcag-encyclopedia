@@ -79,9 +79,9 @@ test('the breadcrumb leads home and to the criteria, and marks the current page'
 }) => {
   await open(page, '1.4.3');
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
-  await expect(crumbs.getByRole('link')).toHaveText(['Home', 'Criteria']);
+  await expect(crumbs.getByRole('link')).toHaveText(['Home', 'All criteria']);
   await expect(crumbs.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '../../');
-  await expect(crumbs.getByRole('link', { name: 'Criteria' })).toHaveAttribute('href', '../');
+  await expect(crumbs.getByRole('link', { name: 'All criteria' })).toHaveAttribute('href', '../');
   await expect(crumbs.locator('[aria-current="page"]')).toHaveText('1.4.3 Contrast (Minimum)');
 });
 

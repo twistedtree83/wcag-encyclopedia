@@ -102,7 +102,7 @@ axeStates(['/criteria/?p=2', '/criteria/?q=zzzz']);
 
 /**
  * Home's index keeps its state on the page, not in the URL, so its empty state (the message and
- * the "Clear search and filters" button) is reached by typing, then scanned in every mode.
+ * the filled "Clear search" button) is reached by typing, then scanned in every mode.
  */
 for (const mode of MODES) {
   test(`/ with the index's empty state has no accessibility violations (${mode.name})`, async ({
@@ -113,7 +113,7 @@ for (const mode of MODES) {
     await page.emulateMedia({ colorScheme: mode.colorScheme });
     await openSitePage(page, '/');
     await page.locator('#index').getByRole('searchbox', { name: 'Search criteria' }).fill('zzzz');
-    await expect(page.getByRole('button', { name: 'Clear search and filters' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Clear search', exact: true })).toBeVisible();
     const results = await new AxeBuilder({ page })
       .withTags(SITE_TAGS)
       .exclude('[data-depicts-failure]')

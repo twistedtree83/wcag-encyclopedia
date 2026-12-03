@@ -145,7 +145,7 @@ describe('the home page', () => {
       'Four principles',
       'Try it: fade the text',
       'Done well, done badly',
-      'The index',
+      'All criteria',
       'New in 2.2',
       'This site meets the criteria it explains.',
     ]);
@@ -218,7 +218,7 @@ describe('the home page', () => {
     expect(links(index).map(({ a, href, text }) => [a.attrs.class, href, text])).toContainEqual([
       'btn o',
       'criteria/',
-      'See all 55 criteria',
+      'Browse all 55 criteria',
     ]);
   });
 

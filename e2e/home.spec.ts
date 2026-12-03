@@ -13,7 +13,7 @@ const SECTIONS = [
   'Four principles',
   'Try it: fade the text',
   'Done well, done badly',
-  'The index',
+  'All criteria',
   'New in 2.2',
   'This site meets the criteria it explains.',
 ];
@@ -112,7 +112,7 @@ test('each principle card is one link to All criteria filtered to that principle
 test('the index shows no cards until a search or chip, then every match', async ({ page }) => {
   await open(page);
   const index = page.locator('#index');
-  const seeAll = index.getByRole('link', { name: 'See all 55 criteria' });
+  const seeAll = index.getByRole('link', { name: 'Browse all 55 criteria' });
   await expect(index.getByRole('searchbox', { name: 'Search criteria' })).toBeVisible();
   await expect(index.locator('.grid > li')).toHaveCount(0);
   await expect(index.locator('.count')).toHaveText('Search, or pick a principle or level, to list criteria.');
@@ -121,7 +121,7 @@ test('the index shows no cards until a search or chip, then every match', async 
   await index.getByRole('button', { name: 'Understandable' }).click();
   await expect(index.locator('.grid > li')).toHaveCount(13);
   await expect(index.locator('.count')).toHaveText('Showing 13 of 55 criteria.');
-  // "See all" opens all 55, whatever the panel holds.
+  // "Browse all" opens all 55, whatever the panel holds.
   await expect(seeAll).toHaveAttribute('href', 'criteria/');
 
   await index.getByRole('button', { name: 'All', exact: true }).first().click();
@@ -135,6 +135,30 @@ test('the index shows no cards until a search or chip, then every match', async 
   expect(new URL(page.url()).search).toBe('');
 });
 
+test('typing a word gives one count announcement, after typing stops', async ({ page }) => {
+  await open(page);
+  const index = page.locator('#index');
+  // Record every text the polite region takes from here on.
+  await index.locator('.count').evaluate((el) => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    new MutationObserver(() => seen.push(el.textContent ?? '')).observe(el, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  });
+  await index
+    .getByRole('searchbox', { name: 'Search criteria' })
+    .pressSequentially('focus', { delay: 100 });
+  // The cards follow each keystroke; the count line waits.
+  await expect(index.locator('.grid > li').first()).toBeVisible();
+  await expect(index.locator('.count')).toHaveText(/^Showing \d+ of 55 criteria\.$/);
+  await page.waitForTimeout(700);
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(new Set(seen).size, seen.join(' | ')).toBe(1);
+});
+
 test('with no match, the clear button empties the panel and returns focus to the search', async ({
   page,
 }) => {
@@ -143,12 +167,22 @@ test('with no match, the clear button empties the panel and returns focus to the
   const search = index.getByRole('searchbox', { name: 'Search criteria' });
   await search.fill('zzzz');
   const empty = index.locator('.empty');
-  await expect(empty).toContainText('Nothing matches. Try a number such as 2.4');
-  // The message, not the button, which always names filters.
-  await expect(empty.locator('p')).not.toContainText(/filter/i);
+  const count = index.locator('.count');
+  await expect(empty.locator('p')).toHaveText(
+    'Nothing matches “zzzz”. Try a number such as 2.4, or a shorter word.',
+  );
+  // Only text is set, so neither the message nor the button names filters.
+  const clearSearch = empty.getByRole('button', { name: 'Clear search', exact: true });
+  await expect(clearSearch).toHaveClass('btn p');
+  await expect(index.getByRole('link', { name: 'Browse all 55 criteria' })).toHaveClass('btn o');
+  // The live region carries the hint as well as the count.
+  await expect(count).toHaveText(
+    'Showing 0 of 55 criteria. Try a number such as 2.4, or a shorter word.',
+  );
 
   await index.getByRole('group', { name: 'Level' }).getByRole('button', { name: 'AA', exact: true }).click();
   await expect(empty).toContainText('fewer filters');
+  await expect(count).toContainText('fewer filters');
   await empty.getByRole('button', { name: 'Clear search and filters' }).click();
 
   await expect(search).toHaveValue('');
@@ -156,7 +190,6 @@ test('with no match, the clear button empties the panel and returns focus to the
   await expect(index.locator('.empty')).toHaveCount(0);
   await expect(index.locator('button[aria-pressed="true"]')).toHaveText(['All', 'All']);
   // The idle line fills the polite region, so the clear is spoken and the space is explained.
-  const count = index.locator('.count');
   await expect(count).toHaveAttribute('aria-live', 'polite');
   await expect(count).toHaveText('Search, or pick a principle or level, to list criteria.');
 });

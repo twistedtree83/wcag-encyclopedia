@@ -48,7 +48,7 @@ describe('home', () => {
 
 describe('fixed pages below home', () => {
   it.each([
-    ['criteria/', 'Criteria'],
+    ['criteria/', 'All criteria'],
     ['colour-check/', 'Colour check'],
     ['about/', 'About'],
     ['glossary/', 'Glossary'],
