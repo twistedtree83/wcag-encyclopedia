@@ -82,6 +82,27 @@ export function resetPairModel(model: PairModel): PairModel {
   return { ...model, pair: model.start, said: null };
 }
 
+/** Something to say that leaves the pair as it was: a part-typed code the field dropped. */
+export function notedPairModel(model: PairModel, text: string): PairModel {
+  return { ...model, said: { text } };
+}
+
+/** What a hex code field holds while the reader types: the text, and the colour it was typed over. */
+export type HexDraft = { readonly text: string; readonly over: string };
+
+/**
+ * What to say when a hex code field loses focus and drops a draft that is not a whole code,
+ * naming the entry, the field and the colour kept (WCAG 3.3.1): "#12 is not a whole hex code,
+ * so the text colour stays #767676." `null` for a whole code, no draft, or a draft another
+ * colour (a swap, a preset) has replaced.
+ */
+export function keptSaid(field: string, draft: HexDraft | null, colour: string): string | null {
+  if (!draft || draft.over !== colour || normaliseHex(draft.text)) return null;
+  const kept = `so the ${field.toLowerCase()} stays ${colour}.`;
+  const entry = draft.text.trim();
+  return entry ? `${entry} is not a whole hex code, ${kept}` : `No hex code was typed, ${kept}`;
+}
+
 export type ColourPairState = ColourPair & {
   readonly changes: number;
   readonly said: Said | null;
@@ -89,6 +110,8 @@ export type ColourPairState = ColourPair & {
   readonly set: (fg: string, bg: string, options?: Partial<PairLoad>) => void;
   /** Back to the starting pair; the lab shell announces it. */
   readonly reset: () => void;
+  /** Announce something that leaves the pair as it was (see `keptSaid`). */
+  readonly note: (text: string) => void;
 };
 
 export function useColourPair(initial: ColourPair = DEFAULT_PAIR): ColourPairState {
@@ -97,7 +120,8 @@ export function useColourPair(initial: ColourPair = DEFAULT_PAIR): ColourPairSta
     setModel((m) => nextPairModel(m, fg, bg, { ...rest, announce }));
   }, []);
   const reset = useCallback(() => setModel(resetPairModel), []);
-  return { ...model.pair, changes: model.changes, said: model.said, set, reset };
+  const note = useCallback((text: string) => setModel((m) => notedPairModel(m, text)), []);
+  return { ...model.pair, changes: model.changes, said: model.said, set, reset, note };
 }
 
 /**
@@ -162,8 +186,10 @@ export function ColourCheck({
   const Heading = level === 3 ? 'h3' : 'h2';
   const generated = useId();
   const id = given ?? `cc${generated.replace(/[^a-zA-Z0-9]/g, '')}`;
-  const { fg, bg, said, set, reset } = state;
+  const { fg, bg, said, set, reset, note } = state;
   const [grey, setGrey] = useState(false);
+  // Keys the colour fields, so Reset clears a note about a dropped code with everything else.
+  const [resets, setResets] = useState(0);
 
   const ratio = contrastRatio(fg, bg);
   const bodyFails = !passesThreshold(ratio, BODY_TEXT.threshold);
@@ -179,6 +205,7 @@ export function ColourCheck({
       said={said}
       onReset={() => {
         setGrey(false);
+        setResets((n) => n + 1);
         reset();
       }}
     >
@@ -193,11 +220,13 @@ export function ColourCheck({
       </p>
       <div className="chk-in">
         <ColourField
+          key={`fg${resets}`}
           id={textColourId(id)}
           legend="Text colour"
           name="Text colour"
           value={fg}
           onColour={(c) => set(c, bg)}
+          onKept={note}
         />
         <button
           type="button"
@@ -217,11 +246,13 @@ export function ColourCheck({
           </svg>
         </button>
         <ColourField
+          key={`bg${resets}`}
           id={`${id}-bg`}
           legend="Background"
           name="Background"
           value={bg}
           onColour={(c) => set(fg, c)}
+          onKept={note}
         />
       </div>
 
@@ -312,6 +343,8 @@ export const HEX_HINT = 'Hex code, 3 or 6 digits, such as #1A1C1C';
  * One colour: a native picker and a hex field. The hex field ignores a partly typed code
  * until it is a whole one, and shows the current colour again when it loses focus. It never
  * marks itself invalid: the visible hint says what it takes before the reader gets it wrong.
+ * If it drops a code that was not whole on leaving, it says so under the hint, names that line
+ * as part of its description, and hands the same words to the lab shell to announce.
  */
 function ColourField({
   id,
@@ -319,17 +352,23 @@ function ColourField({
   name,
   value,
   onColour,
+  onKept,
 }: {
   id: string;
   legend: string;
   name: string;
   value: string;
   onColour: (colour: string) => void;
+  onKept: (text: string) => void;
 }) {
   // What the reader is typing, and the colour it was typed against. A draft typed against
   // another colour (a swap, a preset) is stale and the field shows the colour instead.
-  const [draft, setDraft] = useState<{ text: string; over: string } | null>(null);
+  const [draft, setDraft] = useState<HexDraft | null>(null);
   const shown = draft && draft.over === value ? draft.text : value;
+  // The note for the last code dropped, shown while the colour it names is still the field's.
+  const [kept, setKept] = useState<{ text: string; colour: string } | null>(null);
+  const keptShown = kept && kept.colour === value ? kept.text : null;
+  const describedBy = keptShown ? `${id}-hint ${id}-kept` : `${id}-hint`;
 
   return (
     <fieldset>
@@ -344,6 +383,7 @@ function ColourField({
             const c = normaliseHex(e.target.value);
             if (c) {
               setDraft(null);
+              setKept(null);
               onColour(c);
             }
           }}
@@ -355,20 +395,33 @@ function ColourField({
           spellCheck={false}
           autoComplete="off"
           maxLength={7}
-          aria-describedby={`${id}-hint`}
+          aria-describedby={describedBy}
           value={shown}
           onChange={(e) => {
             const text = e.target.value;
             const c = normaliseHex(text);
             setDraft({ text, over: c ?? value });
+            setKept(null);
             if (c && c !== value) onColour(c);
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            const said = keptSaid(name, draft, value);
+            setDraft(null);
+            if (said) {
+              setKept({ text: said, colour: value });
+              onKept(said);
+            }
+          }}
         />
       </div>
       <p className="cf-hint" id={`${id}-hint`}>
         {HEX_HINT}
       </p>
+      {keptShown ? (
+        <p className="cf-hint cf-kept" id={`${id}-kept`}>
+          {keptShown}
+        </p>
+      ) : null}
     </fieldset>
   );
 }

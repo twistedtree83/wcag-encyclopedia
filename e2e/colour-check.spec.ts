@@ -45,6 +45,36 @@ test('typing a hex code updates the preview, ratio and results; a partial code i
   await expect(textHex(page)).toHaveValue('#999999');
 });
 
+test('leaving a hex code field part-typed says which colour is kept', async ({ page }) => {
+  await open(page);
+  const live = check(page).locator('[aria-live="polite"]');
+  const said = '#12 is not a whole hex code, so the text colour stays #1A1C1C.';
+
+  await textHex(page).fill('#12');
+  await textHex(page).blur();
+  await expect(textHex(page)).toHaveValue('#1A1C1C');
+  await expect(check(page).getByText(said)).toBeVisible();
+  await expect(textHex(page)).toHaveAccessibleDescription(
+    `Hex code, 3 or 6 digits, such as #1A1C1C ${said}`,
+  );
+  await expect(textHex(page)).not.toHaveAttribute('aria-invalid', /.*/);
+  await expect(live).toHaveText(said, { timeout: HEARD_WITHIN_MS });
+
+  // Reset clears it with everything else.
+  await check(page).getByRole('button', { name: 'Reset' }).click();
+  await expect(check(page).getByText(said)).toHaveCount(0);
+
+  // Typing again clears it; a whole code, or leaving without a change, says nothing.
+  await textHex(page).fill('#999');
+  await expect(check(page).getByText(said)).toHaveCount(0);
+  await textHex(page).blur();
+  await bgHex(page).focus();
+  await bgHex(page).blur();
+  await expect(check(page).getByText(/is not a whole hex code/)).toHaveCount(0);
+  // The last thing said is the verdict on #999999, not a note about a kept colour.
+  await expect(live).toHaveText(/^\d+\.\d\d to 1\./, { timeout: HEARD_WITHIN_MS });
+});
+
 test('each hex code field shows its format and is described by it', async ({ page }) => {
   await open(page);
   for (const field of [textHex(page), bgHex(page)]) {
