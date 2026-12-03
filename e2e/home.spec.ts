@@ -12,7 +12,7 @@ const SECTIONS = [
   'Start here',
   'Four principles',
   'Try it: fade the text',
-  'Done well, done badly',
+  'Done badly, done well',
   'All criteria',
   'New in 2.2',
   'This site meets the criteria it explains.',

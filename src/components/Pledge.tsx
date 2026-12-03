@@ -21,7 +21,7 @@ export const COMMITMENTS = [
   },
   {
     mark: 3,
-    title: 'Broken examples are labelled',
+    title: 'Fail examples are labelled',
     body: 'Each lab is described in text, so a [screen reader](glossary#screen-reader) hears what is wrong instead of the mess itself.',
   },
   {
@@ -39,7 +39,7 @@ export function Pledge({ level = 2, id }: { level?: 2 | 3; id?: string }) {
         <Heading id={id}>This site meets the criteria it explains.</Heading>
         <p>
           A site about accessibility that fails it would be worse than no site at all. Every
-          page is checked before it ships, and the broken examples are fenced off so they
+          page is checked before it ships, and the fail examples are fenced off so they
           cannot trip anyone up.
         </p>
       </div>

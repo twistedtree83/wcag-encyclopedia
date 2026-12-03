@@ -458,7 +458,7 @@ Six link cards, each in its own criterion's principle colour (sky, sun, rose or 
 - The heading "This site meets the criteria it explains.", a paragraph, and four commitments, each marked with a principle shape:
   - checked on every release
   - keyboard first
-  - broken examples are labelled
+  - fail examples are labelled
   - motion is optional
 
 ### 8.14 Criterion page parts
@@ -507,7 +507,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 3. Start here: the learning path's six criteria in path order, each with a line on what it teaches.
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
-6. Done well, done badly, with the colour check above the pairs it loads
+6. Done badly, done well, with the colour check above the pairs it loads
 7. All criteria: the filter panel, then "Browse all 55 criteria". No index cards until the reader types a search or presses a chip; until then the results line reads "Search, or pick a principle or level, to list criteria.", so the empty space is explained and a clear back to it is announced. Then every match shows, with the "Showing N of 55 criteria." line. The state stays on the page (not in the URL), and "Browse all" always opens the unfiltered All criteria page.
 8. New in 2.2
 9. The pledge

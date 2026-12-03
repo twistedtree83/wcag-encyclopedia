@@ -77,6 +77,13 @@ describe('Home and the pledge', () => {
     expect(COMMITMENTS.map((c) => c.body).join(' ')).toMatch(/\blab\b/);
     expect(COMMITMENTS.map((c) => c.body).join(' ')).not.toMatch(/exhibit|\bdemo\b|failing example/);
   });
+
+  it('call a failing example a fail example, the term in CONTEXT.md', () => {
+    const titles = COMMITMENTS.map((c) => c.title);
+    expect(titles).toContain('Fail examples are labelled');
+    expect(home).toContain('the fail examples are fenced off');
+    expect(home).not.toMatch(/broken examples?/i);
+  });
 });
 
 describe('the "New in 2.2" cards', () => {
