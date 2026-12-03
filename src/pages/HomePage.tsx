@@ -27,7 +27,10 @@ const INDEX_ID = 'home';
 /** The criterion the lab section is about. */
 const LAB_CRITERION = '1.4.3';
 
-/** The source of the disability figure in "What is WCAG?": WHO, "Disability", fact sheet of 7 March 2023. */
+/**
+ * The source of the disability figure in "What is WCAG?": WHO, "Disability", fact sheet of
+ * 7 March 2023.
+ */
 const WHO_FACT_SHEET = 'https://www.who.int/news-room/fact-sheets/detail/disability-and-health';
 
 /**
@@ -52,9 +55,9 @@ const record = (num: string, where: string): CriterionRecord => criterionOrThrow
 
 /**
  * Home (design guide §9.1), written for the newcomer (ADR 0008). The hero says what web
- * accessibility is and what the site does, then: what is WCAG, start here (the learning path), the four
- * principles, the fade lab, done well and done badly with the colour check, the index, new in
- * 2.2 and the pledge. Every count is taken from the corpus.
+ * accessibility is and what the site does, then: what is WCAG, start here (the learning path),
+ * the four principles, the fade lab, done badly and done well with the colour check, the index,
+ * new in 2.2 and the pledge. Every count is taken from the corpus.
  */
 export function HomePage() {
   return (
@@ -196,7 +199,9 @@ function StartHere() {
                 <span className="meta">
                   <Prose as="span" id={`path-time-${num}`} className="time">
                     <span aria-hidden="true">{`${minutes} min`}</span>
-                    <span className="sr">{` About ${minutes} minute${minutes === 1 ? '' : 's'} to read.`}</span>
+                    <span className="sr">
+                      {` About ${minutes} minute${minutes === 1 ? '' : 's'} to read.`}
+                    </span>
                   </Prose>
                   <span className="read">
                     {read.has(num) ? (

@@ -24,7 +24,8 @@ import {
 /**
  * The colour check, the site's signature lab (design guide §8.4). Built once, mounted on the
  * Colour check page (wide), in the "Try it yourself" section of 1.4.3 and 1.4.11, and
- * in the Home hero. Every ratio it shows is measured from the two colours it is drawing with.
+ * on Home above the "Done badly, done well" pairs. Every ratio it shows is measured from the
+ * two colours it is drawing with.
  *
  * State lives in `useColourPair`, owned by whoever mounts the check, so a page can load a
  * pair into it (quick-start chips, "Try it in the colour check", `?fg=`/`?bg=`). It renders in the
