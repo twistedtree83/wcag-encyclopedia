@@ -153,9 +153,8 @@ Each principle has a colour **and** a shape, so the grouping survives greyscale 
 | Marker edge on page | 3 | 4.2 | 3.8 |
 | Marker edge on the filter panel | 3 | 5.0 | 4.3 |
 | Marker edge on a pressed chip | 3 | 3.1 | 4.0 |
-| Marker edge on the pledge panel | 3 | 3.1 | 4.0 |
 
-The tightest pairs are the marker edge on a pressed chip and on the pledge panel in the dark theme, at 3.05 : 1. Don't darken `--line-2` (which `--mk-edge` aliases) or lighten `--chip-on-bg`, `--pledge-bg` or `--card-bg` without re-checking them. `--line-2` was `#6A6B70` in an earlier version, which failed at 2.4–2.7 : 1.
+The tightest pair is the marker edge on a pressed chip in the dark theme, at 3.05 : 1. Don't darken `--line-2` (which `--mk-edge` aliases) or lighten `--chip-on-bg` or `--card-bg` without re-checking them. The pledge panel's tick is drawn in `--pledge-fg`, so the pledge panel text row covers it. `--line-2` was `#6A6B70` in an earlier version, which failed at 2.4–2.7 : 1.
 
 ---
 

@@ -170,7 +170,7 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   { fg: 'on-a', bg: 'a2', kind: 'body', where: 'ink on sun (Operable, New tag)' },
   { fg: 'on-a', bg: 'a3', kind: 'body', where: 'ink on rose (Broken label, Understandable)' },
   { fg: 'on-a', bg: 'a4', kind: 'body', where: 'ink on the Robust card' },
-  { fg: 'pledge-fg', bg: 'pledge-bg', kind: 'body', where: 'pledge panel text' },
+  { fg: 'pledge-fg', bg: 'pledge-bg', kind: 'body', where: 'pledge panel text and its tick' },
 
   // Inverted and filled controls.
   { fg: 'btn-fg', bg: 'btn-bg', kind: 'body', where: 'primary button and skip link' },
@@ -192,7 +192,6 @@ export const TOKEN_PAIRS: readonly TokenPair[] = [
   { fg: 'mk-edge', bg: 'bg', kind: 'ui', where: 'principle marker edge on the page' },
   { fg: 'mk-edge', bg: 'deep', kind: 'ui', where: 'principle marker edge on the filter panel' },
   { fg: 'mk-edge', bg: 'chip-on-bg', kind: 'ui', where: 'principle marker edge on a pressed chip' },
-  { fg: 'mk-edge', bg: 'pledge-bg', kind: 'ui', where: 'principle marker edge on the pledge panel' },
 
   // Colours used inside examples, on the stage they mount in. A fail example must break
   // exactly the criterion it illustrates, never a second one by accident.
