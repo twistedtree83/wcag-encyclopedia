@@ -5,7 +5,7 @@ import { ColourCheckLab } from './ColourCheck';
 export default {
   id: 'colour-check',
   title: 'Try it: check your own colours',
-  criteria: ['1.4.1', '1.4.3', '1.4.11'],
+  criteria: ['1.4.3', '1.4.11'],
   steps: {
     goal:
       'Pick a text colour and a background, and find out whether people can read one on the ' +
@@ -21,8 +21,8 @@ export default {
       'Text colour hex field and #FFFFFF in the Background hex field, then press the Use button ' +
       'to fix the pair.',
     result:
-      'On 1.4.3 and 1.4.1 the verdict line under the lab says whether body text reaches 4.5 : 1, ' +
-      'the 1.4.3 level. On 1.4.11 it says whether borders, icons and controls reach 3 : 1. Below that, ' +
+      'On 1.4.3 the verdict line under the lab says whether body text reaches 4.5 : 1.' +
+      ' On 1.4.11 it says whether borders, icons and controls reach 3 : 1. Below that, ' +
       'people with low vision, or anyone on a dim screen, can’t read the text or make out the ' +
       'control.',
   },
