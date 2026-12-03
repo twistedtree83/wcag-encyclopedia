@@ -75,6 +75,11 @@
   font-size: 13px;
   line-height: 1.4;
 }
+/* Under the hint: a part-typed code was dropped and the colour kept (also announced). */
+.cf-kept {
+  margin-top: 4px;
+  color: var(--ink);
+}
 /* Each input draws its own ring, inside the frame that clips it (overflow: hidden), so the
    reader can tell the picker from the hex code field. The ring sits on the frame's --bg: on the
    picker, a band of --bg lies between it and the swatch (the swatch wrapper's padding). */
