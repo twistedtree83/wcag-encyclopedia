@@ -740,7 +740,7 @@ export const G1_4: readonly CriterionRecord[] = [
     gist: 'Text needs a contrast ratio of at least 4.5 : 1 against its background, or 3 : 1 when large.',
     plain:
       'Text has to stand out from its background: body text needs a [contrast ratio](glossary#contrast-ratio), a measure of how far apart two colours are in lightness, of at least 4.5 : 1. ' +
-      'Large text, at least 24px, or about 18.5px when bold, needs 3 : 1. ' +
+      'Large text, at least 24px, or 18.66px when bold, needs 3 : 1. ' +
       'Measure each pair with a tool rather than judging by eye, because text that looks clear on your screen can be hard to read on someone else’s.',
     impact:
       'People with low vision often cannot read text that is too close in lightness to its background, and a colour vision deficiency can lower the contrast they see further still. ' +
@@ -803,7 +803,7 @@ export const G1_4: readonly CriterionRecord[] = [
     procedure: [
       'List every text colour on the page against the background behind it, including links, buttons, placeholder text, error messages and text on images.',
       'Measure each pair with the colour picker in Chrome or Edge DevTools, which shows the contrast ratio, or with the free Colour Contrast Analyser.',
-      'Check body text reaches at least 4.5 : 1. Large text, at least 24px, or about 18.5px when bold, needs at least 3 : 1.',
+      'Check body text reaches at least 4.5 : 1. Large text, at least 24px, or 18.66px when bold, needs at least 3 : 1.',
       'Check the states too: hover, focus, visited and selected. A link that turns paler on hover has to meet the ratio in that state as well.',
       'For text over a photo or a gradient, measure against the part of the background closest in colour to the text.',
     ],
