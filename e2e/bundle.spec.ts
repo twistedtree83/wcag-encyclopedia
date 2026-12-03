@@ -11,8 +11,8 @@ import { clientModule } from '../src/criteria/serverProse';
  * to `jsBytes` in bundle-budget.json, plus `perPostBytes` for each post: a post adds content, not
  * code, but its frontmatter rides in the main bundle (the blog index and "Further reading" list
  * it) beside the lazy import of its body. Each post's own module, its body as data loaded only
- * on its page, is left out. Raising the budget is a reviewed change to that file
- * (docs/CONVENTIONS.md, "Build and hydration").
+ * on its page, is left out. Raising the budget is a reviewed change to that file, one
+ * 10,000-byte step at a time (docs/CONVENTIONS.md, "Build and hydration").
  */
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -22,6 +22,10 @@ const BUDGET = jsBytes + perPostBytes * POST_SLUGS.length;
 
 /** A post's module, named by Vite after its file: `<slug>-<hash>.js`. */
 const isPost = (file: string) => POST_SLUGS.some((slug) => new RegExp(`^${slug}-[\\w-]{8}\\.js$`).test(file));
+
+test('the budget moves in steps of 10,000 bytes', () => {
+  expect(jsBytes % 10_000, `jsBytes ${jsBytes} in bundle-budget.json is not a multiple of 10,000`).toBe(0);
+});
 
 test('the client JavaScript stays within its budget', () => {
   const scripts = readdirSync(ASSETS).filter((f) => f.endsWith('.js') && !isPost(f));

@@ -273,7 +273,7 @@ build stay diffable.
 ## Testing
 
 **Token contrast audit** — the test enumerating every foreground/background token pair that
-actually occurs, in both themes, asserting 4.5:1 for body text and 3:1 for UI and large text.
+actually occurs, in both themes, asserting 4.5 : 1 for body text and 3 : 1 for UI and large text.
 The site's central claim; the only one that rots silently.
 
 **Data-integrity test** — asserts every criterion record is complete and that the corpus is

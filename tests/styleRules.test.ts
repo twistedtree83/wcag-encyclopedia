@@ -145,6 +145,40 @@ describe('lab stylesheets (ADR 0004)', () => {
     }
     expect(bad, `\n${bad.join('\n')}\n`).toEqual([]);
   });
+
+  // Classes in the shared sheets that only one lab's code uses, from before this check. Each
+  // belongs in that lab's lab.css unless it must lose to a shared rule of equal specificity
+  // (CONVENTIONS "Labs" 5); moving one means deleting it here. Add one only for that reason,
+  // with the rule it loses to in a comment.
+  const LAB_CLASSES_IN_SHARED_SHEETS = new Set([
+    'slide__top', 'chk', 'nrv-controls', 'lin-field', 'ip-field', 'seq-mock', 'ip-mock', 'lin-mock',
+    'sem-field', 'st-field', 'alt-mock', 'st-mock', 'alt-mock__img', 'tlh-doc', 'tabs__tab--on',
+    'lang-page', 'status-shop', 'status-shop__item', 'status-shop__msg', 'kb-mock', 'trap-mock',
+    'sc-mock', 'kb-mock__field', 'kb-mock__count', 'sc-mock__label', 'trap-mock__btn', 'fo-mock',
+    'bp-mock', 'nob-mock', 'bp-count', 'nob-share', 'tt-cursor', 'fl-mock', 'tt-mock', 'tt-line',
+    'opage__body', 'opage__prompt', 'mplayer-out--3',
+  ]);
+
+  it('puts a class only one lab uses in that lab’s lab.css, not a shared sheet (CONVENTIONS "Labs" 5)', () => {
+    const code = walk('src', /\.(tsx?|mjs)$/).map((file) => ({ file: file.split('\\').join('/'), text: readFileSync(file, 'utf8') }));
+    const found = new Map<string, string>();
+    for (const { file, root } of sheets.filter((s) => s.file.split('\\').join('/').startsWith('src/styles/'))) {
+      root.walkRules((rule) => {
+        for (const [, name] of rule.selector.matchAll(/\.([a-zA-Z][\w-]*)/g)) {
+          const used = new RegExp(`(?<![\\w-])${name!.replace(/-/g, '\\-')}(?![\\w-])`);
+          const labs = new Set(
+            code.filter((c) => used.test(c.text)).map((c) => /^src\/labs\/([^/]+)\//.exec(c.file)?.[1] ?? ''),
+          );
+          const [lab] = labs;
+          if (labs.size === 1 && lab && lab !== 'shared') found.set(name!, `${file} .${name} is used only by ${lab}`);
+        }
+      });
+    }
+    const added = [...found].filter(([name]) => !LAB_CLASSES_IN_SHARED_SHEETS.has(name)).map(([, why]) => why);
+    expect(added, `\nmove these to the lab's lab.css:\n${added.join('\n')}\n`).toEqual([]);
+    const moved = [...LAB_CLASSES_IN_SHARED_SHEETS].filter((name) => !found.has(name));
+    expect(moved, 'no longer a lab class in a shared sheet: delete from LAB_CLASSES_IN_SHARED_SHEETS').toEqual([]);
+  });
 });
 
 describe('e2e axe scans', () => {
