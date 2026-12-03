@@ -180,6 +180,23 @@ describe('the home page', () => {
     for (const a of steps) expect(textOf(one(a, tag('p'), 'line')), a.attrs.href).toBeTruthy();
   });
 
+  it('gives each step card a reading time taken from its page’s words, and no read mark (#157)', () => {
+    const steps = findAll(section('start'), tag('li')).map((li) => one(li, tag('a'), 'step link'));
+    const times = steps.map((a) => one(a, hasClass('time'), 'reading time'));
+    // Seen: "4 min"; heard: "About 4 minutes to read." The figures follow each record's words.
+    expect(times.map((t) => textOf(t).replace(/\s+/g, ' ').trim())).toEqual([
+      '4 min About 4 minutes to read.',
+      '3 min About 3 minutes to read.',
+      '4 min About 4 minutes to read.',
+      '3 min About 3 minutes to read.',
+      '4 min About 4 minutes to read.',
+      '3 min About 3 minutes to read.',
+    ]);
+    // The read mark exists only in the browser: the server writes its slot, empty.
+    for (const a of steps)
+      expect(textOf(one(a, hasClass('read'), 'read slot')), a.attrs.href).toBe('');
+  });
+
   it('makes each principle card one link to All criteria filtered to it, marked by its number', () => {
     const cards = [...main(home().html).matchAll(/<li><a href="([^"]+)" class="pc p(\d)">(.*?)<\/a><\/li>/g)];
     expect(cards.map((c) => c[1])).toEqual([

@@ -7,11 +7,14 @@ import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
 import { Marker } from '../components/Tags';
 import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
+import { Prose } from '../components/Prose';
+import { readingMinutes } from '../criteria/readingTime';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
 import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
 import { PAIRS } from '../labs/colour-check/pairs';
+import { useStepsRead } from '../site/pathProgress';
 import { useRoute } from '../site/RouteContext';
 import { PATHS, criterionPath } from '../site/routes';
 
@@ -160,9 +163,15 @@ function WhatIsWcag() {
   );
 }
 
-/** The learning path (CONTEXT.md): six criteria in teaching order, each with what it teaches. */
+/**
+ * The learning path (CONTEXT.md): six criteria in teaching order, each with what it teaches,
+ * how long its page takes to read, and (#157) a "Read" mark once this browser has opened it.
+ * The reading time comes from the record's words, which only the server has (ADR 0009), so it
+ * sits in a `Prose`. The read mark is applied after mount into a slot the server writes empty.
+ */
 function StartHere() {
   const { href } = useRoute();
+  const read = useStepsRead();
   return (
     <section className="band" id="start" aria-labelledby="start-title">
       <div className="bh">
@@ -176,6 +185,7 @@ function StartHere() {
       <ol className="path">
         {LEARNING_PATH.map(({ num, line }, i) => {
           const step = record(num, 'Start here');
+          const minutes = readingMinutes(step);
           return (
             <li key={num}>
               <a href={href(criterionPath(num))} className="surf">
@@ -183,6 +193,20 @@ function StartHere() {
                 <span className="num">{step.num}</span>
                 <h3>{step.name}</h3>
                 <p>{line}</p>
+                <span className="meta">
+                  <Prose as="span" id={`path-time-${num}`} className="time">
+                    <span aria-hidden="true">{`${minutes} min`}</span>
+                    <span className="sr">{` About ${minutes} minute${minutes === 1 ? '' : 's'} to read.`}</span>
+                  </Prose>
+                  <span className="read">
+                    {read.has(num) ? (
+                      <>
+                        <span aria-hidden="true">✓ Read</span>
+                        <span className="sr"> You have read this step.</span>
+                      </>
+                    ) : null}
+                  </span>
+                </span>
               </a>
             </li>
           );

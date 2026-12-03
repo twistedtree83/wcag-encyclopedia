@@ -247,7 +247,7 @@ export function CriterionPage({ record, posts = [] }: { record: CriterionRecord;
         </ul>
       </section>
 
-      {onPath ? <PathStep {...onPath} /> : null}
+      {onPath ? <PathStep num={record.num} {...onPath} /> : null}
       <Pager {...(prev ? { prev } : {})} {...(next ? { next } : {})} />
     </>
   );
