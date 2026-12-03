@@ -48,8 +48,9 @@ describe('the post page', () => {
 
   it('passes the outline test: the body headings start at h2 under the h1, in order', () => {
     const html = postPage();
-    // The embedded lab brings its title (h3), its steps (h4) and its own h4, as on its criterion page.
-    expect(outline(html).map((h) => h.level)).toEqual([1, 2, 3, 3, 4, 4, 2]);
+    // The embedded lab brings its title (h3) and its steps (h4), as on its criterion page. Its
+    // sample heading is a paragraph, so a sample that fails on purpose adds no heading.
+    expect(outline(html).map((h) => h.level)).toEqual([1, 2, 3, 3, 4, 2]);
     expect(outlineProblems(html)).toEqual([]);
   });
 

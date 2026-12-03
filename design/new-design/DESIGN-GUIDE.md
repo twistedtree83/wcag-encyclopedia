@@ -325,12 +325,13 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 
 Anatomy, top to bottom:
 
-1. **Title and one-line instruction.**
+1. **Title and one-line instruction.** After "Try it in the colour check" on a pair card (§8.5), a link under the instruction leads back to that card: "← Back to “Pale grey on white”".
 2. **Inputs:**
    - "Text colour" and "Background", each a fieldset with a legend, a native colour picker and a hex text field.
    - The hex field accepts 3- or 6-digit codes, with or without `#`.
    - A partly typed code is ignored until it is valid, and restored when the field loses focus. The field never sets `aria-invalid`.
-   - Under each field a visible hint in `--ink-2`, "Hex code, 3 or 6 digits, such as #1A1C1C", says what it takes before the reader gets it wrong. The field names the hint as its description (`aria-describedby`).
+   - Under each field a visible hint in `--ink-2`, "Hex code, 3 or 6 digits, such as #1A1C1C", says what it takes before the reader gets it wrong. The field names the hint as its description (`aria-describedby`). "such as #1A1C1C" never breaks, so where the field is narrow (1440, two fields side by side) the hint wraps before "such as" and the example is never on a line of its own. A note about a dropped part-typed code sits under the hint.
+   - The native picker fills the frame's full height, so all of the cell that looks like the control is the control.
    - A round **swap** button between them has the label "Swap text and background colours".
    - **Focus:** the picker and the hex field each draw their own 3px `--focus` ring, inset inside the shared frame so the frame does not clip it. There is no ring on the frame round both, so a keyboard user can tell which of the two has focus. The ring sits on the frame's `--bg` (3 : 1 or more in both themes, in the token audit as "focus ring on the page"); on the picker a band of `--bg` separates it from the swatch, whatever colour the swatch is.
 3. **Preview:** drawn entirely in the two chosen colours, so you see the pair in use and not as a swatch. It contains:
@@ -350,7 +351,7 @@ Anatomy, top to bottom:
    - Large text AA, 3 : 1 (1.4.3)
    - Enhanced text AAA, 7 : 1 (1.4.6)
    - Borders, icons and controls AA, 3 : 1 (1.4.11)
-6. **Fix suggestion:** appears when body text fails.
+6. **Fix suggestion:** appears when body text fails, and says what it passes for: "Closest text colour that passes for body text: #767676, 4.54 : 1".
    - It finds the closest colour of the same hue that reaches 4.5 : 1 by mixing towards black and towards white, and keeps the smaller change.
    - A button applies it, for example "Use #767676". The row goes once the pair passes, so pressing it moves focus to the text colour's hex field.
 7. **Preview in greyscale** checkbox.
@@ -366,6 +367,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 ![All six pairs](screenshots/components/pairs-grid-dark.png)
 
 - Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the colour check" button that loads the bad pair and moves focus to the text-colour field.
+- The check then shows one link back to the card the pair came from (a later card replaces it). It brings the card into view and puts focus on that card's "Try it in the colour check", where the reader left.
 - Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1".
 - The badly tile's sample text is a pseudo-element hidden from assistive technology. The badge carries the meaning and includes the hex codes for screen readers.
 - The six pairs:
@@ -426,7 +428,7 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 - Left: criterion meta, name and plain explanation.
 - Right: a lab panel with:
-  - an exhibit on `--exhibit` (sample heading and paragraph)
+  - an exhibit on `--exhibit` (sample heading and paragraph). The sample heading, "Opening hours", is drawn as a heading but is a paragraph, as in the colour check's preview, so a sample that fails on purpose is not among the page's headings.
   - a labelled "Fade the text" slider, described for screen readers. The label holds only the name; the value ("18% faded") is shown beside it, hidden from assistive technology, and reaches it through the slider's value text alone, so the name does not change as it moves. The thumb and filled track take `--ink` as their accent colour (3 : 1 or more on the panel in both themes, in the token audit).
   - the live ratio
   - a scale bar on a log scale with ticks at 3, 4.5, 7 and 21

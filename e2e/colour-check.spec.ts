@@ -84,6 +84,50 @@ test('each hex code field shows its format and is described by it', async ({ pag
   await expect(preview(page).getByText('Preview', { exact: true })).toBeVisible();
 });
 
+test('at 1440px the hex hint never leaves its example on a line of its own', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const hints = check(page).locator('.cf-hint');
+  await expect(hints).toHaveCount(2);
+  for (const hint of await hints.all()) {
+    await expect(hint).toHaveText('Hex code, 3 or 6 digits, such as #1A1C1C');
+    // "such as #1A1C1C" is drawn on one line: its boxes share one top.
+    const lines = await hint.evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let started = false;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const at = n.textContent!.indexOf('such as');
+        if (!started && at >= 0) {
+          range.setStart(n, at);
+          started = true;
+        }
+        if (started) range.setEnd(n, n.textContent!.length);
+      }
+      const tops = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => r.top);
+      return new Set(tops.map((t) => Math.round(t))).size;
+    });
+    expect(lines).toBe(1);
+  }
+});
+
+test('at 1440px each colour picker fills its frame', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  for (const name of ['Text colour picker', 'Background picker']) {
+    const gaps = await check(page)
+      .getByLabel(name)
+      .evaluate((el) => {
+        const frame = el.closest('.cf')!;
+        const border = Number.parseFloat(getComputedStyle(frame).borderTopWidth);
+        const r = el.getBoundingClientRect();
+        const f = frame.getBoundingClientRect();
+        return [r.top - (f.top + border), f.bottom - border - r.bottom];
+      });
+    for (const gap of gaps) expect(Math.abs(gap)).toBeLessThan(1);
+  }
+});
+
 test('the colour picker updates the check', async ({ page }) => {
   await open(page);
   await check(page).getByLabel('Text colour picker').fill('#ffffff');
@@ -116,7 +160,9 @@ test('a failing pair offers the nearest passing colour, and the button applies i
   await textHex(page).fill('777777');
   await bgHex(page).fill('FFFFFF');
   await expect(score(page)).toHaveText('4.47 : 1');
-  await expect(check(page).locator('.fix')).toContainText('#767676');
+  await expect(check(page).locator('.fix')).toContainText(
+    'Closest text colour that passes for body text: #767676, 4.54 : 1',
+  );
   await check(page).getByRole('button', { name: 'Use #767676' }).click();
   await expect(textHex(page)).toHaveValue('#767676');
   await expect(score(page)).toHaveText('4.54 : 1');
@@ -219,6 +265,27 @@ test('Try it in the colour check loads the bad pair and moves focus to the text 
   await expect(textHex(page)).toHaveValue('#FFFFFF');
   await expect(bgHex(page)).toHaveValue('#F8D17D');
   await expect(textHex(page)).toBeFocused();
+});
+
+test('after Try it in the colour check, one link returns to the card it came from', async ({
+  page,
+}) => {
+  await open(page);
+  const backs = check(page).getByRole('link', { name: /^Back to/ });
+  await expect(backs).toHaveCount(0);
+  const card = page.locator('.pairs > li').filter({ hasText: 'White on yellow' });
+  const tryIt = card.getByRole('button', { name: /^Try it in the colour check/ });
+  await tryIt.click();
+  await expect(backs).toHaveCount(1);
+  await expect(backs).toHaveAccessibleName('Back to “White on yellow”');
+  await expect(backs).toBeInViewport();
+  await backs.click();
+  await expect(tryIt).toBeFocused();
+  await expect(card).toBeInViewport();
+  // Another card replaces it: still one link, now to that card.
+  await page.getByRole('button', { name: /^Try it in the colour check\s*: Red on green$/ }).click();
+  await expect(backs).toHaveCount(1);
+  await expect(backs).toHaveAccessibleName('Back to “Red on green”');
 });
 
 test('the verdict is announced politely, half a second after the last change', async ({

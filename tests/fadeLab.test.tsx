@@ -80,6 +80,11 @@ describe('the lab as the build writes it', () => {
     expect(html).toMatch(/<span[^>]*aria-hidden="true"[^>]*>18% faded<\/span>/);
   });
 
+  it('draws its sample heading as a paragraph, so a sample that fails adds no page heading', () => {
+    expect(html).toContain('Opening hours');
+    expect(html).not.toMatch(/<h[1-6]\b/);
+  });
+
   it('shows the ratio and the three results', () => {
     expect(html).toContain('11.94 : 1');
     expect(html.match(/Passes/g)).toHaveLength(3);

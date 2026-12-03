@@ -2,16 +2,16 @@ import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
 import { Filters, clearFilters } from '../components/Filters';
 import { CriteriaResults } from '../components/CriteriaResults';
-import { PairCard } from '../components/PairCard';
+import { BackToPair, PairCard, usePairTry } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
 import { Marker } from '../components/Tags';
 import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
-import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
-import { PAIRS, type ColourPair } from '../labs/colour-check/pairs';
+import { PAIRS } from '../labs/colour-check/pairs';
 import { useRoute } from '../site/RouteContext';
 import { PATHS, criterionPath } from '../site/routes';
 
@@ -265,12 +265,7 @@ function Lab() {
 function Pairs() {
   const { href } = useRoute();
   const check = useColourPair();
-  const { set } = check;
-
-  const tryPair = ({ fg, bg }: ColourPair) => {
-    set(fg, bg);
-    showCheck(CHECK_ID);
-  };
+  const { tryPair, from } = usePairTry(check, CHECK_ID);
 
   return (
     <section className="band" id="pairs" aria-labelledby="pairs-title">
@@ -295,6 +290,7 @@ function Pairs() {
           level={3}
           title="Check a colour pair"
           explain={false}
+          back={from ? <BackToPair pair={from} /> : null}
         />
       </div>
       <ul className="pairs">
