@@ -144,7 +144,7 @@ describe('the home page', () => {
       'Start here',
       'Four principles',
       'Try it: fade the text',
-      'Done well, done badly',
+      'Done badly, done well',
       'The index',
       'New in 2.2',
       'This site meets the criteria it explains.',
@@ -198,6 +198,8 @@ describe('the home page', () => {
     const taglines = findAll(section('principles'), tag('li')).map((li) => textOf(one(li, tag('p'), 'tagline')));
     expect(taglines).toHaveLength(4);
     for (const t of taglines) expect(t).toMatch(/\bpeople (who|with)\b/);
+    // Curly apostrophes, as elsewhere on the site.
+    for (const t of taglines) expect(t).not.toContain("'");
   });
 
   it('says the principle grouping is carried by colour and number', () => {

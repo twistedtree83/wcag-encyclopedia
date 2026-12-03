@@ -276,7 +276,7 @@ function Pairs() {
     <section className="band" id="pairs" aria-labelledby="pairs-title">
       <div className="bh">
         <div>
-          <h2 id="pairs-title">Done well, done badly</h2>
+          <h2 id="pairs-title">Done badly, done well</h2>
           <p>
             Contrast, how strongly text stands out from its background, is one of the failures
             audits find most often. Try your own colours in the check, or load any pair below into
