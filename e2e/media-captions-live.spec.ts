@@ -33,7 +33,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const [url, bad, good] of [
-    ['/criteria/1.2.2/', 'were going to deploy the pack age on fry day', "[Priya] We're going to deploy"],
+    ['/criteria/1.2.2/', 'were going to deploy the pack age on fry day', '[Priya] We’re going to deploy'],
     ['/criteria/1.2.4/', 'transcript will follow', '[CEO] …and the hiring freeze lifts in March.'],
   ] as const) {
     test(`${url} shows the static examples, with no input bar and no media`, async ({ page }) => {

@@ -58,7 +58,7 @@ export const BRIEFING: Clip = {
         heard: 'Priya: “That’s the test alarm. Ignore it.”',
         captions: {
           accurate: '[Priya] That’s the test alarm. Ignore it.',
-          auto: "that's the test a lamb ignore it",
+          auto: "that’s the test a lamb ignore it",
         },
       },
     },

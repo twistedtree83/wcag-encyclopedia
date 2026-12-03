@@ -211,7 +211,7 @@ export const G1_3: readonly CriterionRecord[] = [
             </ul>
           </div>
           <p className="example-note">
-            Identical on screen. Now it is announced as "heading level 3" and "list, 2 items",
+            Identical on screen. Now it is announced as “heading level 3” and “list, 2 items”,
             and it survives a stylesheet that fails to load.
           </p>
         </>
@@ -287,7 +287,7 @@ export const G1_3: readonly CriterionRecord[] = [
       'It reads the same in WCAG 2.1 and 2.2.',
     seeAlso: [
       { num: '2.4.3', reason: 'The Tab key has to move between controls in an order that keeps the meaning.' },
-      { num: '1.3.3', reason: 'Words such as "below" only work when the reading order matches the layout.' },
+      { num: '1.3.3', reason: 'Words such as “below” only work when the reading order matches the layout.' },
       { num: '1.3.1', reason: 'Order is one kind of structure; headings, lists and tables are the rest.' },
     ],
     fail: {
@@ -379,8 +379,8 @@ export const G1_3: readonly CriterionRecord[] = [
     labs: ['sensory-instruction'],
     gist: 'Instructions must not point to things only by shape, colour, size, position or sound.',
     plain:
-      'Instructions must not point to things only by how they look, where they sit or how they sound, such as "press the round button on the right" or "go on when you hear the beep". ' +
-      'Someone using a [screen reader](glossary#screen-reader), software that reads the page aloud, hears no shape or position, and on a phone "the right" may now be underneath. ' +
+      'Instructions must not point to things only by how they look, where they sit or how they sound, such as “press the round button on the right” or “go on when you hear the beep”. ' +
+      'Someone using a [screen reader](glossary#screen-reader), software that reads the page aloud, hears no shape or position, and on a phone “the right” may now be underneath. ' +
       'Name the thing as well, by its label or heading, so everyone can find it.',
     impact:
       'People who are blind and people with low vision may not be able to tell which button is the round one or which panel is on the left. ' +
@@ -392,7 +392,7 @@ export const G1_3: readonly CriterionRecord[] = [
       'It reads the same in WCAG 2.1 and 2.2.',
     seeAlso: [
       { num: '1.4.1', reason: 'Colour alone cannot carry meaning anywhere, not only in instructions.' },
-      { num: '1.3.2', reason: 'Words such as "above" depend on the reading order being right.' },
+      { num: '1.3.2', reason: 'Words such as “above” depend on the reading order being right.' },
       { num: '3.3.2', reason: 'Form instructions start with labels that say what each field wants.' },
     ],
     fail: {
@@ -409,8 +409,8 @@ export const G1_3: readonly CriterionRecord[] = [
             continue.
           </p>
           <p className="example-note">
-            Three sensory references and no name. On a narrow screen there is no "left"; to a
-            screen reader there is no "round"; in greyscale there is no "green".
+            Three sensory references and no name. On a narrow screen there is no “left”; to a
+            screen reader there is no “round”; in greyscale there is no “green”.
           </p>
         </>
       ),
@@ -428,8 +428,8 @@ export const G1_3: readonly CriterionRecord[] = [
             Fill in <b>Delivery details</b>, then press <b>Continue to payment</b>.
           </p>
           <p className="example-note">
-            Position and colour can still help — "the green Continue to payment button on the
-            left" is fine. What must not happen is position and colour being the *only* way to
+            Position and colour can still help — “the green Continue to payment button on the
+            left” is fine. What must not happen is position and colour being the *only* way to
             identify it.
           </p>
         </>
@@ -437,34 +437,34 @@ export const G1_3: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A form ends with the line "When you are done, press the green Submit button below." The button below it is green and its text reads "Submit". Does it pass 1.3.3?',
+        'A form ends with the line “When you are done, press the green Submit button below.” The button below it is green and its text reads “Submit”. Does it pass 1.3.3?',
       answer:
-        'The instruction names the button by its text, "Submit", so someone who cannot see its colour or where it sits can still find it. ' +
+        'The instruction names the button by its text, “Submit”, so someone who cannot see its colour or where it sits can still find it. ' +
         'Colour and position are allowed as extra help, as long as they are not the only way to find it.',
       verdict: 'pass',
     },
     procedure: [
       'Find every instruction on the page: form help, error messages, onboarding hints, tutorial text.',
-      'Mark each instruction that relies on how something looks, where it sits or how it sounds: "the round button", "the menu on the left", "the large box", "when you hear the beep".',
-      'For each one, check it also names the thing by text a person can find without seeing or hearing it, such as the button label "Next".',
+      'Mark each instruction that relies on how something looks, where it sits or how it sounds: “the round button”, “the menu on the left”, “the large box”, “when you hear the beep”.',
+      'For each one, check it also names the thing by text a person can find without seeing or hearing it, such as the button label “Next”.',
       'Turn on a screen reader (NVDA on Windows, VoiceOver on a Mac), follow each instruction without looking at the screen, and check you can find what it points to.',
-      'Check that words such as "above" or "below" point to content just before or after in reading order, so the reference still works in a screen reader.',
+      'Check that words such as “above” or “below” point to content just before or after in reading order, so the reference still works in a screen reader.',
     ],
     questions: [
       {
-        question: 'Can instructions say "select the round arrow"?',
+        question: 'Can instructions say “select the round arrow”?',
         answer:
-          'Only when they also give the control’s label, such as "select Next, the round arrow". Shape and position help people who can see them, but cannot be the only way to find the control.',
+          'Only when they also give the control’s label, such as “select Next, the round arrow”. Shape and position help people who can see them, but cannot be the only way to find the control.',
       },
       {
-        question: 'Can I write "see the links below"?',
+        question: 'Can I write “see the links below”?',
         answer:
-          'Yes, when the links come right after the sentence in reading order. "Below" then matches what a screen reader reaches next, so the reference does not depend on seeing the layout.',
+          'Yes, when the links come right after the sentence in reading order. “Below” then matches what a screen reader reaches next, so the reference does not depend on seeing the layout.',
       },
       {
         question: 'Does 1.3.3 cover instructions that rely on colour?',
         answer:
-          'Yes. Colour is in 1.3.3’s list, so "press the green button" on its own fails it. It also fails 1.4.1 Use of Color, which covers any information shown by colour alone, not only instructions.',
+          'Yes. Colour is in 1.3.3’s list, so “press the green button” on its own fails it. It also fails 1.4.1 Use of Color, which covers any information shown by colour alone, not only instructions.',
       },
     ],
   },
@@ -483,7 +483,7 @@ export const G1_3: readonly CriterionRecord[] = [
       'Locking is allowed only when one orientation is essential, such as a piano app that needs the width for its keys.',
     impact:
       'People with limited movement in their hands or arms often have their phone or tablet mounted in one position, such as on a powered wheelchair, and cannot turn it. ' +
-      'When a page works only the other way up, or shows "please rotate your device", they cannot use it at all. ' +
+      'When a page works only the other way up, or shows “please rotate your device”, they cannot use it at all. ' +
       'People with low vision may turn a screen sideways so that larger text fits on each line, and a page locked upright takes that away.',
     history:
       '[WCAG](glossary#wcag) 2.1 (2018) added 1.3.4 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level), one of its additions for disabled people who use phones and tablets. ' +
@@ -549,7 +549,7 @@ export const G1_3: readonly CriterionRecord[] = [
     ],
     questions: [
       {
-        question: 'Does a "please rotate your device" message fail 1.3.4?',
+        question: 'Does a “please rotate your device” message fail 1.3.4?',
         answer:
           'Yes. W3C lists it as a failure. A person whose tablet is fixed to a wheelchair may not be able to rotate it.',
       },
@@ -655,7 +655,7 @@ export const G1_3: readonly CriterionRecord[] = [
       question:
         'A checkout’s email field has autocomplete="e-mail". When you test it, your browser still fills in your email address. Does it pass 1.3.5?',
       answer:
-        'The value on W3C’s list is "email", with no hyphen, so the code does not state what the field is for. ' +
+        'The value on W3C’s list is “email”, with no hyphen, so the code does not state what the field is for. ' +
         'Browsers often guess from the field’s name, which is why it filled in, but other tools rely on the attribute. ' +
         'Change it to autocomplete="email".',
       verdict: 'fail',

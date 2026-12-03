@@ -232,7 +232,7 @@ export const G1_2: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A podcast player has a link right beside it, "Read the transcript", which opens a page with every word of the episode, each line headed by the speaker’s name and with the laughter noted. Does it pass 1.2.1?',
+        'A podcast player has a link right beside it, “Read the transcript”, which opens a page with every word of the episode, each line headed by the speaker’s name and with the laughter noted. Does it pass 1.2.1?',
       answer:
         'The transcript does not have to sit on the same page; a link next to the player is easy to find. ' +
         'It gives every word, says who says it and notes the sounds that matter, so someone who cannot hear the episode gets all of it.',
@@ -243,7 +243,7 @@ export const G1_2: readonly CriterionRecord[] = [
       'For each audio-only file, find its transcript. It should be on the same page, or linked from right beside the player.',
       'Play the audio while you read the transcript. Check it holds everything that is said, names who says it, and notes sounds that matter, such as laughter or a door slamming.',
       'For each video-only file, find either a text description or an audio track. Watch the video and check the alternative tells you everything the picture shows that you need: who is there, what they do, and any text on screen.',
-      'If a file has no alternative because it is itself an alternative to text on the page, check it is labelled as one, for example "Video version of the steps above".',
+      'If a file has no alternative because it is itself an alternative to text on the page, check it is labelled as one, for example “Video version of the steps above”.',
     ],
     questions: [
       {
@@ -305,7 +305,7 @@ export const G1_2: readonly CriterionRecord[] = [
       live: { Example: CaptionedBriefing, keys: PLAYER_KEYS, instruments: ['mock-player'] },
       render: () => (
         <>
-          <Player badge="video" caption="[Priya] We're going to deploy the package on Friday." />
+          <Player badge="video" caption="[Priya] We’re going to deploy the package on Friday." />
           <p className="example-note">
             Punctuated, attributed, and reviewed. Non-speech sound that carries meaning —
             <span className="alt-code"> [alarm]</span>,{' '}
@@ -380,9 +380,9 @@ export const G1_2: readonly CriterionRecord[] = [
       live: { Example: DemoCaptionsOnly, keys: PLAYER_KEYS, instruments: ['mock-player'] },
       render: () => (
         <>
-          <Player badge="video" caption="[Sam] Then you just do this, and it's ready." />
+          <Player badge="video" caption="[Sam] Then you just do this, and it’s ready." />
           <p className="example-note">
-            "This" is a gesture. A blind viewer hears a complete sentence and learns nothing,
+            “This” is a gesture. A blind viewer hears a complete sentence and learns nothing,
             and the captions faithfully reproduce the same gap.
           </p>
         </>
@@ -393,16 +393,16 @@ export const G1_2: readonly CriterionRecord[] = [
       live: { Example: DemoDescribedTranscript, keys: PLAYER_KEYS, instruments: ['mock-player'] },
       render: () => (
         <>
-          <Player badge="video" caption="[Sam] Then you fold the corner under, and it's ready." />
+          <Player badge="video" caption="[Sam] Then you fold the corner under, and it’s ready." />
           <p className="transcript">
             <strong>Described transcript</strong>
             <span>
               <b>Sam</b> folds the near corner of the fabric under the seam allowance and
-              presses it flat with a thumb. "Then you fold the corner under, and it's ready."
+              presses it flat with a thumb. “Then you fold the corner under, and it’s ready.”
             </span>
           </p>
           <p className="example-note">
-            Two fixes, either of which works: the script stopped saying "this", and the
+            Two fixes, either of which works: the script stopped saying “this”, and the
             described transcript carries what the camera showed.
           </p>
         </>
@@ -410,7 +410,7 @@ export const G1_2: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A cooking video shows the chef chopping and stirring without saying what she is doing. Beneath it, a text version gives everything she says, in order, and describes each action, such as "She dices the onion into small cubes." Does it pass 1.2.3?',
+        'A cooking video shows the chef chopping and stirring without saying what she is doing. Beneath it, a text version gives everything she says, in order, and describes each action, such as “She dices the onion into small cubes.” Does it pass 1.2.3?',
       answer:
         '1.2.3 accepts a text version in place of audio description, as long as it gives the dialogue and the action together, in order. ' +
         'It would not be enough for the stricter 1.2.5, which asks for narration.',
@@ -465,7 +465,7 @@ export const G1_2: readonly CriterionRecord[] = [
       { num: '1.2.5', reason: 'Captions serve people who cannot hear; blind viewers need the picture described.' },
     ],
     fail: {
-      caption: 'Captions promised for "later today".',
+      caption: 'Captions promised for “later today”.',
       live: { Example: UncaptionedStream, keys: PLAYER_KEYS, instruments: ['mock-player'] },
       render: () => (
         <>
@@ -589,7 +589,7 @@ export const G1_2: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A video tour of a flat plays only music while the camera moves from room to room. A link beside the player, "Watch with audio description", opens a second version in which a narrator says what each room holds. Does it pass 1.2.5?',
+        'A video tour of a flat plays only music while the camera moves from room to room. A link beside the player, “Watch with audio description”, opens a second version in which a narrator says what each room holds. Does it pass 1.2.5?',
       answer:
         'A separate version of the video with audio description counts, as long as people can find it next to the original. ' +
         'The narration says what the camera shows, so someone who cannot see the picture still gets the tour.',

@@ -240,7 +240,94 @@ export const RULES: readonly Rule[] = [
         .filter((m) => [m[1]!, m[2]!, m[3]!].every(adjective))
         .map((m) => m[0]),
   },
+  {
+    id: 'straight-quote',
+    name: 'straight apostrophes and quotation marks',
+    reason:
+      'The site sets copy with curly marks (’ and “ ”). A straight one is a typewriter mark that reads as code or as unfinished text. Markup written out in prose, such as lang="en", keeps its straight quotes.',
+    example: 'A link reading "Read more" says nothing about the browser\'s next page.',
+    find: straightQuotes,
+  },
 ];
+
+/**
+ * Markup written out in prose, outside a code span: a tag (`<html lang="en">`) or an attribute
+ * with its value (`alt=""`). Its quotes are code, so they stay straight.
+ */
+const MARKUP_IN_PROSE = /<\/?[a-z][^<>]*>|\b[a-z][\w-]*="[^"]*"/gi;
+
+/** The words in plain text that hold a straight apostrophe or quotation mark, markup left out. */
+export function straightQuotes(text: string): string[] {
+  return [...text.replace(MARKUP_IN_PROSE, ' ').matchAll(/"[^"\n]*"|\S*['"]\S*/g)].map((m) => m[0]);
+}
+
+/** Elements whose content is code, not copy. */
+const CODE_ELEMENTS = new Set(['script', 'style', 'code', 'pre', 'template']);
+/** Attributes whose value a person reads, or hears from a screen reader. */
+const READ_ATTRIBUTES = [
+  'alt',
+  'aria-label',
+  'aria-description',
+  'aria-roledescription',
+  'aria-valuetext',
+  'title',
+  'placeholder',
+];
+/** Meta tags whose content shows as copy: in search results and on share cards. */
+const READ_META = /\b(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:[\w:]+)"/;
+
+const decode = (html: string) =>
+  html
+    .replace(/&#x27;|&#39;|&apos;/g, "'")
+    .replace(/&quot;|&#x22;|&#34;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+
+const attribute = (attrs: string, name: string) =>
+  new RegExp(`\\s${name}="([^"]*)"`).exec(attrs)?.[1];
+
+/**
+ * The copy of a built page, as a person reads it: its text (the title included) and the
+ * attributes and meta tags read out or shown, each labelled with where it came from. Code,
+ * scripts, styles (JSON-LD among them) and addresses are left out.
+ */
+export function visibleCopy(html: string): string[] {
+  const copy: string[] = [];
+  let skipping: string | undefined;
+  let depth = 0;
+  for (const [, close, tag, attrs = '', text] of html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)/g)) {
+    if (text !== undefined) {
+      if (!skipping && text.trim()) copy.push(`text: ${decode(text).replace(/\s+/g, ' ').trim()}`);
+      continue;
+    }
+    const name = tag!.toLowerCase();
+    if (skipping) {
+      if (name === skipping) depth += close ? -1 : attrs.trim().endsWith('/') ? 0 : 1;
+      if (!depth) skipping = undefined;
+      continue;
+    }
+    if (close) continue;
+    for (const a of READ_ATTRIBUTES) {
+      const value = attribute(attrs, a);
+      if (value?.trim()) copy.push(`${a}: ${decode(value)}`);
+    }
+    if (name === 'meta' && READ_META.test(attrs))
+      copy.push(`meta: ${decode(attribute(attrs, 'content') ?? '')}`);
+    if (CODE_ELEMENTS.has(name)) [skipping, depth] = [name, 1];
+  }
+  return copy;
+}
+
+/** The copy on a built page that holds a straight apostrophe or quotation mark. */
+export function straightQuoteProblems(html: string): string[] {
+  return visibleCopy(html).filter(
+    (line) => straightQuotes(line.slice(line.indexOf(': ') + 2)).length,
+  );
+}
 
 /** The problems in a piece of prose, each paragraph (split on a blank line) checked on its own. */
 export function proseProblems(text: string): Problem[] {

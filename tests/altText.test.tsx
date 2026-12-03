@@ -86,7 +86,7 @@ describe('presets and the markup readout', () => {
 describe('what the live region says', () => {
   it('reads the log, then why it passes or fails', () => {
     expect(altSaid(ALT_START, logOf(ALT_START))).toBe(
-      'Screen reader says: image. No alt attribute, so the photo is only "image".',
+      'Screen reader says: image. No alt attribute, so the photo is only “image”.',
     );
     expect(altSaid(photo(''), logOf(photo('')))).toBe(
       'Screen reader says nothing: the image is skipped. Marked decorative, so what the photo shows is lost.',

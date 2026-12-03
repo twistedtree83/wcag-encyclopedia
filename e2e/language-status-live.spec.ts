@@ -32,7 +32,7 @@ test.describe('without JavaScript', () => {
   for (const [url, bad, good] of [
     ['/criteria/3.1.1/', '<html>', '<html lang="en">'],
     ['/criteria/3.1.2/', 'Défense d’afficher', 'Défense d’afficher'],
-    ['/criteria/4.1.3/', '— nothing —', '"Added. 4 items in basket."'],
+    ['/criteria/4.1.3/', '— nothing —', '“Added. 4 items in basket.”'],
   ] as const) {
     test(`${url} shows the static examples, with no input bar`, async ({ page }) => {
       await page.goto(url);

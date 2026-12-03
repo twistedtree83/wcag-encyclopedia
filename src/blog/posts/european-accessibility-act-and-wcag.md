@@ -2,6 +2,7 @@
 title: The European Accessibility Act and WCAG
 description: What the European Accessibility Act asks of websites and apps, the dates that apply, and how EN 301 549 ties it to WCAG Level AA.
 published: 2026-11-28
+updated: 2026-12-03
 criteria: [2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8]
 ---
 
@@ -37,13 +38,13 @@ after that date. It also covers how calls to the European emergency number, 112,
 ## What it asks of a website or app
 
 Annex I sets the requirements. For services, Section III point (c) asks that websites, the
-online applications that go with them, and mobile apps be made accessible "in a consistent and
-adequate way", and names the four principles that WCAG is built on, from principle 1,
+online applications that go with them, and mobile apps be made accessible “in a consistent and
+adequate way”, and names the four principles that WCAG is built on, from principle 1,
 Perceivable, to principle 4, Robust.
 
 Recital 47 of the Directive says where those four principles come from: Directive (EU)
 2016/2102, the Web Accessibility Directive, which covers the websites and apps of public sector
-bodies. Recital 46 asks that the two directives' requirements be aligned. The Act itself stops
+bodies. Recital 46 asks that the two directives’ requirements be aligned. The Act itself stops
 there. It names no WCAG version, no level and no criterion.
 
 The same annex asks for more than a website. A service must also explain how it works, and how
@@ -56,35 +57,35 @@ form that disabled people can use.
 ## How a standard turns that into WCAG
 
 Article 15 is the link. A product or service that meets a harmonised standard, once that
-standard's reference is published in the Official Journal, is presumed to meet the requirements
-the standard covers. Using the standard is optional: Annex V says a service provider "may
-apply" it, in full or in part. It is still the route the Directive builds in, because it carries
+standard’s reference is published in the Official Journal, is presumed to meet the requirements
+the standard covers. Using the standard is optional: Annex V says a service provider “may
+apply” it, in full or in part. It is still the route the Directive builds in, because it carries
 the presumption. If no standard is cited, Article 15 lets the Commission set technical
 specifications itself by implementing act.
 
-The standard written for this is EN 301 549, "Accessibility requirements for ICT products and
-services", published jointly by ETSI, CEN and CENELEC. Its clause 9 covers web pages. Each
+The standard written for this is EN 301 549, “Accessibility requirements for ICT products and
+services”, published jointly by ETSI, CEN and CENELEC. Its clause 9 covers web pages. Each
 requirement in clauses 9.1 to 9.4 points at one WCAG success criterion, and clause 9.6 repeats
-WCAG's own conformance requirements. Clause 10 does the same for documents that are not web
+WCAG’s own conformance requirements. Clause 10 does the same for documents that are not web
 pages, such as PDF files, and clause 11 for software that is not a web page, which is where a
 native mobile app falls.
 
 ### Which version applies
 
 Version 4.1.1 of EN 301 549, dated September 2026, is the first written for the Act. Its
-foreword says it was prepared under the Commission's standardisation request C(2022) 6456 to
+foreword says it was prepared under the Commission’s standardisation request C(2022) 6456 to
 support Directive (EU) 2019/882, and its Annex ZB maps each requirement of the Act to the clauses
 that meet it. Its clause 9.0 says that conforming with clauses 9.1 to 9.4 and 9.6 is the same as
 conforming with WCAG 2.2 at Level AA. The standard was adopted on 24 August 2026.
 
-Adoption is not citation. AccessibleEU, the Commission's accessibility resource centre,
+Adoption is not citation. AccessibleEU, the Commission’s accessibility resource centre,
 reported in September 2026 that version 4.1.1 is not yet the legal reference, and that until the
 Commission cites it in the Official Journal, version 3.2.1 from 2021, based on WCAG 2.1 Level
 AA, remains the current reference. It also said there is no immediate legal duty to meet the new
 version. Version 3.2.1 was written for the Web Accessibility Directive, not for the Act.
 
-So, on AccessibleEU's reading in September 2026, the answer to "which WCAG level does the Act
-need" is Level AA: of WCAG 2.1 for the current reference, and of WCAG 2.2 once version 4.1.1 is
+So, on AccessibleEU’s reading in September 2026, the answer to “which WCAG level does the Act
+need” is Level AA: of WCAG 2.1 for the current reference, and of WCAG 2.2 once version 4.1.1 is
 cited. Check the Official Journal for the citation before you rely on either.
 
 ## What WCAG 2.2 adds to the target
@@ -120,7 +121,7 @@ cannot see where they are.
 ::example{num="2.4.11"}
 
 The fix is to keep focused content clear of the header, for example with `scroll-padding-top`
-set to the header's height, so the browser scrolls a focused field into the visible part of the
+set to the header’s height, so the browser scrolls a focused field into the visible part of the
 window.
 
 ### Targets of 24 by 24 pixels
@@ -136,10 +137,10 @@ passes. Close the gap to 7 pixels and the circles overlap: the row fails. Make e
 ## Beyond WCAG
 
 Meeting WCAG 2.2 Level AA covers clauses 9.1 to 9.4 and 9.6 of the standard, not all of it.
-Version 4.1.1 adds clause 9.7, which says a web page must not block a browser's modes that show
-it according to the user's preference settings, unless that is essential to the page. The
+Version 4.1.1 adds clause 9.7, which says a web page must not block a browser’s modes that show
+it according to the user’s preference settings, unless that is essential to the page. The
 standard also covers documents, native software, product information and support services,
-none of which WCAG addresses. A bank's website can meet WCAG and still fall short of the Act if
+none of which WCAG addresses. A bank’s website can meet WCAG and still fall short of the Act if
 its app, its statements or its help desk do not meet the requirements.
 
 ## Exceptions and transitional periods
@@ -173,7 +174,7 @@ content. Unless it has assessed and documented a disproportionate burden, it pla
 
 1. Check whether your product or service is on the list in Article 2, and which countries you
    provide it in.
-2. Read each country's transposing law and find its enforcement authority.
+2. Read each country’s transposing law and find its enforcement authority.
 3. Test your site against WCAG 2.2 Level AA. The six criteria above are the ones a WCAG 2.1 audit
    will have missed.
 4. Write the information Annex V asks for, and put it in your terms and conditions or an
@@ -187,4 +188,4 @@ content. Unless it has assessed and documented a disproportionate burden, it pla
 - [Services, goods and their digital accessibility](https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/accessibility/index_en.htm), Your Europe, European Union
 - [The European accessibility standard EN 301 549 has been updated](https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en), AccessibleEU, European Commission
 - [EN 301 549 V4.1.1 (2026-09), Accessibility requirements for ICT products and services](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf), ETSI, CEN and CENELEC
-- [What's New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), W3C
+- [What’s New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), W3C

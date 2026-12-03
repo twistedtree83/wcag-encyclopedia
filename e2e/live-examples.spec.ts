@@ -29,8 +29,8 @@ test.describe('without JavaScript', () => {
   test('the 4.1.2 stages are the static examples, with no input bar', async ({ page }) => {
     await page.goto(URL);
     await expect(broken(page)).toContainText('announced as');
-    await expect(broken(page)).toContainText('"" — group');
-    await expect(fixed(page)).toContainText('"Email notifications, switch, on"');
+    await expect(broken(page)).toContainText('“” — group');
+    await expect(fixed(page)).toContainText('“Email notifications, switch, on”');
     await expect(page.locator('.inbar')).toHaveCount(0);
   });
 });

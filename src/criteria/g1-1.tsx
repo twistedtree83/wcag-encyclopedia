@@ -61,7 +61,7 @@ export const G1_1: readonly CriterionRecord[] = [
       'An image that is only decoration gets an empty alt, so it is skipped.',
     impact:
       'People who cannot see an image use a [screen reader](glossary#screen-reader), software that reads the page aloud or shows it on a braille display, and it can pass on an image only as the words you give it. ' +
-      'Without those words they hear "image" or a file name, and miss what the photo shows, what the chart found or what an icon button does. ' +
+      'Without those words they hear “image” or a file name, and miss what the photo shows, what the chart found or what an icon button does. ' +
       'People who are deaf or hard of hearing read a text alternative in place of audio, and people who are deaf-blind read it in braille.',
     history:
       'The first [Web Content Accessibility Guidelines](glossary#wcag), WCAG 1.0, asked for a text equivalent for every image, sound and other non-text element in May 1999. ' +
@@ -81,7 +81,7 @@ export const G1_1: readonly CriterionRecord[] = [
             <li>
               <Thumb label="photo" />
               <code className="alt-code">alt="image"</code>
-              <span className="example-note">A product photo, described as "image".</span>
+              <span className="example-note">A product photo, described as “image”.</span>
             </li>
             <li>
               <Thumb label="chart" />
@@ -130,8 +130,8 @@ export const G1_1: readonly CriterionRecord[] = [
             </li>
           </ul>
           <p className="example-note">
-            The same three images. What changed is that each description now answers "why is
-            this here", which is a different question from "what is in it".
+            The same three images. What changed is that each description now answers “why is
+            this here”, which is a different question from “what is in it”.
           </p>
         </>
       ),
@@ -154,7 +154,7 @@ export const G1_1: readonly CriterionRecord[] = [
         'A search button shows only a magnifying glass, an image with alt="magnifying glass". Does it pass 1.1.1?',
       answer:
         'The alt says what the icon looks like, but a screen reader user needs to know what the button does. ' +
-        'They hear "magnifying glass, button" and have to guess. Change the alt to "Search".',
+        'They hear “magnifying glass, button” and have to guess. Change the alt to “Search”.',
       verdict: 'fail',
     },
     procedure: [
@@ -174,7 +174,7 @@ export const G1_1: readonly CriterionRecord[] = [
       {
         question: 'Does an icon button pass 1.1.1 if the icon is clear?',
         answer:
-          'No. The button needs a text name that says what it does, such as "Search" for a magnifying glass: alt on an image button, or aria-label on a button that holds an SVG.',
+          'No. The button needs a text name that says what it does, such as “Search” for a magnifying glass: alt on an image button, or aria-label on a button that holds an SVG.',
       },
       {
         question: 'Is a short alt enough for a chart?',

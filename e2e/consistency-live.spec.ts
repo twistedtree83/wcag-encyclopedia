@@ -43,7 +43,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const [url, text] of [
-    ['/criteria/3.2.4/', 'Mini basket — "Proceed"'],
+    ['/criteria/3.2.4/', 'Mini basket — “Proceed”'],
     ['/criteria/3.2.6/', 'Account — buried under a settings menu'],
   ] as const) {
     test(`${url} shows the static examples, with no input bar`, async ({ page }) => {

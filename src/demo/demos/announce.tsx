@@ -20,17 +20,17 @@ export const nameTimeline: Timeline<AnnounceState> = {
     { t: 0, state: { labelled: false, said: null }, caption: 'A toolbar of icon-only buttons.' },
     {
       t: 3,
-      state: { labelled: false, said: '"button"' },
-      caption: 'Focus lands on the first. The screen reader says "button" — and nothing else.',
+      state: { labelled: false, said: '“button”' },
+      caption: 'Focus lands on the first. The screen reader says “button” — and nothing else.',
     },
     {
       t: 6,
-      state: { labelled: false, said: '"button"' },
-      caption: 'The next one announces identically. All three are "button".',
+      state: { labelled: false, said: '“button”' },
+      caption: 'The next one announces identically. All three are “button”.',
     },
     {
       t: 9,
-      state: { labelled: false, said: '"graphic"' },
+      state: { labelled: false, said: '“graphic”' },
       caption: 'The third reads the SVG filename. The reader cannot tell which one deletes.',
     },
     {
@@ -40,12 +40,12 @@ export const nameTimeline: Timeline<AnnounceState> = {
     },
     {
       t: 13.5,
-      state: { labelled: true, said: '"Save draft, button"' },
+      state: { labelled: true, said: '“Save draft, button”' },
       caption: 'Name and role, both announced.',
     },
     {
       t: 16,
-      state: { labelled: true, said: '"Delete post, button"' },
+      state: { labelled: true, said: '“Delete post, button”' },
       caption: 'The destructive one is identifiable before it is pressed.',
     },
   ],
@@ -87,28 +87,28 @@ export type ErrorState = { readonly stage: 'form' | 'generic' | 'inline'; readon
 
 export const errorTimeline: Timeline<ErrorState> = {
   id: 'errors-3-3-1',
-  title: 'Generic "invalid input" versus inline, named, linked errors',
+  title: 'Generic “invalid input” versus inline, named, linked errors',
   duration: 16,
   keyframes: [
     { t: 0, state: { stage: 'form', said: null }, caption: 'A short form, filled in and submitted.' },
     {
       t: 3,
-      state: { stage: 'generic', said: '"Invalid input"' },
+      state: { stage: 'generic', said: '“Invalid input”' },
       caption: 'Rejected. A red banner, and every field outlined in red.',
     },
     {
       t: 6,
-      state: { stage: 'generic', said: '"Email, edit text"' },
+      state: { stage: 'generic', said: '“Email, edit text”' },
       caption: 'Tabbing back through, the fields announce nothing about being wrong.',
     },
     {
       t: 9,
-      state: { stage: 'inline', said: '"1 problem. Email — enter an address that includes a domain."' },
+      state: { stage: 'inline', said: '“1 problem. Email — enter an address that includes a domain.”' },
       caption: 'The same rejection, with a summary that names the field and links to it.',
     },
     {
       t: 13,
-      state: { stage: 'inline', said: '"Email, invalid entry, enter an address that includes a domain"' },
+      state: { stage: 'inline', said: '“Email, invalid entry, enter an address that includes a domain”' },
       caption: 'And at the field itself, the message is part of what the control announces.',
     },
   ],
@@ -169,7 +169,7 @@ export const liveTimeline: Timeline<LiveState> = {
     },
     {
       t: 6.5,
-      state: { count: 5, live: true, said: '"Added. 5 items in basket."' },
+      state: { count: 5, live: true, said: '“Added. 5 items in basket.”' },
       caption: 'Add is pressed. The change is spoken without focus moving.',
     },
     {

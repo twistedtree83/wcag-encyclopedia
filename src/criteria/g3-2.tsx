@@ -361,7 +361,7 @@ export const G3_2: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A product list has a "Sort by" select. Choosing an option loads the page again in the new order, and nothing before the select says it will. Does it pass 3.2.2?',
+        'A product list has a “Sort by” select. Choosing an option loads the page again in the new order, and nothing before the select says it will. Does it pass 3.2.2?',
       answer:
         'Loading a page is a change of context, and choosing an option sets it off without warning. ' +
         'With a mouse it can feel natural, but on Windows a keyboard user arrowing through the closed select reloads the page on the first option they pass. ' +
@@ -372,7 +372,7 @@ export const G3_2: readonly CriterionRecord[] = [
       'List every form control that changes a setting: select menus, radio buttons, checkboxes, switches and text fields.',
       'Change each one with the keyboard: the arrow keys in a select menu or a radio group, Space on a checkbox, typing in a text field.',
       'After each change, watch for a change of context: a form that submits, another page that loads, a new window that opens, or focus that jumps to another field.',
-      'For each change of context you find, look before the control for text that warns about it, such as "Choosing a country reloads the page". A warning that appears only after the change does not count.',
+      'For each change of context you find, look before the control for text that warns about it, such as “Choosing a country reloads the page”. A warning that appears only after the change does not count.',
       'Change a value in each form without activating its submit button. Check that the form is not sent, unless text before the control says it will be.',
     ],
     questions: [
@@ -518,12 +518,12 @@ export const G3_2: readonly CriterionRecord[] = [
       render: () => (
         <>
           <div className="navcompare">
-            <span className="navcompare__row">Basket page — "Checkout"</span>
-            <span className="navcompare__row">Product page — "Buy now"</span>
-            <span className="navcompare__row">Mini basket — "Proceed"</span>
+            <span className="navcompare__row">Basket page — “Checkout”</span>
+            <span className="navcompare__row">Product page — “Buy now”</span>
+            <span className="navcompare__row">Mini basket — “Proceed”</span>
           </div>
           <p className="example-note">
-            A screen reader user cannot tell whether "Proceed" is the same as "Checkout" or a
+            A screen reader user cannot tell whether “Proceed” is the same as “Checkout” or a
             different, riskier thing. Voice-control users have to memorise all three.
           </p>
         </>
@@ -535,9 +535,9 @@ export const G3_2: readonly CriterionRecord[] = [
       render: () => (
         <>
           <div className="navcompare">
-            <span className="navcompare__row">Basket page — "Checkout"</span>
-            <span className="navcompare__row">Product page — "Checkout"</span>
-            <span className="navcompare__row">Mini basket — "Checkout"</span>
+            <span className="navcompare__row">Basket page — “Checkout”</span>
+            <span className="navcompare__row">Product page — “Checkout”</span>
+            <span className="navcompare__row">Mini basket — “Checkout”</span>
           </div>
           <p className="example-note">
             Same for icons: one glyph per function, and never the same glyph for two different
@@ -548,11 +548,11 @@ export const G3_2: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'On product pages, a button reads "Save for later" and adds the item to your saved list. In the basket, a button that adds the item to the same list reads "Add to wishlist". Does it pass 3.2.4?',
+        'On product pages, a button reads “Save for later” and adds the item to your saved list. In the basket, a button that adds the item to the same list reads “Add to wishlist”. Does it pass 3.2.4?',
       answer:
         'Both buttons give the same result, so they are one function with two names. ' +
         'A screen reader user hears two different controls and has to try both to learn that they match. ' +
-        'Use one name, such as "Save for later", on every page.',
+        'Use one name, such as “Save for later”, on every page.',
       verdict: 'fail',
     },
     procedure: [
@@ -566,7 +566,7 @@ export const G3_2: readonly CriterionRecord[] = [
       {
         question: 'Do the labels have to be identical for 3.2.4?',
         answer:
-          'No. They have to be consistent. A link that reads "Go to page 4" on one page and "Go to page 5" on the next is the same function named the same way.',
+          'No. They have to be consistent. A link that reads “Go to page 4” on one page and “Go to page 5” on the next is the same function named the same way.',
       },
       {
         question: 'Does 3.2.4 apply to icons?',
@@ -629,9 +629,9 @@ export const G3_2: readonly CriterionRecord[] = [
       render: () => (
         <>
           <div className="navcompare">
-            <span className="navcompare__row">Home — "Help" last in the header</span>
-            <span className="navcompare__row">Checkout — "Help" last in the header</span>
-            <span className="navcompare__row">Account — "Help" last in the header</span>
+            <span className="navcompare__row">Home — “Help” last in the header</span>
+            <span className="navcompare__row">Checkout — “Help” last in the header</span>
+            <span className="navcompare__row">Account — “Help” last in the header</span>
           </div>
           <p className="example-note">
             The criterion does not require help on every page — only that where it exists, it
