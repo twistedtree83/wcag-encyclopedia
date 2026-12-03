@@ -504,7 +504,7 @@ Written for the newcomer (ADR 0008): the first screen explains, and nothing on i
 
 1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a two-sentence lede that says what web accessibility is and what the site does, and buttons to Start here and All criteria. No colour check.
 2. What is WCAG?: an intro with the WHO figure (about one in six people worldwide) linked to its fact sheet and what WCAG is, then four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
-3. Start here: the learning path's six criteria in path order, each with a line on what it teaches. The step number has a fixed width (3em, tabular figures), so the titles beside it share a left edge.
+3. Start here: the learning path's six criteria in path order, each with a line on what it teaches. The step number has a fixed width (3em, tabular figures), so the titles beside it share a left edge. Under the line, in `--small` 600 `--ink-2` tabular figures, the step's reading time ("4 min"; screen readers hear "About 4 minutes to read."), worked out at build time from the words of the criterion's record (`readingMinutes`, 200 words a minute, rounded up). Beside it, once this browser has opened that step's page, "✓ Read" in 700 `--ink` (heard as "You have read this step."): a tick and a word, never colour alone. The list of steps read lives in localStorage only (`src/site/pathProgress.ts`), so the server writes every card unread and the mark lands after hydration in a slot of fixed height, so no card moves.
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
 6. Done badly, done well, with the colour check above the pairs it loads

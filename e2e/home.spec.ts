@@ -73,6 +73,87 @@ test('Start here takes the reader to the learning path, six steps in order', asy
   await expect(page).toHaveURL(/\/criteria\/1\.1\.1\/$/);
 });
 
+test.describe('step cards: reading time and read mark (#157)', () => {
+  const cards = (page: Page) => page.locator('#start .path > li > a');
+  const boxes = (page: Page) =>
+    cards(page).evaluateAll((as) =>
+      as.map((a) => {
+        const r = a.getBoundingClientRect();
+        const h3 = a.querySelector('h3')!.getBoundingClientRect();
+        return [r.width, r.height, h3.left - r.left];
+      }),
+    );
+
+  test('each card keeps its reading time through hydration and starts unread', async ({ page }) => {
+    await open(page);
+    await expect(cards(page).locator('.time')).toHaveText([
+      /^4 min\s*About 4 minutes to read\.$/,
+      /^3 min\s*About 3 minutes to read\.$/,
+      /^4 min\s*About 4 minutes to read\.$/,
+      /^3 min\s*About 3 minutes to read\.$/,
+      /^4 min\s*About 4 minutes to read\.$/,
+      /^3 min\s*About 3 minutes to read\.$/,
+    ]);
+    await expect(cards(page).locator('.read')).toHaveText(['', '', '', '', '', '']);
+  });
+
+  for (const width of [390, 1440]) {
+    test(`at ${width}px opening a step's page marks its card "Read", without a shift or hydration error`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      const before = await boxes(page);
+
+      await open(page, '/criteria/1.4.3/');
+      const errors: string[] = [];
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      page.on('pageerror', (e) => errors.push(e.message));
+      await open(page);
+
+      await expect(cards(page).locator('.read')).toHaveText([
+        '',
+        '✓ Read You have read this step.',
+        '',
+        '',
+        '',
+        '',
+      ]);
+      await expect(cards(page).nth(1)).toHaveAccessibleName(
+        /3 minutes to read\. You have read this step\.$/,
+      );
+      expect(await boxes(page)).toEqual(before);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('a page left by Back shows the step it opened as read', async ({ page }) => {
+    await open(page);
+    await cards(page).first().click();
+    await whenReady(page);
+    await page.goBack();
+    await expect(cards(page).first().locator('.read')).toContainText('✓ Read');
+  });
+
+  test('with storage blocked, Home and the step pages still work', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new Error('SecurityError');
+        },
+      });
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/criteria/1.1.1/');
+    await open(page);
+    await expect(cards(page).locator('.read')).toHaveText(['', '', '', '', '', '']);
+    expect(errors).toEqual([]);
+  });
+});
+
 test('the colour check works below the pairs heading, not in the hero', async ({ page }) => {
   await open(page);
   await expect(page.locator('.hero .chk')).toHaveCount(0);

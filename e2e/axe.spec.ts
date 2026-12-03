@@ -128,3 +128,24 @@ for (const mode of MODES) {
     expect(overflows, 'the empty state scrolls in two directions').toBe(false);
   });
 }
+
+/**
+ * Home's step cards show "✓ Read" only in a browser that has opened the step (#157), so that
+ * state is reached by opening one, then scanned in every mode.
+ */
+for (const mode of MODES) {
+  test(`/ with a learning-path step read has no accessibility violations (${mode.name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: mode.width, height: 800 });
+    await page.emulateMedia({ colorScheme: mode.colorScheme });
+    await openSitePage(page, '/criteria/1.1.1/');
+    await openSitePage(page, '/');
+    await expect(page.locator('#start .read').first()).toContainText('Read');
+    const results = await new AxeBuilder({ page }).withTags(SITE_TAGS).include('#start').analyze();
+    expect(
+      results.violations,
+      results.violations.map((v) => `${v.id}: ${v.help}`).join('\n'),
+    ).toEqual([]);
+  });
+}

@@ -1,14 +1,27 @@
 import type { CriterionRecord } from '../criteria/types';
+import { useMarkStepRead } from '../site/pathProgress';
 import { useRoute } from '../site/RouteContext';
 import { criterionPath, PATHS } from '../site/routes';
 
 /**
  * The learning-path step on a criterion page: which step this is and a link to the next one.
  * The last step links to the all-criteria index. It reads on its own, for a reader who arrived
- * from search and has not seen Home's "Start here".
+ * from search and has not seen Home's "Start here". Once open in the browser, it marks the
+ * step read for Home's step cards (#157).
  */
-export function PathStep({ step, total, next }: { step: number; total: number; next?: CriterionRecord }) {
+export function PathStep({
+  num,
+  step,
+  total,
+  next,
+}: {
+  num: string;
+  step: number;
+  total: number;
+  next?: CriterionRecord;
+}) {
   const { href } = useRoute();
+  useMarkStepRead(num);
   return (
     <nav className="path-step surf" aria-label="Learning path">
       <p className="k">

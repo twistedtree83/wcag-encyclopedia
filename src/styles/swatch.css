@@ -1393,6 +1393,26 @@ footer.foot p {
   font-size: var(--small);
   line-height: 1.45;
 }
+/*
+ * Reading time, then the "Read" mark (#157). The mark arrives after hydration into a slot that
+ * is always there, on a row of fixed height, so nothing moves when it does.
+ */
+.path .meta {
+  display: flex;
+  grid-column: 2;
+  gap: 14px;
+  height: 1.45em;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--small);
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.path .read {
+  color: var(--ink);
+  font-weight: 700;
+}
 
 /* Done badly, done well: Home's colour check sits above the pairs it loads. */
 .home-chk {

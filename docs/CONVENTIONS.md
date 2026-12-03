@@ -53,6 +53,8 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   client entry fills with the server's HTML before `hydrateRoot`. So **adding or rewriting a
   record's impact, history, gist, test procedure, common questions, quick check or see-also
   reasons does not grow the bundle**; only the restatement, captions, examples and diffs do.
+  A figure worked out from record prose (Home's step reading times, `readingMinutes`) is the
+  same: only the server has the words, so it renders inside a `Prose` too.
   New record prose the page shows goes in a `Prose` with a key unique on the page, and its field
   in `RECORD_PROSE`; e2e/bundle.spec.ts fails if any of it reaches `dist/assets`, and
   e2e/criterion-page.spec.ts checks the learning-path pages keep it through hydration.
