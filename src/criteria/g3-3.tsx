@@ -473,7 +473,7 @@ export const G3_3: readonly CriterionRecord[] = [
             </span>
           </div>
           <p className="example-note">
-            Which field? A screen reader user hears "Invalid input" and nothing else. Someone
+            Which field? A screen reader user hears “Invalid input” and nothing else. Someone
             who cannot see the red border has to guess, field by field.
           </p>
         </>
@@ -516,7 +516,7 @@ export const G3_3: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A sign-up form is sent with Email left empty. The field gets a red border, and the text "Enter your email address" appears just below it. Does it pass 3.3.1?',
+        'A sign-up form is sent with Email left empty. The field gets a red border, and the text “Enter your email address” appears just below it. Does it pass 3.3.1?',
       answer:
         'The message is text, sits by the field it is about and says what is missing, so the red border is not doing the work alone. ' +
         'A screen reader may say nothing until you reach the message; tying it to the field with aria-describedby is worth doing, but the text alone meets 3.3.1.',
@@ -616,10 +616,10 @@ export const G3_3: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A password field has a visible label, "Password". Only after a rejected attempt does an error say it needs 12 characters. Does it pass 3.3.2?',
+        'A password field has a visible label, “Password”. Only after a rejected attempt does an error say it needs 12 characters. Does it pass 3.3.2?',
       answer:
         'The label is there, but the length the field needs appears only after the reader gets it wrong. ' +
-        'Put "At least 12 characters" next to the label, before anyone types.',
+        'Put “At least 12 characters” next to the label, before anyone types.',
       verdict: 'fail',
     },
     procedure: [
@@ -657,7 +657,7 @@ export const G3_3: readonly CriterionRecord[] = [
     gist: 'When a form knows how to put a mistake right, its error message must say how.',
     plain:
       'When a form finds a mistake and knows how it could be put right, the error message must say how. ' +
-      '"Invalid date" only names a problem, while "Enter the date as day, month, year, for example 27 3 1995" tells people what to type. ' +
+      '“Invalid date” only names a problem, while “Enter the date as day, month, year, for example 27 3 1995” tells people what to type. ' +
       'The one exception is a suggestion that would weaken security or defeat the purpose of the content, such as a hint after a wrong password or a wrong answer in a test.',
     impact:
       'People with cognitive or learning disabilities can know that a field is wrong and still not work out how to correct it, and people who are blind or have low vision may not be able to tell exactly what the form expects. ' +
@@ -700,7 +700,7 @@ export const G3_3: readonly CriterionRecord[] = [
             </span>
           </div>
           <p className="example-note">
-            Where a value is nearly right, offer it: "Did you mean SW1A 1AA?". Where suggesting
+            Where a value is nearly right, offer it: “Did you mean SW1A 1AA?”. Where suggesting
             a correction would leak information — a wrong password — the exemption applies and
             you say nothing more.
           </p>
@@ -709,15 +709,15 @@ export const G3_3: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A postcode field rejects "sw1a1aa" with "Postcode not recognised". The form accepts "SW1A 1AA", in capitals with a space. Does it pass 3.3.3?',
+        'A postcode field rejects “sw1a1aa” with “Postcode not recognised”. The form accepts “SW1A 1AA”, in capitals with a space. Does it pass 3.3.3?',
       answer:
         'The form knows the format it wants but does not say it, so the reader has to guess why a real postcode failed. ' +
-        'Say "Enter the postcode in capitals with a space, such as SW1A 1AA", or better, accept it either way.',
+        'Say “Enter the postcode in capitals with a space, such as SW1A 1AA”, or better, accept it either way.',
       verdict: 'fail',
     },
     procedure: [
       'Submit each form with an invalid value in each field, such as 31/02/2025 in a date field or an email address with no @.',
-      'Read each error message. Where the form knows what a valid value looks like, check that the message says how to fix it, such as "Enter the date as DD/MM/YYYY".',
+      'Read each error message. Where the form knows what a valid value looks like, check that the message says how to fix it, such as “Enter the date as DD/MM/YYYY”.',
       'Try a value close to one the form accepts, such as a misspelt month or a country that is not on its list. Check that the message suggests an accepted value or lists them.',
       'Turn on a [screen reader](glossary#screen-reader), software that reads the page aloud, such as NVDA on Windows or VoiceOver on a Mac, and check that you can reach each suggestion in text, not only see it.',
       'For any error that gives no suggestion, check that one would weaken security or defeat the purpose of the form, such as a wrong password or a wrong answer in a test.',
@@ -729,7 +729,7 @@ export const G3_3: readonly CriterionRecord[] = [
           'No. It asks the form to suggest a correction when it knows one. The reader decides whether to use it.',
       },
       {
-        question: 'Is "Invalid input" enough for 3.3.3?',
+        question: 'Is “Invalid input” enough for 3.3.3?',
         answer:
           'No. That message names a problem but not the fix. When the form knows the format or the values it accepts, the message has to say what they are.',
       },
@@ -804,7 +804,7 @@ export const G3_3: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'The last step of a checkout lists the items, the delivery address and the total, each with a Change link, above a "Pay £42" button. Once paid, the order cannot be cancelled. Does it pass 3.3.4?',
+        'The last step of a checkout lists the items, the delivery address and the total, each with a Change link, above a “Pay £42” button. Once paid, the order cannot be cancelled. Does it pass 3.3.4?',
       answer:
         'People can check everything and change it before the payment is final, and a review step is one of the three ways to pass. ' +
         '3.3.4 does not also ask for an undo.',
@@ -826,7 +826,7 @@ export const G3_3: readonly CriterionRecord[] = [
       {
         question: 'Is a confirmation checkbox enough for 3.3.4?',
         answer:
-          'Yes. A checkbox such as "I have checked my order" next to the submit button is one of the ways W3C lists to pass. It gives the reader a step to take before the action is final.',
+          'Yes. A checkbox such as “I have checked my order” next to the submit button is one of the ways W3C lists to pass. It gives the reader a step to take before the action is final.',
       },
       {
         question: 'Does 3.3.4 need an undo, a check and a confirmation step?',
@@ -845,7 +845,7 @@ export const G3_3: readonly CriterionRecord[] = [
     labs: ['redundant-entry'],
     plain:
       'In a process with several steps, such as a checkout, people must not be asked again for something they have already given. ' +
-      'Fill it in for them, or let them select it, such as with a "Same as delivery address" box. ' +
+      'Fill it in for them, or let them select it, such as with a “Same as delivery address” box. ' +
       'Asking again is allowed only for security, such as confirming a new password, when the earlier answer is no longer valid, or when remembering is the point, as in a memory game.',
     impact:
       'Some people with cognitive disabilities find it hard to remember what they entered a few steps earlier, and having to recall it tires them until they give up or enter it wrongly. ' +
@@ -907,7 +907,7 @@ export const G3_3: readonly CriterionRecord[] = [
     procedure: [
       'Go through each process on the site that takes more than one step, such as a checkout, a sign-up or an application form, from start to finish.',
       'Note every piece of information you enter, and look for any later step that asks for it again.',
-      'Where a later step asks again, check that the answer is already filled in, or that you can select it, such as with a "Same as delivery address" checkbox or a list of addresses you entered.',
+      'Where a later step asks again, check that the answer is already filled in, or that you can select it, such as with a “Same as delivery address” checkbox or a list of addresses you entered.',
       'Open a private window, so the browser has no saved form data, and go through the process again. Check that the site still fills in or offers the answer itself.',
       'For each repeat request left, check whether an exception applies: confirming a new password, re-entering details that are no longer valid, or a step where remembering is the point, such as a memory game.',
     ],

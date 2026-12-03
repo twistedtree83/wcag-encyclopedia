@@ -349,7 +349,7 @@ export const G2_1: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A cookie dialog keeps focus inside it: Tab and Shift+Tab cycle between its "Accept" and "Reject" buttons, and pressing Enter on either one closes it and puts focus back on the page. Escape does nothing. Does it pass 2.1.2?',
+        'A cookie dialog keeps focus inside it: Tab and Shift+Tab cycle between its “Accept” and “Reject” buttons, and pressing Enter on either one closes it and puts focus back on the page. Escape does nothing. Does it pass 2.1.2?',
       answer:
         'Holding focus inside a dialog is fine while the keyboard can still close it, and Tab and Enter, keys everyone uses, do that here. ' +
         'Escape is the usual way out, so a tester who tries it first may think they are stuck, but 2.1.2 does not require it.',
@@ -422,7 +422,7 @@ export const G2_1: readonly CriterionRecord[] = [
           </div>
           <p className="example-note">
             Bound at the document level with no way to disable them. A voice-control user
-            dictating "send this" fires several of these mid-sentence, and one of them deletes
+            dictating “send this” fires several of these mid-sentence, and one of them deletes
             something.
           </p>
         </>

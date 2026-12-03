@@ -11,7 +11,7 @@ export const PRINCIPLES: readonly Principle[] = [
     num: 1,
     name: 'Perceivable',
     tagline:
-      "Helps people who can't see or can't hear part of a page get it another way, such as words for images and captions for sound.",
+      "Helps people who can’t see or can’t hear part of a page get it another way, such as words for images and captions for sound.",
   },
   {
     num: 2,

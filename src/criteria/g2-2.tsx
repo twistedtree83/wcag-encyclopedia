@@ -238,7 +238,7 @@ export const G2_2: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A bank signs you out after 15 minutes without activity. A minute before, a dialog says "You will be signed out in 60 seconds" and offers a "Stay signed in" button, which works as often as you press it. Does it pass 2.2.1?',
+        'A bank signs you out after 15 minutes without activity. A minute before, a dialog says “You will be signed out in 60 seconds” and offers a “Stay signed in” button, which works as often as you press it. Does it pass 2.2.1?',
       answer:
         'The warning comes 60 seconds before the end, more than the 20 seconds needed, and one button press extends the time with no limit on how often. ' +
         'A limit set for security still counts, and this one meets it. ' +

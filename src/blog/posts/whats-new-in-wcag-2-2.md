@@ -1,7 +1,8 @@
 ---
-title: What's new in WCAG 2.2, and why 4.1.1 Parsing went
+title: What’s new in WCAG 2.2, and why 4.1.1 Parsing went
 description: The six new Level A and AA criteria in WCAG 2.2, what each asks of a page and how to check it, and why 4.1.1 Parsing was removed.
 published: 2026-11-28
+updated: 2026-12-03
 criteria: [2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8, 1.3.1, 4.1.2]
 ---
 
@@ -34,7 +35,7 @@ The other three are at Level AAA:
 [2.4.12 Focus Not Obscured (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html),
 [2.4.13 Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html) and
 [3.3.9 Accessible Authentication (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html).
-This site documents Level A and AA only, so those links go to W3C's own explanations.
+This site documents Level A and AA only, so those links go to W3C’s own explanations.
 
 ## Focus hidden under a sticky header: 2.4.11
 
@@ -48,7 +49,7 @@ menu, may cover the focused item as long as you can close it without moving focu
 with Escape.
 
 For sticky headers, W3C documents one fix: CSS `scroll-padding` on the scrolling element, set
-to at least the header's height. The browser then stops scrolling short of the strip the header
+to at least the header’s height. The browser then stops scrolling short of the strip the header
 covers. A cookie banner can pass by being modal, so you deal with it before you tab on, or by
 closing when it loses focus.
 
@@ -67,11 +68,11 @@ whose cards move between columns only by drag.
 
 2.5.7 does not ask you to remove dragging. It asks for a second way to reach the same result
 with single pointer actions: up and down buttons on each list row, a slider track you can click
-at any point, a "Move to" menu on each card, arrow buttons on a map. Dragging is allowed alone
+at any point, a “Move to” menu on each card, arrow buttons on a map. Dragging is allowed alone
 only where it is essential to the function, or where the browser provides the drag and the page
 has not changed it.
 
-Keyboard support does not meet it on its own. W3C's explanation of 2.5.7 says it and the
+Keyboard support does not meet it on its own. W3C’s explanation of 2.5.7 says it and the
 keyboard criteria are judged separately. Arrow keys that move a list item help someone on a
 keyboard, but someone with a tremor using a mouse still needs something to click.
 
@@ -89,7 +90,7 @@ from WCAG 2.1 at Level AAA, asks for 44 by 44.
 A smaller target still passes under any one of five exceptions:
 
 1. **Spacing.** Draw a circle 24 pixels across, centred on the small target. It passes if that
-   circle touches no other target and no other small target's circle.
+   circle touches no other target and no other small target’s circle.
 2. **Equivalent.** The same action is available from another control on the page that meets
    the size.
 3. **Inline.** The target sits in a sentence, or its height is set by the line height of the
@@ -100,12 +101,12 @@ A smaller target still passes under any one of five exceptions:
 A worked case for spacing: three 16-pixel icons with 4 pixels between them have centres 20
 pixels apart. Their circles have a radius of 12 pixels, so neighbouring circles overlap and the
 row fails. Widen each gap to 8 pixels and the centres are 24 pixels apart: the circles just
-meet without crossing, and the row passes with no icon made bigger. Padding each icon's button
+meet without crossing, and the row passes with no icon made bigger. Padding each icon’s button
 out to 24 by 24 passes too, and the drawn icon can stay at 16 pixels.
 
-To check it, inspect each small control in the browser's developer tools and read its box size.
+To check it, inspect each small control in the browser’s developer tools and read its box size.
 For any under 24 pixels in either direction, measure the distance from its centre to each
-neighbour's centre.
+neighbour’s centre.
 
 ::example{num="2.5.8"}
 
@@ -117,7 +118,7 @@ help page; and a fully automated contact mechanism, such as a chatbot. If any of
 across a set of pages, it has to come in the same order relative to the other shared content on
 each page.
 
-Order here means the order in the page's markup, not its position in pixels. A help link that is
+Order here means the order in the page’s markup, not its position in pixels. A help link that is
 last in the header on one page and in a floating bubble on the next fails. A layout that moves
 the link at a narrow window passes, because the reader caused that change by resizing or
 zooming.
@@ -136,7 +137,7 @@ step 4. You have to remember the address and type it again, which costs time wit
 memory with a cognitive disability, and the site already has the answer.
 
 3.3.7 asks for one of two fixes. Carry the value forward, filled in and editable, or offer it
-for selection, such as a "Same as delivery address" checkbox or a list of the values entered
+for selection, such as a “Same as delivery address” checkbox or a list of the values entered
 earlier. Browser autofill does not count, because the criterion asks the site to offer the
 value. Re-entry is still allowed in three cases: where it is essential (a memory game), where
 security needs it (typing a new password twice), or where the earlier value is no longer valid.
@@ -163,7 +164,7 @@ cognitive function test only if one of these holds:
 So a password field that blocks paste fails, because it forces you to retype what your password
 manager holds. A one-time code split across six one-digit boxes that will not take a pasted code
 fails for the same reason. An email link, a passkey or other WebAuthn sign-in that uses the
-device's fingerprint, face or PIN, and a labelled field that accepts paste and autofill all
+device’s fingerprint, face or PIN, and a labelled field that accepts paste and autofill all
 pass. At AAA, 3.3.9 removes the two recognition cases, so an image puzzle no longer passes.
 
 To check it, try each sign-in step with a password manager: let it fill the field, then paste
@@ -195,7 +196,7 @@ what it asks.
 An audit against 2.1 AA becomes an audit against 2.2 AA in three steps:
 
 1. Add the six checks above. They need a keyboard, a mouse, a password manager and the
-   browser's developer tools, and nothing else.
+   browser’s developer tools, and nothing else.
 2. Drop 4.1.1 from the report, unless a policy that names 2.0 or 2.1 still requires it.
 3. Keep testing 1.3.1 and 4.1.2 against the accessibility tree, which is where any harm from
    broken markup now shows.
@@ -203,7 +204,7 @@ An audit against 2.1 AA becomes an audit against 2.2 AA in three steps:
 ## Sources
 
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/), W3C
-- [What's New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), W3C
+- [What’s New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), W3C
 - [WCAG 2 FAQ](https://www.w3.org/WAI/standards-guidelines/wcag/faq/), W3C
 - [Understanding Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html), W3C
 - [Understanding Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html), W3C

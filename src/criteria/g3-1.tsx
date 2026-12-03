@@ -198,7 +198,7 @@ export const G3_1: readonly CriterionRecord[] = [
           </p>
           <p className="example-note">
             <span className="alt-code">&lt;em lang="fr"&gt;</span>. The voice switches for the
-            phrase and switches back. Words like "café" or "rendezvous" need nothing — they are
+            phrase and switches back. Words like “café” or “rendezvous” need nothing — they are
             English now.
           </p>
         </>
@@ -209,7 +209,7 @@ export const G3_1: readonly CriterionRecord[] = [
         'An English page has <html lang="en">. A German quotation sits in a blockquote with lang="en", because the template puts that on every blockquote. Does it pass 3.1.2?',
       answer:
         'The quotation has a lang attribute, but it names the wrong language, so a screen reader reads the German with English pronunciation. ' +
-        'An automated test will not catch it, because "en" is a valid code. ' +
+        'An automated test will not catch it, because “en” is a valid code. ' +
         'Set lang="de" on that blockquote.',
       verdict: 'fail',
     },

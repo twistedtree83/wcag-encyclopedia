@@ -114,7 +114,7 @@ export const G4_1: readonly CriterionRecord[] = [
               Email notifications
             </span>
             <span className="a11ytree__label">announced as</span>
-            <span className="a11ytree__out a11ytree__out--bad">"" — group</span>
+            <span className="a11ytree__out a11ytree__out--bad">“” — group</span>
           </div>
           <p className="example-note">
             Two <span className="alt-code">div</span>s and a click handler. No name, no role, no
@@ -136,7 +136,7 @@ export const G4_1: readonly CriterionRecord[] = [
               Email notifications
             </span>
             <span className="a11ytree__label">announced as</span>
-            <span className="a11ytree__out">"Email notifications, switch, on"</span>
+            <span className="a11ytree__out">“Email notifications, switch, on”</span>
           </div>
           <p className="example-note">
             A native <span className="alt-code">&lt;input type="checkbox" role="switch"&gt;</span>{' '}
@@ -164,10 +164,10 @@ export const G4_1: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A "Show filters" control is a summary element with that text, inside a details element. Pressing it opens and closes the list of filters below, and no script is involved. Does it pass 4.1.2?',
+        'A “Show filters” control is a summary element with that text, inside a details element. Pressing it opens and closes the list of filters below, and no script is involved. Does it pass 4.1.2?',
       answer:
         'The summary takes its name from its text, and the browser gives it a role and an open or closed state, and updates that state each time it changes. ' +
-        'Screen readers word it differently, such as "button, collapsed" or "disclosure triangle", but each one gives the name, the role and the state.',
+        'Screen readers word it differently, such as “button, collapsed” or “disclosure triangle”, but each one gives the name, the role and the state.',
       verdict: 'pass',
     },
     procedure: [
@@ -207,12 +207,12 @@ export const G4_1: readonly CriterionRecord[] = [
     gist:
       'A message that appears without moving focus, such as a result count, must be read out.',
     plain:
-      'When a page shows a short message, such as "3 results", "Saved" or "Added to basket", while [keyboard focus](glossary#keyboard-focus), the marker for what the next key press acts on, stays where it was, its code must mark it so that a [screen reader](glossary#screen-reader), software that reads the page aloud, says it. ' +
+      'When a page shows a short message, such as “3 results”, “Saved” or “Added to basket”, while [keyboard focus](glossary#keyboard-focus), the marker for what the next key press acts on, stays where it was, its code must mark it so that a [screen reader](glossary#screen-reader), software that reads the page aloud, says it. ' +
       'In HTML that means a container with role="status", or role="alert" for a warning that cannot wait, already on the page before the message arrives. ' +
       'Moving focus to each message instead would pull people away from what they were doing.',
     impact:
       'People who are blind or have low vision and use a screen reader hear what is at their focus, so a message that appears somewhere else on screen passes them by. ' +
-      'When "Added to basket" is not announced, they press the button, hear nothing, and cannot tell whether it worked. ' +
+      'When “Added to basket” is not announced, they press the button, hear nothing, and cannot tell whether it worked. ' +
       'A marked message also lets [assistive technology](glossary#assistive-technology) for people with cognitive disabilities delay or hold back messages that would interrupt them.',
     history:
       '[WCAG](glossary#wcag) 2.1 (2018) added 4.1.3 as a new [success criterion](glossary#success-criterion), at [Level AA](glossary#level). ' +
@@ -247,7 +247,7 @@ export const G4_1: readonly CriterionRecord[] = [
           <div className="a11ytree">
             <span className="a11ytree__ui">Basket (3) → Basket (4)</span>
             <span className="a11ytree__label">announced as</span>
-            <span className="a11ytree__out">"Added. 4 items in basket."</span>
+            <span className="a11ytree__out">“Added. 4 items in basket.”</span>
           </div>
           <p className="example-note">
             <span className="alt-code">role="status"</span> for routine updates,{' '}
@@ -273,7 +273,7 @@ export const G4_1: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'After a search, a paragraph reading "12 results" changes its text. The paragraph has role="status" and was in the page from the start, and focus stays in the search box. Does it pass 4.1.3?',
+        'After a search, a paragraph reading “12 results” changes its text. The paragraph has role="status" and was in the page from the start, and focus stays in the search box. Does it pass 4.1.3?',
       answer:
         'The message is in a status region that was there before its text changed, so a screen reader reads it without focus moving. ' +
         'It may wait until the screen reader finishes what it is saying, which is how role="status" is meant to work.',
@@ -295,7 +295,7 @@ export const G4_1: readonly CriterionRecord[] = [
       {
         question: 'Does a loading spinner need to be announced?',
         answer:
-          'Yes, when it tells people something they need to know, such as that their search is still running. Put a text alternative such as "Loading results" in a status region, so a screen reader says it without moving focus.',
+          'Yes, when it tells people something they need to know, such as that their search is still running. Put a text alternative such as “Loading results” in a status region, so a screen reader says it without moving focus.',
       },
       {
         question: 'Should status messages use aria-live="assertive"?',
