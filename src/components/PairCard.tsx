@@ -4,7 +4,10 @@ import { showCheck, type ColourPairState } from '../labs/colour-check/ColourChec
 import type { ColourPair, MistakePair } from '../labs/colour-check/pairs';
 import { FailIcon, PassIcon } from './Icons';
 
-/** The id of a pair's card, from its title: "Pale grey on white" gives `pair-pale-grey-on-white`. */
+/**
+ * The id of a pair's card, from its title: "Pale grey on white" gives
+ * `pair-pale-grey-on-white`.
+ */
 export const pairCardId = (title: string) =>
   `pair-${title
     .toLowerCase()
@@ -99,10 +102,9 @@ function Tile({ colours: { fg, bg }, well }: { colours: ColourPair; well: boolea
       )}
       <span className="tag">
         {well ? <PassIcon /> : <FailIcon />}
-        <span>
-          {well ? 'Well' : 'Badly'}
-          <span className="tag__dot">{' ·\u00a0'}</span>
-        </span>
+        <span>{well ? 'Well' : 'Badly'}</span>
+        {/* Its own flex item: the gap sets both sides, and the spaces only keep the text whole. */}
+        <span className="tag__dot">{' · '}</span>
         <span className="tag__score">{score}</span>
         <span className="sr">{`. ${fg} text on ${bg}.`}</span>
       </span>
