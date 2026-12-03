@@ -31,7 +31,7 @@ const SAMPLE = 'Opening hours';
  * words which colours it shows.
  */
 function Tile({ colours: { fg, bg }, well }: { colours: ColourPair; well: boolean }) {
-  // Non-breaking spaces keep the ratio on one line when a narrow badge wraps.
+  // The ratio stays on one line. In a narrow tile it moves under the word on every badge alike.
   const score = `${formatScore(contrastRatio(fg, bg))} : 1`;
   return (
     <div className="tile" style={{ background: bg }}>
@@ -44,7 +44,11 @@ function Tile({ colours: { fg, bg }, well }: { colours: ColourPair; well: boolea
       )}
       <span className="tag">
         {well ? <PassIcon /> : <FailIcon />}
-        {`${well ? 'Well' : 'Badly'} · ${score}`}
+        <span>
+          {well ? 'Well' : 'Badly'}
+          <span className="tag__dot">{' ·\u00a0'}</span>
+        </span>
+        <span className="tag__score">{score}</span>
         <span className="sr">{`. ${fg} text on ${bg}.`}</span>
       </span>
     </div>
