@@ -7,9 +7,8 @@ import { ROUTES } from '../src/site/routes';
 
 /**
  * A lab's verdict line names the criterion of the page it is shown on. A lab registered for
- * several criteria (the colour check is on 1.4.1, 1.4.3 and 1.4.11) judges each page's own
- * criterion, never a neighbour's: "1.4.3 passes" on the 1.4.1 page answers a question the page
- * didn't ask.
+ * several criteria (the colour check is on 1.4.3 and 1.4.11) judges each page's own criterion,
+ * never a neighbour's: "1.4.3 passes" on the 1.4.11 page answers a question the page didn't ask.
  *
  * Only the two contrast labs add a scope, and only where they judge a threshold of a criterion
  * that has one or several: every other lab's line is the short form.

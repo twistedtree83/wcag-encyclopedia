@@ -5,7 +5,7 @@ import { contrastRatio } from '../src/color/contrast';
 
 /**
  * The colour check in the built site: on its own page (wide, with quick-start pairs and the
- * "Done well, done badly" cards) and as the lab on 1.4.1, 1.4.3 and 1.4.11. The axe scan of
+ * "Done well, done badly" cards) and as the lab on 1.4.3 and 1.4.11. The axe scan of
  * these pages runs from `axe.spec.ts` through ROUTES.
  *
  * Expected ratios are measured values from the design guide, not recomputed here.
@@ -234,7 +234,7 @@ test('a ?fg= / ?bg= preload is not announced; the reader’s next change is', as
   await expect(live).toHaveText('2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.');
 });
 
-for (const num of ['1.4.1', '1.4.3', '1.4.11']) {
+for (const num of ['1.4.3', '1.4.11']) {
   test(`${num} has a working colour check under Try it yourself`, async ({ page }) => {
     await open(page, `/criteria/${num}/`);
     const lab = page.locator('.lab-slot').filter({ hasText: 'Try it: check your own colours' });
