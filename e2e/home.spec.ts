@@ -246,3 +246,129 @@ test.describe('layout, per the design guide', () => {
     expect(await overflows(page)).toBe(false);
   });
 });
+
+/**
+ * The phone's first screen (#147, review of 2 December): "Start here" is on it, the header takes
+ * two rows with the theme toggle beside the brand, and Tab walks the header in the order it is
+ * drawn. The toggle's visible words stay inside its accessible name (2.5.3).
+ */
+test.describe('the first screen on a phone', () => {
+  const toggle = (page: Page) => page.getByRole('button', { name: 'Dark theme' });
+
+  /** Where an element is drawn: its top, left and vertical middle. */
+  const place = async (page: Page, selector: string) =>
+    page.locator(selector).evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          top: Math.round(r.top),
+          left: Math.round(r.left),
+          mid: r.top + r.height / 2,
+        };
+      }),
+    );
+
+  /** The header's controls in Tab order, each with where it is drawn. */
+  const tabOrder = async (page: Page) => {
+    await page.locator('body').focus();
+    const seen: { name: string; top: number; left: number }[] = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el?.closest('header.top')) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          name: el.textContent!.trim(),
+          top: Math.round(r.top),
+          left: Math.round(r.left),
+        };
+      });
+      if (at) seen.push(at);
+      else if (seen.length) break;
+    }
+    return seen;
+  };
+
+  /** The words a sighted reader sees on the shown toggle: text in boxes wider than the 1px `.sr` clip. */
+  const visibleWords = (page: Page) =>
+    page.locator('header.top .theme-toggle:visible').evaluate((el) => {
+      const words: string[] = [];
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const parent = n.parentElement!;
+        if (parent.closest('[aria-hidden="true"]')) continue;
+        if (parent.getBoundingClientRect().width <= 1) continue;
+        words.push(n.textContent!);
+      }
+      return words.join('').trim();
+    });
+
+  test('at 390x844 "Start here" is fully inside the first screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    const box = (await page.locator('.hero .btn.p').boundingBox())!;
+    expect(box.y).toBeGreaterThan(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+  });
+
+  test('at 390px the header takes two rows, with the theme toggle on the brand row', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    const [brand] = await place(page, 'header.top .brand');
+    const [button] = await place(page, 'header.top .theme-toggle:visible');
+    const links = await place(page, 'header.top nav a');
+    expect(new Set(links.map((l) => l.top)).size, 'the nav is on one row').toBe(1);
+    // The toggle is shorter than the brand row, so compare middles.
+    expect(Math.abs(button!.mid - brand!.mid)).toBeLessThan(4);
+    expect(links[0]!.top).toBeGreaterThan(Math.max(brand!.top, button!.top));
+  });
+
+  for (const width of [390, 1440]) {
+    test(`at ${width}px Tab walks the header in the order it is drawn`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page);
+      const order = await tabOrder(page);
+      expect(order.map((c) => c.name)).toContain('About');
+      expect(order.some((c) => c.name.includes('Dark'))).toBe(true);
+      // Drawn order: row by row (tops within 12px share a row), then left to right.
+      const drawn = [...order].sort((a, b) =>
+        Math.abs(a.top - b.top) > 12 ? a.top - b.top : a.left - b.left,
+      );
+      expect(order.map((c) => c.name)).toEqual(drawn.map((c) => c.name));
+    });
+
+    test(`at ${width}px the toggle's name holds its visible words, on a 44px target`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await open(page);
+      await expect(toggle(page)).toHaveCount(1);
+      const shown = await visibleWords(page);
+      expect(shown).toContain('Dark');
+      expect('Dark theme').toContain(shown);
+      const box = (await toggle(page).boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  for (const width of [1440, 1920]) {
+    test(`at ${width}px the header stays one row, the toggle last and labelled "Dark theme"`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      expect(await visibleWords(page)).toBe('Dark theme');
+      const all = await place(
+        page,
+        'header.top .brand, header.top nav a, header.top .theme-toggle:visible',
+      );
+      const mids = all.map((p) => p.mid);
+      expect(Math.max(...mids) - Math.min(...mids)).toBeLessThan(4);
+      expect(all.at(-1)!.left).toBe(Math.max(...all.map((p) => p.left)));
+    });
+  }
+});

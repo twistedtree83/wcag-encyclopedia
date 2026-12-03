@@ -247,6 +247,10 @@ header.top nav [aria-current]:hover {
 }
 
 /* The theme toggle: a secondary button whose pressed state is drawn as well as announced. */
+/* The header holds two (Header.tsx): the wide one shows past 900px, the narrow one at or below. */
+.theme-toggle--narrow {
+  display: none;
+}
 .theme-toggle[aria-pressed='true'] {
   background: var(--chip-on-bg);
   border-color: var(--chip-on-bg);
@@ -3864,18 +3868,32 @@ footer.foot p {
   }
   header.top {
     gap: 12px;
+    padding: 16px 0;
   }
-  /* Phones: the links wrap under the logo; the toggle stays beside it. */
+  /* Phones: the narrow toggle sits beside the logo, the links on one row under them. */
+  header.top .theme-toggle--wide {
+    display: none;
+  }
+  header.top .theme-toggle--narrow {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0 14px;
+  }
   header.top nav {
-    order: 3;
     flex-basis: 100%;
     margin-left: 0;
   }
-  header.top .theme-toggle {
-    margin-left: auto;
+  header.top nav ul {
+    gap: 2px;
   }
+  /* Sized so the five links fit one row at 390px; narrower screens wrap them. */
   header.top nav a {
-    padding: 10px 12px;
+    padding: 10px 6px;
+    font-size: 16px;
+  }
+  .hero,
+  .hero .txt {
+    padding-top: 8px;
   }
   section.band {
     padding-top: calc(var(--sp) * 0.72);

@@ -287,7 +287,8 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 - Logo: three accent dots (sky, sun, rose) plus "WCAG Encyclopedia" in Figtree 700 at 20px.
 - Nav links: Home, Criteria, Colour check, Blog, About. 17px Onest 500, 10px × 16px padding, 44px or more tall.
 - Current page: `aria-current="page"`, shown as an ink pill (`--nav-on-bg` / `--nav-on-fg`). Two alternatives are available: an underline in the sun colour, and plain bold underlined text.
-- On phones the links wrap under the logo.
+- Theme toggle: a small secondary button with a ☾ glyph and `aria-pressed`, labelled "Dark theme". It ends the row on wide screens.
+- At 900px and below the header is two rows: the logo with the toggle beside it, then the links on one row (16px, 10px × 6px padding, 2px gaps; screens narrower than about 375px wrap them). The toggle shows "Dark" with " theme" kept for screen readers, so its name still holds its visible word. The header renders a toggle in each place and CSS shows one, so Tab meets it where it is drawn.
 - Every page starts with a "Skip to content" link, styled like a primary button when focused.
 
 ### 8.2 Buttons
@@ -310,7 +311,8 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 
 - Eyebrow "Web accessibility, explained".
 - h1 "Build websites *everyone* can use".
-- Lede: what web accessibility is, the WHO figure (about one in six people worldwide) linked to its fact sheet, and what WCAG is, with its first uses linked to the glossary.
+- Lede: two sentences, what web accessibility is (its first use linked to the glossary) and what the site does. The WHO figure and what WCAG is sit in the "What is WCAG?" intro below, so on a 390x844 phone "Start here" is on the first screen.
+- At 900px and below the hero's top padding drops to 8px above and inside the text block.
 - Primary button "Start here", secondary button "Browse all 55 criteria".
 - No colour check and no stats row: the first screen explains, and nothing on it measures (§9.1). The screenshot shows the earlier hero.
 - Dashed loop lines sit behind, never crossing text.
@@ -499,8 +501,8 @@ Sections, in order:
 
 Written for the newcomer (ADR 0008): the first screen explains, and nothing on it measures.
 
-1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a lede that says what web accessibility and WCAG are, with the WHO figure (about one in six people worldwide) linked to its fact sheet, and buttons to Start here and All criteria. No colour check.
-2. What is WCAG?: four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
+1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a two-sentence lede that says what web accessibility is and what the site does, and buttons to Start here and All criteria. No colour check.
+2. What is WCAG?: an intro with the WHO figure (about one in six people worldwide) linked to its fact sheet and what WCAG is, then four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
 3. Start here: the learning path's six criteria in path order, each with a line on what it teaches.
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text

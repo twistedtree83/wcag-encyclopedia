@@ -24,7 +24,7 @@ const INDEX_ID = 'home';
 /** The criterion the lab section is about. */
 const LAB_CRITERION = '1.4.3';
 
-/** The source of the hero's disability figure: WHO, "Disability", fact sheet of 7 March 2023. */
+/** The source of the disability figure in "What is WCAG?": WHO, "Disability", fact sheet of 7 March 2023. */
 const WHO_FACT_SHEET = 'https://www.who.int/news-room/fact-sheets/detail/disability-and-health';
 
 /**
@@ -49,7 +49,7 @@ const record = (num: string, where: string): CriterionRecord => criterionOrThrow
 
 /**
  * Home (design guide §9.1), written for the newcomer (ADR 0008). The hero says what web
- * accessibility and WCAG are, then: what is WCAG, start here (the learning path), the four
+ * accessibility is and what the site does, then: what is WCAG, start here (the learning path), the four
  * principles, the fade lab, done well and done badly with the colour check, the index, new in
  * 2.2 and the pledge. Every count is taken from the corpus.
  */
@@ -86,9 +86,6 @@ function Hero() {
         </h1>
         <p className="lede">
           <Terms text="[Web accessibility](glossary#accessibility) means building websites that disabled people can use too: people who are blind and listen to a page read aloud, who use a keyboard instead of a mouse, who read captions instead of listening, or who need text bigger and clearer." />{' '}
-          The <a href={WHO_FACT_SHEET}>World Health Organization</a> estimates that about one in
-          six people worldwide, 1.3 billion in all, have a significant disability.{' '}
-          <Terms text="The [Web Content Accessibility Guidelines](glossary#wcag) (WCAG) are the standard that says what an accessible page has to do." />{' '}
           {`This site explains the ${TOTAL} checks most websites are asked to meet, each in plain language and shown broken and then fixed.`}
         </p>
         <div className="cta">
@@ -146,6 +143,9 @@ function WhatIsWcag() {
         <div>
           <h2 id="wcag-title">What is WCAG?</h2>
           <p>
+            The <a href={WHO_FACT_SHEET}>World Health Organization</a> estimates that about one in
+            six people worldwide, 1.3 billion in all, have a significant disability.{' '}
+            <Terms text="The [Web Content Accessibility Guidelines](glossary#wcag) (WCAG) are the standard that says what an accessible page has to do." />{' '}
             WCAG is written by the World Wide Web Consortium (W3C), the body that sets standards
             for the web. This site follows version 2.2, published in October 2023. These four
             cards explain the words the rest of the site uses.
