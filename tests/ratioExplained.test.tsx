@@ -2,7 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { render, ROUTES } from '../src/entry-server';
 import { criterionPath, PATHS } from '../src/site/routes';
-import { RATIO_MARKS, ratioPosition, scaleSentence } from '../src/labs/shared/ratioScale';
+import {
+  RATIO_MARKS,
+  ratioMarks,
+  ratioPosition,
+  scaleSentence,
+} from '../src/labs/shared/ratioScale';
 import { THRESHOLD_CHECKS, checkSentence } from '../src/labs/shared/thresholds';
 import { RatioExplained } from '../src/labs/shared/RatioExplained';
 
@@ -87,6 +92,31 @@ describe('the explanation', () => {
   });
 });
 
+describe('for the edges of fields and checkboxes', () => {
+  const html = renderToStaticMarkup(<RatioExplained ratio={5.4} subject="edges" />);
+  const t = text(html);
+
+  it('marks one threshold on the scale, at 3', () => {
+    expect(ratioMarks('edges')).toEqual([3]);
+    expect(html.match(/class="ratio-scale__mark"/g)).toHaveLength(1);
+  });
+
+  it('says where the ratio sits against 3 : 1 only', () => {
+    expect(scaleSentence(5.4, 'edges')).toBe(
+      'On the scale from 1 : 1 to 21 : 1, 5.40 : 1 is at or above 3 : 1: enough for borders, icons and controls.',
+    );
+    expect(scaleSentence(2.999, 'edges')).toBe(
+      'On the scale from 1 : 1 to 21 : 1, 2.99 : 1 is below 3 : 1: too low for borders, icons and controls.',
+    );
+  });
+
+  it('speaks of edges, not text or reading, and names no text threshold', () => {
+    expect(t).toContain('compares how bright the two colours are');
+    expect(t).toContain('the easier the edge is to see');
+    expect(t).not.toMatch(/text|read|4\.5|\b7\b/i);
+  });
+});
+
 describe('where it is shown', () => {
   it('on the Colour check page, with the thresholds open', () => {
     const m = pageAt(PATHS.colourCheck);
@@ -111,7 +141,18 @@ describe('where it is shown', () => {
     expect(text(p143)).toContain('Body text needs at least 4.5 : 1. This text has');
     const p1411 = pageAt(criterionPath('1.4.11'));
     expect(p1411.match(/class="ratio-x"/g)).toHaveLength(2);
-    expect(text(p1411)).toContain('Borders, icons and controls need at least 3 : 1. These edges have');
+    expect(text(p1411)).toContain(
+      'Borders, icons and controls need at least 3 : 1. These edges have',
+    );
+  });
+
+  it('in the 1.4.11 edges lab, about edges and 3 : 1 alone', () => {
+    const p1411 = pageAt(criterionPath('1.4.11'));
+    const lab = p1411.slice(p1411.indexOf('class="lab vis-lab"'));
+    const x = lab.slice(lab.indexOf('class="ratio-x"'), lab.indexOf('class="lab-res"'));
+    expect(x.match(/class="ratio-scale__mark"/g)).toHaveLength(1);
+    expect(text(x)).not.toMatch(/text|read|4\.5|\b7\b/i);
+    expect(text(x)).toContain('enough for borders, icons and controls');
   });
 
   it('in the measured badges on the 1.4.3 and 1.4.11 examples', () => {

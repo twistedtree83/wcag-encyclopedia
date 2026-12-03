@@ -6,13 +6,14 @@
   border-radius: calc(var(--rad) * 0.65);
   background: var(--exhibit);
 }
-.lab__exhibit h4 {
-  margin: 0 0 10px;
-  font: 700 26px/1.15 var(--fh), sans-serif;
-}
 .lab__exhibit p {
   margin: 0;
   font-size: 17px;
+}
+/* The sample's heading, drawn as one but a paragraph (see FadeLab). */
+.lab__exhibit .lab__exhibit-h {
+  margin: 0 0 10px;
+  font: 700 26px/1.15 var(--fh), sans-serif;
 }
 @media (max-width: 900px) {
   .lab__exhibit {

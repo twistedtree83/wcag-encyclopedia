@@ -71,7 +71,7 @@ test('fading the text updates the exhibit, ratio, scale and results', async ({ p
 
   await expect(lab.locator('output')).toHaveText('2.78 : 1');
   await expect(lab.locator('.lab-res li.bad')).toHaveCount(3);
-  await expect(lab.locator('.lab__exhibit h4')).toHaveCSS('color', 'rgb(92, 92, 92)');
+  await expect(lab.locator('.lab__exhibit-h')).toHaveCSS('color', 'rgb(92, 92, 92)');
   // The pointer sits just short of the 3 mark: log(2.78) / log(21) ≈ 33.6% of the scale.
   await expect
     .poll(() =>

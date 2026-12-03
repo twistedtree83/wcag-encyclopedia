@@ -100,8 +100,14 @@ test.describe('the shell', () => {
     await expect(header.getByRole('link', { name: 'WCAG Encyclopedia' })).toBeVisible();
 
     const nav = header.getByRole('navigation', { name: 'Main' });
-    await expect(nav.getByRole('link')).toHaveText(['Home', 'Criteria', 'Colour check', 'Blog', 'About']);
-    await expect(nav.getByRole('link', { name: 'Criteria' })).toHaveAttribute(
+    await expect(nav.getByRole('link')).toHaveText([
+      'Home',
+      'All criteria',
+      'Colour check',
+      'Blog',
+      'About',
+    ]);
+    await expect(nav.getByRole('link', { name: 'All criteria' })).toHaveAttribute(
       'aria-current',
       'page',
     );

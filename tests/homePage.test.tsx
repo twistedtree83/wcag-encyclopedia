@@ -75,12 +75,11 @@ describe('the home page', () => {
     expect(textOf(hero())).toContain('Web accessibility, explained');
   });
 
-  it('opens by saying what web accessibility and WCAG are, before any jargon', () => {
-    const first = lede();
-    expect(first).toMatch(/^Web accessibility means /);
-    // WCAG is spelt out the first time it appears.
-    expect(first).toContain('Web Content Accessibility Guidelines (WCAG)');
-    expect(first.indexOf('WCAG')).toBe(first.indexOf('(WCAG)') + 1);
+  it('opens with a two-sentence lede: what web accessibility is, then what the site does', () => {
+    const said = lede();
+    expect(said).toMatch(/^Web accessibility means /);
+    // Two sentences, so the first screen on a phone reaches the buttons (#147).
+    expect(said.split(/(?<=[.!?])\s+/)).toHaveLength(2);
     for (const term of [
       /success criteri/i,
       /\bLevel\b/,
@@ -91,13 +90,20 @@ describe('the home page', () => {
       /screen reader/i,
       /\bARIA\b/,
     ]) {
-      expect(first, String(term)).not.toMatch(term);
+      expect(said, String(term)).not.toMatch(term);
     }
   });
 
-  it('gives the WHO figure and links the WHO fact sheet as its source', () => {
-    expect(lede()).toContain('about one in six people worldwide');
-    expect(links(hero()).map((l) => l.href)).toContain(
+  it('says what WCAG is in the "What is WCAG?" intro, spelt out the first time it appears', () => {
+    const intro = textOf(one(section('wcag'), tag('p'), 'What is WCAG? intro'));
+    expect(intro).toContain('Web Content Accessibility Guidelines (WCAG)');
+    expect(intro.indexOf('WCAG')).toBe(intro.indexOf('(WCAG)') + 1);
+  });
+
+  it('gives the WHO figure in the "What is WCAG?" intro and links the WHO fact sheet', () => {
+    const intro = one(section('wcag'), tag('p'), 'What is WCAG? intro');
+    expect(textOf(intro)).toContain('about one in six people worldwide');
+    expect(links(intro).map((l) => l.href)).toContain(
       'https://www.who.int/news-room/fact-sheets/detail/disability-and-health',
     );
   });
@@ -138,8 +144,8 @@ describe('the home page', () => {
       'Start here',
       'Four principles',
       'Try it: fade the text',
-      'Done well, done badly',
-      'The index',
+      'Done badly, done well',
+      'All criteria',
       'New in 2.2',
       'This site meets the criteria it explains.',
     ]);
@@ -174,6 +180,23 @@ describe('the home page', () => {
     for (const a of steps) expect(textOf(one(a, tag('p'), 'line')), a.attrs.href).toBeTruthy();
   });
 
+  it('gives each step card a reading time taken from its page’s words, and no read mark (#157)', () => {
+    const steps = findAll(section('start'), tag('li')).map((li) => one(li, tag('a'), 'step link'));
+    const times = steps.map((a) => one(a, hasClass('time'), 'reading time'));
+    // Seen: "4 min"; heard: "About 4 minutes to read." The figures follow each record's words.
+    expect(times.map((t) => textOf(t).replace(/\s+/g, ' ').trim())).toEqual([
+      '4 min About 4 minutes to read.',
+      '3 min About 3 minutes to read.',
+      '4 min About 4 minutes to read.',
+      '3 min About 3 minutes to read.',
+      '4 min About 4 minutes to read.',
+      '3 min About 3 minutes to read.',
+    ]);
+    // The read mark exists only in the browser: the server writes its slot, empty.
+    for (const a of steps)
+      expect(textOf(one(a, hasClass('read'), 'read slot')), a.attrs.href).toBe('');
+  });
+
   it('makes each principle card one link to All criteria filtered to it, marked by its number', () => {
     const cards = [...main(home().html).matchAll(/<li><a href="([^"]+)" class="pc p(\d)">(.*?)<\/a><\/li>/g)];
     expect(cards.map((c) => c[1])).toEqual([
@@ -192,6 +215,8 @@ describe('the home page', () => {
     const taglines = findAll(section('principles'), tag('li')).map((li) => textOf(one(li, tag('p'), 'tagline')));
     expect(taglines).toHaveLength(4);
     for (const t of taglines) expect(t).toMatch(/\bpeople (who|with)\b/);
+    // Curly apostrophes, as elsewhere on the site.
+    for (const t of taglines) expect(t).not.toContain("'");
   });
 
   it('says the principle grouping is carried by colour and number', () => {
@@ -200,15 +225,19 @@ describe('the home page', () => {
     expect(intro).toContain('Each principle has a colour and a number here');
   });
 
-  it('shows the search panel, no index cards and no count line, and a link to all 55', () => {
+  it('shows the search panel, no index cards, the idle line and a link to all 55', () => {
     const index = section('index');
     expect(find(index, (el) => el.tag === 'form' && el.attrs.role === 'search')).toBeTruthy();
     expect(findAll(index, (el) => el.tag === 'a' && hasClass('surf')(el))).toHaveLength(0);
     expect(textOf(index)).not.toMatch(/Showing \d+ of 55 criteria/);
+    // The idle line is in the built page, so a screen reader reads it as content, not news.
+    const count = one(index, hasClass('count'), 'count line');
+    expect(count.attrs['aria-live']).toBe('polite');
+    expect(textOf(count)).toBe('Search, or pick a principle or level, to list criteria.');
     expect(links(index).map(({ a, href, text }) => [a.attrs.class, href, text])).toContainEqual([
       'btn o',
       'criteria/',
-      'See all 55 criteria',
+      'Browse all 55 criteria',
     ]);
   });
 

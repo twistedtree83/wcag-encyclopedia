@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { render, ROUTES } from '../src/entry-server';
 import { criterionPath, PATHS } from '../src/site/routes';
-import { initialPairModel, nextPairModel, resetPairModel } from '../src/labs/colour-check/ColourCheck';
+import {
+  initialPairModel,
+  keptSaid,
+  nextPairModel,
+  notedPairModel,
+  resetPairModel,
+} from '../src/labs/colour-check/ColourCheck';
 
 /**
  * The colour check as the build writes it: the Colour check page and the lab on the contrast
@@ -37,7 +43,7 @@ describe('the Colour check page', () => {
     expect(text(main(html))).toContain('Colour check. Will people read it?');
     expect(h2s(html)).toEqual([
       'Your colours',
-      'Done well, done badly',
+      'Done badly, done well',
       'Three contrast criteria',
       'What a ratio can’t tell you',
     ]);
@@ -114,7 +120,7 @@ describe('the Colour check page', () => {
 });
 
 describe('the colour check lab', () => {
-  for (const num of ['1.4.1', '1.4.3', '1.4.11']) {
+  for (const num of ['1.4.3', '1.4.11']) {
     it(`${num} shows it under Try it yourself`, () => {
       const m = main(pageAt(criterionPath(num)).html);
       expect(h2s(m)).toContain('Try it yourself');
@@ -123,6 +129,12 @@ describe('the colour check lab', () => {
       expect(text(m)).toContain('Open the full colour check');
     });
   }
+
+  it('is not on 1.4.1, which sets no contrast ratio for it to judge', () => {
+    const m = main(pageAt(criterionPath('1.4.1')).html);
+    expect(text(m)).toContain('Try it: take the colour away');
+    expect(text(m)).not.toContain('Try it: check your own colours');
+  });
 
   it('shows each hex code field its format, and the field names the hint as its description', () => {
     const m = main(pageAt(PATHS.colourCheck).html);
@@ -203,5 +215,37 @@ describe('what the colour check announces', () => {
     expect(nextPairModel(reset, '#999999', '#FFFFFF', change).said).toEqual({
       text: '2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.',
     });
+  });
+});
+
+describe('leaving a hex code field with a code that is not whole', () => {
+  it('names the entry, the field it was for and the colour kept', () => {
+    expect(keptSaid('Text colour', { text: '#12', over: '#767676' }, '#767676')).toBe(
+      '#12 is not a whole hex code, so the text colour stays #767676.',
+    );
+    expect(keptSaid('Background', { text: 'ff', over: '#FFFFFF' }, '#FFFFFF')).toBe(
+      'ff is not a whole hex code, so the background stays #FFFFFF.',
+    );
+  });
+
+  it('says so when the field was left empty', () => {
+    expect(keptSaid('Text colour', { text: '', over: '#767676' }, '#767676')).toBe(
+      'No hex code was typed, so the text colour stays #767676.',
+    );
+  });
+
+  it('says nothing for a whole code, no change, or a draft another colour has replaced', () => {
+    expect(keptSaid('Text colour', null, '#767676')).toBeNull();
+    expect(keptSaid('Text colour', { text: '#999', over: '#999999' }, '#999999')).toBeNull();
+    expect(keptSaid('Text colour', { text: '#12', over: '#767676' }, '#FFFFFF')).toBeNull();
+  });
+
+  it('is announced through the lab shell without changing the pair', () => {
+    const start = initialPairModel({ fg: '#767676', bg: '#FFFFFF' });
+    const text = '#12 is not a whole hex code, so the text colour stays #767676.';
+    const noted = notedPairModel(start, text);
+    expect(noted.pair).toBe(start.pair);
+    expect(noted.changes).toBe(0);
+    expect(noted.said).toEqual({ text });
   });
 });

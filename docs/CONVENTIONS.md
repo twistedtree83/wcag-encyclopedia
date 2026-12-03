@@ -53,6 +53,8 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   client entry fills with the server's HTML before `hydrateRoot`. So **adding or rewriting a
   record's impact, history, gist, test procedure, common questions, quick check or see-also
   reasons does not grow the bundle**; only the restatement, captions, examples and diffs do.
+  A figure worked out from record prose (Home's step reading times, `readingMinutes`) is the
+  same: only the server has the words, so it renders inside a `Prose` too.
   New record prose the page shows goes in a `Prose` with a key unique on the page, and its field
   in `RECORD_PROSE`; e2e/bundle.spec.ts fails if any of it reaches `dist/assets`, and
   e2e/criterion-page.spec.ts checks the learning-path pages keep it through hydration.
@@ -285,6 +287,13 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
 - A site class in `swatch.css` also styles a criterion example that uses the same name (the
   hero's old `.mini` styled the 1.4.10 example). When a site section goes, delete its CSS and
   grep `src/criteria/` for its class names.
+- Bold large text is 18.66px everywhere. `tests/largeTextSize.test.ts` fails any other 18.x px
+  figure in `src/`, comments and copy included.
+- Flex items drop the spaces between them. Put a separator ("·") in its own flex item, not in
+  spaces around it.
+- The `font` shorthand resets `font-variant-numeric`, so `tabular-nums` goes after it.
+- The phone nav at 390px has no room to spare. A longer label or a new item wraps it and pushes
+  "Start here" off the first screen; `e2e/home.spec.ts` checks both.
 - The no-literal-hex test reads comments too: a ticket number such as `#100` in a `swatch.css`
   comment fails it.
 - `tests/styleRules.test.ts` enforces the mechanical rules: transitions, font stacks, sections
@@ -316,8 +325,9 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
 - Never call a threshold or a criterion a "rule" in code, class names or copy. That includes a
   record's `procedure` and `questions`, even about CSS ("styles on `:focus`", not "`:focus`
   rules"). Only the full unit run catches it, since `tests/styleRules.test.ts` reads every record.
-- The repo has no Prettier config. Don't run `prettier --write`: it reformats files into a style
-  the repo doesn't use.
+- The repo has no Prettier config. Don't run `prettier --write`: bare Prettier rewrites files to
+  double quotes and 80 columns. The house style is single quotes and 100 columns, and a change
+  leaves the lines it doesn't touch as they are.
 - A script that edits one record must match the record's own indented `    num: '1.2.2',` line.
   A bare `num: '1.2.2'` also matches see-also entries in earlier records, and the edit lands in
   the wrong place.
@@ -352,13 +362,15 @@ and the one polite region. To add a lab:
    failure axe would flag (failing contrast) carries `data-depicts-failure`, on exactly the
    depicted content and only while it fails.
 3. `verdict` is `{ criterion, passes, scope? }` for what's on screen; `scope` names the
-   threshold judged when the criterion has several ("1.4.3 fails for body text"), and only the
-   contrast labs set it. `said` is a new `{ text }` object for each change the reader makes,
-   and `null` (or unchanged) otherwise: the starting state, a URL preload. An action that may
-   leave the result as it was names itself first ("Colours swapped. …"). Reset sets it to
+   threshold judged when the lab shows several ("1.4.3 fails for body text"), and only the
+   fade lab and the colour check set it. `tests/labVerdicts.test.tsx` fails a lab with two or
+   more threshold tiles and no scope, or one tile and a scope. `said` is a new `{ text }` object for each change the
+   reader makes, and `null` (or unchanged) otherwise: the starting state, a URL preload. An action
+   that may leave the result as it was names itself first ("Colours swapped. …"). Reset sets it to
    `null`: the shell announces Reset itself in every lab ("Lab reset. <verdict>."). The shell
-   empties the region before each message, so a repeat of the same words is spoken again.
-   Don't add a live region of your own.
+   empties the region before each message, so a repeat of the same words is spoken again. Don't add
+   a live region of your own: a message that is not a result (the colour check's note on a
+   part-typed hex code) goes through `said` too, as the colour pair state's `note()` does.
 4. Register it in `src/labs/<name>/lab.ts`: `export default { id, title, criteria, steps, Lab } satisfies
    LabEntry;`. `steps` is "How to use this lab" (goal, controls, what to try, what the result
    means), which the shell shows above the lab on criterion pages; `tests/labSteps.test.tsx` holds every lab to it. A step that puts a control in curly quotes (“Live captions”) must quote what the lab shows when it opens, as `tests/labStepNames.test.tsx` checks; the only other quotes are values the reader types (type “#999999”). with `flagshipFor: '<num>'` if it is that criterion's flagship, and
@@ -436,6 +448,8 @@ one entry per line so parallel work merges cleanly, and check each step:
 
 ## Lab and live-example gotchas
 
+- To take a lab off a criterion, grep the criterion number: it also appears in lab e2e specs,
+  unit tests and comments, not only in the record's `labs` and the lab's `criteria`.
 - macOS's disk is case-insensitive, so a component can't share a model's name with different
   case: `mockPlayer.ts` and `MockPlayer.tsx` are one file there. Name the drawing differently
   (`PlayerWindow.tsx`, `SiteWindow.tsx`).
@@ -483,8 +497,9 @@ one entry per line so parallel work merges cleanly, and check each step:
   `E2E_PORT=4505 npm run verify`.
 - `E2E_WORKERS` sets Playwright's workers (default 6, sized for one suite on a 10-core machine).
   When several checkouts run the suite at once, set `E2E_WORKERS=2` in each, or tests fail on
-  the 30s timeout. Run at most three `npm run verify` at once on one machine: past that, a 12-minute
-  suite takes hours and fails on timeouts that say nothing about the code. Locally a failed test is retried once
+  the 30s timeout. Run the full `npm run verify` in one checkout at a time where you can, and at
+  most three at once on one machine: past that, a 12-minute suite takes hours and fails on
+  timeouts that say nothing about the code. Locally a failed test is retried once
   (never on CI), and `test:a11y` ends by printing every test that passed only on retry and the
   15 slowest (`scripts/flaky.mjs`, reading `test-results/results.json`). Treat a flaky test as a
   bug to fix, not a pass.
@@ -511,8 +526,8 @@ one entry per line so parallel work merges cleanly, and check each step:
   controls are live and geometry is measured in the real fonts. After a reload or a navigation
   the test caused, call `whenReady(page)`. `tests/e2eOpen.test.ts` fails if a spec waits for
   hydration itself.
-- The suite covers about 1,500 tests across 61 pages. On a heavily loaded machine, tests fail on
-  the 30s timeout rather than on assertions. Re-run those with
+- The suite covers about 1,700 tests across 61 pages. On a heavily loaded machine, tests fail on
+  the 30s timeout rather than on assertions, the axe scans first. Re-run those with
   `npx playwright test --last-failed --workers=1` before treating them as real. Assertion
   failures are always real.
 - Press input-bar buttons by keyboard (`locator.press('Enter')`, or focus then Enter), not with
@@ -532,6 +547,13 @@ one entry per line so parallel work merges cleanly, and check each step:
   `npx vite preview --port $E2E_PORT --strictPort` yourself, wait until it answers, then run the
   specs (outside CI Playwright reuses a running server). A "Port already in use" from a server you
   started earlier is that server: check with `lsof -iTCP:$E2E_PORT`.
+- The header renders two `ThemeToggle`s (wide and narrow), and CSS shows one, so the Tab order
+  matches what is drawn. A query by role in the DOM or jsdom finds two "Dark theme" buttons.
+- Some copy is checked on another page. The pledge's commitment titles are About's "How we
+  test" headings, which `e2e/about.spec.ts` checks exactly, so change both together. Posts embed
+  the fade lab, so a heading change in it changes the post outline in `tests/blogPage.test.tsx`.
+- Home's index count line settles 500 ms after the last change. Wait for its text
+  (`toHaveText`); don't read it at once.
 - To scan one guideline's pages, filter the axe spec by URL:
   `npx playwright test e2e/axe.spec.ts -g "/criteria/2\.4\.[0-9]+/.*has no accessibility"`.
 - Mark a test `test.slow()` if it runs more than one full-page axe scan. Two scans per test come

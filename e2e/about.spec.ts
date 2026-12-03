@@ -65,7 +65,7 @@ test.describe('before any script runs', () => {
     for (const commitment of [
       'Checked on every release',
       'Keyboard first',
-      'Broken examples are labelled',
+      'Fail examples are labelled',
       'Motion is optional',
     ]) {
       await expect(statement.getByText(commitment, { exact: true }).first()).toBeVisible();
