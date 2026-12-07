@@ -8,4 +8,4 @@
 - Visual source of truth: `design/new-design/DESIGN-GUIDE.md`.
 - Writing standard for posts, test procedures and common questions: `docs/WRITING.md`, checked by `tests/writing.test.ts` (ADR 0007).
 - Ticket workflow: `scripts2/RALPH_PROMPT.md`.
-- Gate: `npm run verify`, green before every commit. `E2E_PORT` gives a worktree its own preview port.
+- Gate, green before every commit: `npm run verify`; for a docs-only change (Markdown outside `src/`), `npm test`, which holds the writing and source rules. `E2E_PORT` gives a worktree its own preview port.

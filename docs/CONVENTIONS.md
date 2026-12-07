@@ -547,8 +547,11 @@ one entry per line so parallel work merges cleanly, and check each step:
   because tests that render every route ran past 5s on a loaded machine and stopped `verify` at
   the unit stage. A slower test sets its own timeout. To tell a load timeout from a real
   failure, re-run with `npx vitest run --testTimeout=60000`.
-- A fresh worktree has no `node_modules`: run `npm ci` before vitest, or it picks up the main
-  checkout's config cache and fails to load a dependency. On a loaded machine Playwright's 60s
+- Make a worktree with `scripts/worktree.sh <branch>`: it checks the branch out under
+  `.claude/worktrees/`, gives it `node_modules` (a link to this checkout's when the lockfiles
+  match, else `npm ci`; without either, vitest picks up the main checkout's config cache and
+  fails to load a dependency) and prints the path. `scripts/worktree.sh --remove <branch>`
+  removes it once merged. On a loaded machine Playwright's 60s
   wait for its preview server times out before any test runs: start
   `npx vite preview --port $E2E_PORT --strictPort` yourself, wait until it answers, then run the
   specs (outside CI Playwright reuses a running server). A "Port already in use" from a server you

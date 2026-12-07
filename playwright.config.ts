@@ -10,6 +10,7 @@ const freeCores = () => Math.max(1, Math.min(6, Math.floor(availableParallelism(
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/support/browser-check.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // E2E_WORKERS sets Playwright's workers. Unset, a local run takes the cores the machine has
