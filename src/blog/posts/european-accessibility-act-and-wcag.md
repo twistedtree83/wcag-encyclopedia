@@ -2,7 +2,7 @@
 title: The European Accessibility Act and WCAG
 description: What the European Accessibility Act asks of websites and apps, the dates that apply, and how EN 301 549 ties it to WCAG Level AA.
 published: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-07
 criteria: [2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8]
 ---
 

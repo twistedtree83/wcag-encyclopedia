@@ -2,7 +2,7 @@
 title: How to test a page in 15 minutes
 description: An order of manual checks for one web page, with a browser, a keyboard and free browser tools, and the WCAG criteria each check covers.
 published: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-07
 criteria: [1.1.1, 1.3.1, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.10, 1.4.11, 2.1.1, 2.1.2, 2.2.2, 2.4.1, 2.4.2, 2.4.3, 2.4.7, 2.4.11, 3.1.1, 3.3.1, 3.3.2, 4.1.2]
 ---
 

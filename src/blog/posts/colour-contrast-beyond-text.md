@@ -2,7 +2,7 @@
 title: "Colour contrast beyond text: 1.4.3, 1.4.11 and 1.4.1"
 description: "Text needs 4.5 : 1, borders, icons and controls need 3 : 1, and colour never carries meaning alone. How the three criteria fit together."
 published: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-07
 criteria: [1.4.1, 1.4.3, 1.4.11]
 ---
 

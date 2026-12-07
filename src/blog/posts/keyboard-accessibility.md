@@ -2,7 +2,7 @@
 title: "Keyboard accessibility: reach it, leave it, see it"
 description: The WCAG 2.2 criteria a keyboard user meets on every page, from reaching each control to seeing where focus is, with a check you can run with the Tab key.
 published: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-07
 criteria: [2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11, 1.4.11]
 ---
 
