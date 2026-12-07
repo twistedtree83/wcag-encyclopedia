@@ -1,6 +1,6 @@
 /**
  * Colour pairs the colour check can load: the quick-start chips above it on its own page, and
- * the "Done well, done badly" pairs (design guide §8.4, §8.5). Hex codes only; every ratio
+ * the "Done badly, done well" pairs (design guide §8.4, §8.5). Hex codes only; every ratio
  * shown for them is measured by the contrast engine when it renders.
  */
 

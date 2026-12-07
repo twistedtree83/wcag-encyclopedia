@@ -5,7 +5,7 @@ import { contrastRatio } from '../src/color/contrast';
 
 /**
  * The colour check in the built site: on its own page (wide, with quick-start pairs and the
- * "Done well, done badly" cards) and as the lab on 1.4.1, 1.4.3 and 1.4.11. The axe scan of
+ * "Done badly, done well" cards) and as the lab on 1.4.3 and 1.4.11. The axe scan of
  * these pages runs from `axe.spec.ts` through ROUTES.
  *
  * Expected ratios are measured values from the design guide, not recomputed here.
@@ -45,6 +45,36 @@ test('typing a hex code updates the preview, ratio and results; a partial code i
   await expect(textHex(page)).toHaveValue('#999999');
 });
 
+test('leaving a hex code field part-typed says which colour is kept', async ({ page }) => {
+  await open(page);
+  const live = check(page).locator('[aria-live="polite"]');
+  const said = '#12 is not a whole hex code, so the text colour stays #1A1C1C.';
+
+  await textHex(page).fill('#12');
+  await textHex(page).blur();
+  await expect(textHex(page)).toHaveValue('#1A1C1C');
+  await expect(check(page).getByText(said)).toBeVisible();
+  await expect(textHex(page)).toHaveAccessibleDescription(
+    `Hex code, 3 or 6 digits, such as #1A1C1C ${said}`,
+  );
+  await expect(textHex(page)).not.toHaveAttribute('aria-invalid', /.*/);
+  await expect(live).toHaveText(said, { timeout: HEARD_WITHIN_MS });
+
+  // Reset clears it with everything else.
+  await check(page).getByRole('button', { name: 'Reset' }).click();
+  await expect(check(page).getByText(said)).toHaveCount(0);
+
+  // Typing again clears it; a whole code, or leaving without a change, says nothing.
+  await textHex(page).fill('#999');
+  await expect(check(page).getByText(said)).toHaveCount(0);
+  await textHex(page).blur();
+  await bgHex(page).focus();
+  await bgHex(page).blur();
+  await expect(check(page).getByText(/is not a whole hex code/)).toHaveCount(0);
+  // The last thing said is the verdict on #999999, not a note about a kept colour.
+  await expect(live).toHaveText(/^\d+\.\d\d to 1\./, { timeout: HEARD_WITHIN_MS });
+});
+
 test('each hex code field shows its format and is described by it', async ({ page }) => {
   await open(page);
   for (const field of [textHex(page), bgHex(page)]) {
@@ -52,6 +82,50 @@ test('each hex code field shows its format and is described by it', async ({ pag
   }
   await expect(check(page).getByText('Hex code, 3 or 6 digits, such as #1A1C1C')).toHaveCount(2);
   await expect(preview(page).getByText('Preview', { exact: true })).toBeVisible();
+});
+
+test('at 1440px the hex hint never leaves its example on a line of its own', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const hints = check(page).locator('.cf-hint');
+  await expect(hints).toHaveCount(2);
+  for (const hint of await hints.all()) {
+    await expect(hint).toHaveText('Hex code, 3 or 6 digits, such as #1A1C1C');
+    // "such as #1A1C1C" is drawn on one line: its boxes share one top.
+    const lines = await hint.evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let started = false;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const at = n.textContent!.indexOf('such as');
+        if (!started && at >= 0) {
+          range.setStart(n, at);
+          started = true;
+        }
+        if (started) range.setEnd(n, n.textContent!.length);
+      }
+      const tops = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => r.top);
+      return new Set(tops.map((t) => Math.round(t))).size;
+    });
+    expect(lines).toBe(1);
+  }
+});
+
+test('at 1440px each colour picker fills its frame', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  for (const name of ['Text colour picker', 'Background picker']) {
+    const gaps = await check(page)
+      .getByLabel(name)
+      .evaluate((el) => {
+        const frame = el.closest('.cf')!;
+        const border = Number.parseFloat(getComputedStyle(frame).borderTopWidth);
+        const r = el.getBoundingClientRect();
+        const f = frame.getBoundingClientRect();
+        return [r.top - (f.top + border), f.bottom - border - r.bottom];
+      });
+    for (const gap of gaps) expect(Math.abs(gap)).toBeLessThan(1);
+  }
 });
 
 test('the colour picker updates the check', async ({ page }) => {
@@ -86,7 +160,9 @@ test('a failing pair offers the nearest passing colour, and the button applies i
   await textHex(page).fill('777777');
   await bgHex(page).fill('FFFFFF');
   await expect(score(page)).toHaveText('4.47 : 1');
-  await expect(check(page).locator('.fix')).toContainText('#767676');
+  await expect(check(page).locator('.fix')).toContainText(
+    'Closest text colour that passes for body text: #767676, 4.54 : 1',
+  );
   await check(page).getByRole('button', { name: 'Use #767676' }).click();
   await expect(textHex(page)).toHaveValue('#767676');
   await expect(score(page)).toHaveText('4.54 : 1');
@@ -191,6 +267,27 @@ test('Try it in the colour check loads the bad pair and moves focus to the text 
   await expect(textHex(page)).toBeFocused();
 });
 
+test('after Try it in the colour check, one link returns to the card it came from', async ({
+  page,
+}) => {
+  await open(page);
+  const backs = check(page).getByRole('link', { name: /^Back to/ });
+  await expect(backs).toHaveCount(0);
+  const card = page.locator('.pairs > li').filter({ hasText: 'White on yellow' });
+  const tryIt = card.getByRole('button', { name: /^Try it in the colour check/ });
+  await tryIt.click();
+  await expect(backs).toHaveCount(1);
+  await expect(backs).toHaveAccessibleName('Back to “White on yellow”');
+  await expect(backs).toBeInViewport();
+  await backs.click();
+  await expect(tryIt).toBeFocused();
+  await expect(card).toBeInViewport();
+  // Another card replaces it: still one link, now to that card.
+  await page.getByRole('button', { name: /^Try it in the colour check\s*: Red on green$/ }).click();
+  await expect(backs).toHaveCount(1);
+  await expect(backs).toHaveAccessibleName('Back to “Red on green”');
+});
+
 test('the verdict is announced politely, half a second after the last change', async ({
   page,
 }) => {
@@ -234,7 +331,7 @@ test('a ?fg= / ?bg= preload is not announced; the reader’s next change is', as
   await expect(live).toHaveText('2.84 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.');
 });
 
-for (const num of ['1.4.1', '1.4.3', '1.4.11']) {
+for (const num of ['1.4.3', '1.4.11']) {
   test(`${num} has a working colour check under Try it yourself`, async ({ page }) => {
     await open(page, `/criteria/${num}/`);
     const lab = page.locator('.lab-slot').filter({ hasText: 'Try it: check your own colours' });

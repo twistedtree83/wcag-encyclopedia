@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId, useState, type ReactNode } from 'react';
 import {
   contrastRatio,
   formatScore,
@@ -23,8 +23,9 @@ import {
 
 /**
  * The colour check, the site's signature lab (design guide §8.4). Built once, mounted on the
- * Colour check page (wide), in the "Try it yourself" section of 1.4.1, 1.4.3 and 1.4.11, and
- * in the Home hero. Every ratio it shows is measured from the two colours it is drawing with.
+ * Colour check page (wide), in the "Try it yourself" section of 1.4.3 and 1.4.11, and
+ * on Home above the "Done badly, done well" pairs. Every ratio it shows is measured from the
+ * two colours it is drawing with.
  *
  * State lives in `useColourPair`, owned by whoever mounts the check, so a page can load a
  * pair into it (quick-start chips, "Try it in the colour check", `?fg=`/`?bg=`). It renders in the
@@ -82,6 +83,27 @@ export function resetPairModel(model: PairModel): PairModel {
   return { ...model, pair: model.start, said: null };
 }
 
+/** Something to say that leaves the pair as it was: a part-typed code the field dropped. */
+export function notedPairModel(model: PairModel, text: string): PairModel {
+  return { ...model, said: { text } };
+}
+
+/** What a hex code field holds while the reader types: the text, and the colour typed over. */
+export type HexDraft = { readonly text: string; readonly over: string };
+
+/**
+ * What to say when a hex code field loses focus and drops a draft that is not a whole code,
+ * naming the entry, the field and the colour kept (WCAG 3.3.1): "#12 is not a whole hex code,
+ * so the text colour stays #767676." `null` for a whole code, no draft, or a draft another
+ * colour (a swap, a preset) has replaced.
+ */
+export function keptSaid(field: string, draft: HexDraft | null, colour: string): string | null {
+  if (!draft || draft.over !== colour || normaliseHex(draft.text)) return null;
+  const kept = `so the ${field.toLowerCase()} stays ${colour}.`;
+  const entry = draft.text.trim();
+  return entry ? `${entry} is not a whole hex code, ${kept}` : `No hex code was typed, ${kept}`;
+}
+
 export type ColourPairState = ColourPair & {
   readonly changes: number;
   readonly said: Said | null;
@@ -89,6 +111,8 @@ export type ColourPairState = ColourPair & {
   readonly set: (fg: string, bg: string, options?: Partial<PairLoad>) => void;
   /** Back to the starting pair; the lab shell announces it. */
   readonly reset: () => void;
+  /** Announce something that leaves the pair as it was (see `keptSaid`). */
+  readonly note: (text: string) => void;
 };
 
 export function useColourPair(initial: ColourPair = DEFAULT_PAIR): ColourPairState {
@@ -97,7 +121,8 @@ export function useColourPair(initial: ColourPair = DEFAULT_PAIR): ColourPairSta
     setModel((m) => nextPairModel(m, fg, bg, { ...rest, announce }));
   }, []);
   const reset = useCallback(() => setModel(resetPairModel), []);
-  return { ...model.pair, changes: model.changes, said: model.said, set, reset };
+  const note = useCallback((text: string) => setModel((m) => notedPairModel(m, text)), []);
+  return { ...model.pair, changes: model.changes, said: model.said, set, reset, note };
 }
 
 /**
@@ -109,16 +134,14 @@ export function announcement(ratio: number): string {
 }
 
 /**
- * The check's verdict on the criterion page it is shown on, named for that page's criterion:
- * 1.4.11 needs 3 : 1 for borders, icons and controls; everywhere else (1.4.3, and 1.4.1, which
- * has no ratio of its own) it judges body text against 4.5 : 1. It names the threshold it
- * judged where the criterion has several to choose from (1.4.3) or names its one (1.4.11);
- * 1.4.1 has none of its own, so its verdict stays unscoped.
+ * The check's verdict on the criterion page it is shown on, named for the threshold it judged:
+ * body text at 4.5 : 1 on 1.4.3, and borders, icons and controls at 3 : 1 on 1.4.11. Anywhere
+ * else it judges body text and says 1.4.3, never a criterion that sets no ratio.
  */
 export function pairVerdict({ fg, bg }: ColourPair, criterion: string): Verdict {
-  const check = checkJudgedOn(criterion);
-  const passes = passesThreshold(contrastRatio(fg, bg), (check ?? BODY_TEXT).threshold);
-  return check ? { criterion, passes, scope: check.scope } : { criterion, passes };
+  const check = checkJudgedOn(criterion) ?? BODY_TEXT;
+  const passes = passesThreshold(contrastRatio(fg, bg), check.threshold);
+  return { criterion: check.criterion, passes, scope: check.scope };
 }
 
 /** The text-colour hex field's id in the check with this id: `cc` gives `cc-fg`. */
@@ -150,6 +173,8 @@ type Props = {
    * above, already shows the explanation, and the reader should not meet it twice.
    */
   readonly explain?: boolean;
+  /** A way back to where the pair came from (`BackToPair`), shown under the instruction. */
+  readonly back?: ReactNode;
 };
 
 export function ColourCheck({
@@ -160,12 +185,15 @@ export function ColourCheck({
   level = 2,
   criterion = '1.4.3',
   explain = true,
+  back,
 }: Props) {
   const Heading = level === 3 ? 'h3' : 'h2';
   const generated = useId();
   const id = given ?? `cc${generated.replace(/[^a-zA-Z0-9]/g, '')}`;
-  const { fg, bg, said, set, reset } = state;
+  const { fg, bg, said, set, reset, note } = state;
   const [grey, setGrey] = useState(false);
+  // Keys the colour fields, so Reset clears a note about a dropped code with everything else.
+  const [resets, setResets] = useState(0);
 
   const ratio = contrastRatio(fg, bg);
   const bodyFails = !passesThreshold(ratio, BODY_TEXT.threshold);
@@ -181,6 +209,7 @@ export function ColourCheck({
       said={said}
       onReset={() => {
         setGrey(false);
+        setResets((n) => n + 1);
         reset();
       }}
     >
@@ -193,13 +222,16 @@ export function ColourCheck({
         Pick a text colour and a background. Everything below is drawn in those two colours and
         measured live.
       </p>
+      {back}
       <div className="chk-in">
         <ColourField
+          key={`fg${resets}`}
           id={textColourId(id)}
           legend="Text colour"
           name="Text colour"
           value={fg}
           onColour={(c) => set(c, bg)}
+          onKept={note}
         />
         <button
           type="button"
@@ -219,11 +251,13 @@ export function ColourCheck({
           </svg>
         </button>
         <ColourField
+          key={`bg${resets}`}
           id={`${id}-bg`}
           legend="Background"
           name="Background"
           value={bg}
           onColour={(c) => set(fg, c)}
+          onKept={note}
         />
       </div>
 
@@ -281,7 +315,7 @@ export function ColourCheck({
       {fix ? (
         <div className="fix">
           <span>
-            Closest passing text colour: <b>{fix}</b>
+            Closest text colour that passes for body text: <b>{fix}</b>
             {`, ${formatScore(contrastRatio(fix, bg))} : 1`}
           </span>
           <button
@@ -307,13 +341,19 @@ export function ColourCheck({
   );
 }
 
-/** The format hint under each hex code field, which the field names as its description. */
-export const HEX_HINT = 'Hex code, 3 or 6 digits, such as #1A1C1C';
+/**
+ * The format hint under each hex code field, which the field names as its description. The
+ * example is one unbroken run, so a narrow field wraps before "such as", never inside it.
+ */
+const HEX_HINT_FORMAT = 'Hex code, 3 or 6 digits, ';
+const HEX_HINT_EXAMPLE = 'such as #1A1C1C';
 
 /**
  * One colour: a native picker and a hex field. The hex field ignores a partly typed code
  * until it is a whole one, and shows the current colour again when it loses focus. It never
  * marks itself invalid: the visible hint says what it takes before the reader gets it wrong.
+ * If it drops a code that was not whole on leaving, it says so under the hint, names that line
+ * as part of its description, and hands the same words to the lab shell to announce.
  */
 function ColourField({
   id,
@@ -321,17 +361,23 @@ function ColourField({
   name,
   value,
   onColour,
+  onKept,
 }: {
   id: string;
   legend: string;
   name: string;
   value: string;
   onColour: (colour: string) => void;
+  onKept: (text: string) => void;
 }) {
   // What the reader is typing, and the colour it was typed against. A draft typed against
   // another colour (a swap, a preset) is stale and the field shows the colour instead.
-  const [draft, setDraft] = useState<{ text: string; over: string } | null>(null);
+  const [draft, setDraft] = useState<HexDraft | null>(null);
   const shown = draft && draft.over === value ? draft.text : value;
+  // The note for the last code dropped, shown while the colour it names is still the field's.
+  const [kept, setKept] = useState<{ text: string; colour: string } | null>(null);
+  const keptShown = kept && kept.colour === value ? kept.text : null;
+  const describedBy = keptShown ? `${id}-hint ${id}-kept` : `${id}-hint`;
 
   return (
     <fieldset>
@@ -346,6 +392,7 @@ function ColourField({
             const c = normaliseHex(e.target.value);
             if (c) {
               setDraft(null);
+              setKept(null);
               onColour(c);
             }
           }}
@@ -357,20 +404,34 @@ function ColourField({
           spellCheck={false}
           autoComplete="off"
           maxLength={7}
-          aria-describedby={`${id}-hint`}
+          aria-describedby={describedBy}
           value={shown}
           onChange={(e) => {
             const text = e.target.value;
             const c = normaliseHex(text);
             setDraft({ text, over: c ?? value });
+            setKept(null);
             if (c && c !== value) onColour(c);
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            const said = keptSaid(name, draft, value);
+            setDraft(null);
+            if (said) {
+              setKept({ text: said, colour: value });
+              onKept(said);
+            }
+          }}
         />
       </div>
       <p className="cf-hint" id={`${id}-hint`}>
-        {HEX_HINT}
+        {HEX_HINT_FORMAT}
+        <span className="cf-eg">{HEX_HINT_EXAMPLE}</span>
       </p>
+      {keptShown ? (
+        <p className="cf-hint cf-kept" id={`${id}-kept`}>
+          {keptShown}
+        </p>
+      ) : null}
     </fieldset>
   );
 }

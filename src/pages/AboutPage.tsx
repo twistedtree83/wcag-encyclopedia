@@ -81,7 +81,7 @@ export function AboutPage() {
               </p>
             </li>
             <li>
-              <h4>Broken examples are labelled</h4>
+              <h4>Fail examples are labelled</h4>
               <p>
                 Elements that show a failure on purpose are the only things the axe scan
                 leaves out, and a test fails if any of them sits outside a Broken example. The

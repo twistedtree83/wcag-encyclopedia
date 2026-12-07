@@ -80,7 +80,7 @@ export function pageName(route: Route): string {
     case 'colour-check':
       return 'Colour check';
     case 'criteria':
-      return 'Criteria';
+      return 'All criteria';
     case 'glossary':
       return 'Glossary';
     case 'home':

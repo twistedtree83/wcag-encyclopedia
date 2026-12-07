@@ -13,7 +13,7 @@ import { PATHS, type Route } from './routes';
 export type Crumb = { readonly path: string; readonly name: string };
 
 const HOME: Crumb = { path: PATHS.home, name: 'Home' };
-const CRITERIA: Crumb = { path: PATHS.criteria, name: 'Criteria' };
+const CRITERIA: Crumb = { path: PATHS.criteria, name: 'All criteria' };
 const BLOG: Crumb = { path: PATHS.blog, name: 'Blog' };
 
 /** `name` is the page's own step: "1.4.3 Contrast (Minimum)", "About". */

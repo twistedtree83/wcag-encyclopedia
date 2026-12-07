@@ -19,7 +19,7 @@ export function Footer() {
       heading: 'Tools',
       links: [
         { to: href(PATHS.colourCheck), label: 'Colour check' },
-        { to: href(PATHS.criteria), label: 'Search criteria' },
+        { to: href(PATHS.criteria), label: 'All criteria' },
         { to: href(`${PATHS.criteria}?new`), label: 'New in 2.2' },
         { to: href(PATHS.glossary), label: 'Glossary' },
         { to: href(PATHS.blog), label: 'Blog' },

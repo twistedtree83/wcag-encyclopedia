@@ -1,17 +1,21 @@
 import { defineConfig } from '@playwright/test';
+import { availableParallelism, loadavg } from 'node:os';
 
 // E2E_PORT lets several checkouts (worktrees) run the scan at once without
 // one run silently reusing another checkout's preview server.
 const port = Number(process.env.E2E_PORT ?? 4173);
 const url = `http://localhost:${port}`;
 
+const freeCores = () => Math.max(1, Math.min(6, Math.floor(availableParallelism() - (loadavg()[0] ?? 0))));
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // E2E_WORKERS: Playwright workers. 6 suits one suite on a 10-core machine; set 2 when several
-  // checkouts run the suite at once, or tests fail on the 30s timeout.
-  workers: Number(process.env.E2E_WORKERS ?? 6),
+  // E2E_WORKERS sets Playwright's workers. Unset, a local run takes the cores the machine has
+  // free (cores less the one-minute load average), from 1 to 6, so checkouts running the suite at
+  // once share the machine instead of timing each other out. CI keeps 6.
+  workers: Number(process.env.E2E_WORKERS ?? (process.env.CI ? 6 : freeCores())),
   // One local retry absorbs load flakes; scripts/flaky.mjs lists them so they stay visible.
   retries: process.env.CI ? 0 : 1,
   reporter: [

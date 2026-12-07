@@ -190,7 +190,7 @@ export function NonTextContrastLab() {
           {s.ratioText}
         </output>
       </div>
-      <RatioExplained ratio={s.ratio} />
+      <RatioExplained ratio={s.ratio} subject="edges" />
       <ul className="lab-res">
         <li className={s.result.passes ? 'ok' : 'bad'}>
           <strong>

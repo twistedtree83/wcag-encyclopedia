@@ -41,7 +41,7 @@ export function CriteriaPage() {
     <>
       <section className="ph ph2" aria-labelledby="criteria-title">
         <div>
-          <p className="eyebrow">The index</p>
+          <p className="eyebrow">Search and filter</p>
           <h1 id="criteria-title">All {CORPUS.length} criteria</h1>
           <p className="lede">
             <Terms text="[WCAG](glossary#wcag), the Web Content Accessibility Guidelines, is the standard that says what an accessible web page has to do. Its requirements are [success criteria](glossary#success-criterion), the testable checks a web page has to pass, and each has a [level](glossary#level): Level A is the minimum and Level AA adds more." />{' '}

@@ -247,6 +247,10 @@ header.top nav [aria-current]:hover {
 }
 
 /* The theme toggle: a secondary button whose pressed state is drawn as well as announced. */
+/* The header holds two (Header.tsx): the wide one shows past 900px, the narrow one at or below. */
+.theme-toggle--narrow {
+  display: none;
+}
 .theme-toggle[aria-pressed='true'] {
   background: var(--chip-on-bg);
   border-color: var(--chip-on-bg);
@@ -545,10 +549,11 @@ footer.foot p {
   margin: 0 0 4px;
   font: var(--hw2) 19px/1.2 var(--fh), sans-serif;
 }
-.pledge li span:not(.mk) {
+.pledge li span {
   font-size: 16px;
 }
-.pledge .mk {
+/* One neutral tick for every commitment, in the panel's own ink. */
+.pledge li > svg {
   width: 20px;
   height: 20px;
   margin-top: 2px;
@@ -975,7 +980,7 @@ footer.foot p {
 }
 .wide > .prev {
   grid-column: 2;
-  grid-row: 1 / span 9;
+  grid-row: 1 / span 10;
   align-self: stretch;
   align-content: center;
   gap: 18px;
@@ -1022,7 +1027,7 @@ footer.foot p {
   margin-left: -8px;
 }
 
-/* Done well, done badly */
+/* Done badly, done well */
 .pairs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1055,6 +1060,7 @@ footer.foot p {
   padding: 16px 14px;
   border-radius: calc(var(--rad) * 0.5);
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35);
+  container-type: inline-size;
 }
 .tile .sm {
   font: 700 19px/1.15 var(--fh), sans-serif;
@@ -1080,6 +1086,25 @@ footer.foot p {
 .tag svg {
   flex: none;
 }
+.tag__score {
+  white-space: nowrap;
+}
+/* The longest badge ("Badly · 2.05 : 1") is about 135px. A tile narrower than that puts every
+   ratio on a second line, so the badly and well badges always take the same number of lines
+   (the tile is the container). */
+@container (max-width: 140px) {
+  .tag {
+    flex-wrap: wrap;
+    row-gap: 0;
+    border-radius: var(--rad-badge);
+  }
+  .tag__dot {
+    display: none;
+  }
+  .tag__score {
+    flex-basis: 100%;
+  }
+}
 .pairs p {
   margin: 0;
   color: var(--ink-2);
@@ -1089,6 +1114,20 @@ footer.foot p {
 .pairs .btn {
   align-self: flex-start;
   margin-top: auto;
+}
+/* `BackToPair`, after "Try it in the colour check": the way back to the card the pair came from. */
+.pair-back {
+  margin: -10px 0 14px;
+  font-size: var(--small);
+  font-weight: 600;
+}
+.pair-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* What a ratio can't tell you */
@@ -1272,33 +1311,14 @@ footer.foot p {
   font-weight: 600;
 }
 
-/* Dashed loop lines: decorative, behind the content, gone under 900px. */
-.loop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.loop path {
-  fill: none;
-  stroke: var(--loop);
-  stroke-width: 1.6px;
-  stroke-dasharray: 10px 9px;
-}
-
 /* Home's hero: words only, so the first screen explains before anything measures. */
 .hero {
-  position: relative;
   padding: 48px 0 0;
 }
 .hero .lede {
   max-width: 62ch;
 }
 .hero .txt {
-  position: relative;
-  z-index: 1;
   padding-top: 24px;
 }
 .hero h1 {
@@ -1370,8 +1390,11 @@ footer.foot p {
 }
 .path .num {
   grid-row: span 2;
+  /* One width for every number, so the titles beside them share a left edge. */
+  width: 3em;
   padding-top: 2px;
   font: 800 26px/1 var(--fh), sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .path h3 {
   font: var(--hw2) calc(var(--h3) * var(--ts)) / 1.15 var(--fh), sans-serif;
@@ -1384,8 +1407,28 @@ footer.foot p {
   font-size: var(--small);
   line-height: 1.45;
 }
+/*
+ * Reading time, then the "Read" mark (#157). The mark arrives after hydration into a slot that
+ * is always there, on a row of fixed height, so nothing moves when it does.
+ */
+.path .meta {
+  display: flex;
+  grid-column: 2;
+  gap: 14px;
+  height: 1.45em;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--small);
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.path .read {
+  color: var(--ink);
+  font-weight: 700;
+}
 
-/* Done well, done badly: Home's colour check sits above the pairs it loads. */
+/* Done badly, done well: Home's colour check sits above the pairs it loads. */
 .home-chk {
   margin: 0 0 calc(var(--gap) * 2);
 }
@@ -1478,12 +1521,19 @@ footer.foot p {
   margin: 28px 0 0;
 }
 
-/* The lab section: the criterion on the left, the fade lab on the right. */
+/* The lab section: the criterion above the fade lab. Side by side, its few lines left a tall
+   empty column beside the lab, so on wide screens the info is a row of its own: meta and name
+   on the left, the plain explanation on the right. */
 .spot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.spot .info {
+  display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 40px;
-  align-items: stretch;
+  grid-template-rows: auto 1fr;
+  column-gap: 40px;
 }
 .spot .info h3 {
   margin: 8px 0 18px;
@@ -1491,6 +1541,8 @@ footer.foot p {
   letter-spacing: -0.015em;
 }
 .spot .info > p:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   margin: 0;
   color: var(--ink-2);
 }
@@ -3853,8 +3905,8 @@ footer.foot p {
   .path {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .spot {
-    grid-template-columns: minmax(0, 1fr);
+  .spot .info {
+    display: block;
   }
   .limits {
     grid-template-columns: minmax(0, 1fr);
@@ -3878,18 +3930,34 @@ footer.foot p {
   }
   header.top {
     gap: 12px;
+    padding: 16px 0;
   }
-  /* Phones: the links wrap under the logo; the toggle stays beside it. */
+  /* Phones: the narrow toggle sits beside the logo, the links on one row under them. */
+  header.top .theme-toggle--wide {
+    display: none;
+  }
+  header.top .theme-toggle--narrow {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 0 14px;
+  }
   header.top nav {
-    order: 3;
     flex-basis: 100%;
     margin-left: 0;
   }
-  header.top .theme-toggle {
-    margin-left: auto;
+  header.top nav ul {
+    gap: 0;
   }
+  /* Sized so the five links fit one row at 390px; narrower screens wrap them. */
   header.top nav a {
-    padding: 10px 12px;
+    justify-content: center;
+    min-width: 44px;
+    padding: 10px 4px;
+    font-size: 16px;
+  }
+  .hero,
+  .hero .txt {
+    padding-top: 8px;
   }
   section.band {
     padding-top: calc(var(--sp) * 0.72);
@@ -3952,9 +4020,6 @@ footer.foot p {
   }
   .princ a {
     min-height: calc(340px * 0.68);
-  }
-  .loop {
-    display: none;
   }
   .chk,
   .wide {
