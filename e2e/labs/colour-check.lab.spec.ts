@@ -26,16 +26,6 @@ labCases([
     said: '1.91 to 1. Fails for body text, large text, enhanced text, and borders, icons and controls.',
   },
   {
-    name: 'the colour check on 1.4.1',
-    id: 'colour-check',
-    url: '/criteria/1.4.1/',
-    lab: '.lab-slot form.chk',
-    passing: '1.4.1 passes',
-    failing: '1.4.1 fails',
-    toFail: colourToFail,
-    said: COLOUR_SAID,
-  },
-  {
     name: 'the wide colour check',
     id: 'colour-check',
     url: '/colour-check/',

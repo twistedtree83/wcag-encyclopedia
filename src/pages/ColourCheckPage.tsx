@@ -1,18 +1,18 @@
 import { useEffect } from 'react';
 import { AA_BODY } from '../color/contrast';
-import { PairCard } from '../components/PairCard';
+import { BackToPair, PairCard, usePairTry } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Thresholds } from '../components/Thresholds';
-import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { pairFromSearch } from '../labs/colour-check/pairQuery';
-import { PAIRS, PRESETS, type ColourPair } from '../labs/colour-check/pairs';
+import { PAIRS, PRESETS } from '../labs/colour-check/pairs';
 
 /** The id of the wide check, and of its text-colour hex field (`cc-fg`). */
 const CHECK_ID = 'cc';
 
 /**
  * The Colour check page (design guide §9.2): head with quick-start chips, the wide check,
- * "Done well, done badly", what the numbers mean, the three contrast thresholds, and what a
+ * "Done badly, done well", what the numbers mean, the three contrast thresholds, and what a
  * ratio can't tell you.
  * `?fg=` and `?bg=` preload a pair once the page is live.
  */
@@ -28,10 +28,7 @@ export function ColourCheckPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const tryPair = ({ fg, bg }: ColourPair) => {
-    set(fg, bg);
-    showCheck(CHECK_ID);
-  };
+  const { tryPair, from } = usePairTry(state, CHECK_ID);
 
   return (
     <>
@@ -60,12 +57,18 @@ export function ColourCheckPage() {
         </ul>
       </section>
 
-      <ColourCheck state={state} id={CHECK_ID} wide title="Your colours" />
+      <ColourCheck
+        state={state}
+        id={CHECK_ID}
+        wide
+        title="Your colours"
+        back={from ? <BackToPair pair={from} /> : null}
+      />
 
       <section className="band" aria-labelledby="pairs-title">
         <div className="bh">
           <div>
-            <h2 id="pairs-title">Done well, done badly</h2>
+            <h2 id="pairs-title">Done badly, done well</h2>
             <p>
               Six mistakes we see most, each next to its fix. Load one into the colour check and
               try your own fix.

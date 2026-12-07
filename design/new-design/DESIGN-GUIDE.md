@@ -69,7 +69,7 @@ This is a site about accessibility, so its own design has to pass. These rules c
    - Its badge describes it in words, for example "Badly · 2.05 : 1".
    - A screen reader hears the description, never the unreadable text.
 7. **Nothing moves if you've asked it not to.** All transitions stop under `prefers-reduced-motion`, and the tweak bar's motion switch can turn hover movement off.
-8. **Pages reflow to 390px without sideways scrolling.** Grids collapse to one column, and the decorative loop lines disappear.
+8. **Pages reflow to 390px without sideways scrolling.** Grids collapse to one column.
 9. **One h1 per page, headings in order, landmarks on every page:** skip link, header, nav, main and footer.
 10. **Live changes are announced.** The colour check's verdict, result counts in the index and the tweak bar's status line use polite live regions. Updates are delayed slightly so a screen reader isn't flooded while someone drags a picker.
 
@@ -153,9 +153,8 @@ Each principle has a colour **and** a shape, so the grouping survives greyscale 
 | Marker edge on page | 3 | 4.2 | 3.8 |
 | Marker edge on the filter panel | 3 | 5.0 | 4.3 |
 | Marker edge on a pressed chip | 3 | 3.1 | 4.0 |
-| Marker edge on the pledge panel | 3 | 3.1 | 4.0 |
 
-The tightest pairs are the marker edge on a pressed chip and on the pledge panel in the dark theme, at 3.05 : 1. Don't darken `--line-2` (which `--mk-edge` aliases) or lighten `--chip-on-bg`, `--pledge-bg` or `--card-bg` without re-checking them. `--line-2` was `#6A6B70` in an earlier version, which failed at 2.4–2.7 : 1.
+The tightest pair is the marker edge on a pressed chip in the dark theme, at 3.05 : 1. Don't darken `--line-2` (which `--mk-edge` aliases) or lighten `--chip-on-bg` or `--card-bg` without re-checking them. The pledge panel's tick is drawn in `--pledge-fg`, so the pledge panel text row covers it. `--line-2` was `#6A6B70` in an earlier version, which failed at 2.4–2.7 : 1.
 
 ---
 
@@ -221,7 +220,7 @@ The mockup also loads Gabarito, Golos Text, Bricolage Grotesque, Familjen Grotes
 | Component | Desktop | Under 1100px | Under 900px |
 |---|---|---|---|
 | Home hero | Text 6 / colour check 5 | Stacked | Stacked |
-| Done well, done badly | 3 columns | 2 | 1 |
+| Done badly, done well | 3 columns | 2 | 1 |
 | Principle cards | 4 | 2 | 1 |
 | Index cards | 3 | 2 | 1 |
 | Contrast rules, New in 2.2 | 3 | 2 (news) | 1 |
@@ -269,7 +268,7 @@ Motion only ever shows a change the reader caused, and never carries meaning on 
 - **State changes use `--speed-state` with `--ease-out`.** A lab or stage changing because the reader changed something.
 - **A verdict flip settles.** The verdict line changes colour and its text scales from 0.94 back to 1 (`.settle`, keyframes `lab-settle`). No shake, no bounce, no overshoot. The first render never animates.
 - **Every animated change ends in a readable state and a text verdict**, so missing the animation loses nothing.
-- **Banned:** scroll-triggered entrances, parallax, page transitions, loops, and anything that runs without the reader causing it. The dashed loop lines are static.
+- **Banned:** scroll-triggered entrances, parallax, page transitions, loops, and anything that runs without the reader causing it.
 - The colour preview fades to greyscale over 0.2s when that option is checked.
 - New work never transitions `filter`: the vision filter on labs and stages switches instantly.
 - **`prefers-reduced-motion: reduce` and `data-motion="off"` make every change instant**: no transitions, no animations, no smooth scrolling. `data-motion="off"` also sets the lift to 0.
@@ -285,9 +284,10 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 ![Header](screenshots/components/header-nav-dark.png)
 
 - Logo: three accent dots (sky, sun, rose) plus "WCAG Encyclopedia" in Figtree 700 at 20px.
-- Nav links: Home, Criteria, Colour check, Blog, About. 17px Onest 500, 10px × 16px padding, 44px or more tall.
+- Nav links: Home, All criteria, Colour check, Blog, About. 17px Onest 500, 10px × 16px padding, 44px or more tall.
 - Current page: `aria-current="page"`, shown as an ink pill (`--nav-on-bg` / `--nav-on-fg`). Two alternatives are available: an underline in the sun colour, and plain bold underlined text.
-- On phones the links wrap under the logo.
+- Theme toggle: a small secondary button with a ☾ glyph and `aria-pressed`, labelled "Dark theme". It ends the row on wide screens.
+- At 900px and below the header is two rows: the logo with the toggle beside it, then the links on one row (16px, 10px × 4px padding, at least 44px wide, no gaps; screens narrower than about 390px wrap them). The toggle shows "Dark" with " theme" kept for screen readers, so its name still holds its visible word. The header renders a toggle in each place and CSS shows one, so Tab meets it where it is drawn.
 - Every page starts with a "Skip to content" link, styled like a primary button when focused.
 
 ### 8.2 Buttons
@@ -310,10 +310,11 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 
 - Eyebrow "Web accessibility, explained".
 - h1 "Build websites *everyone* can use".
-- Lede: what web accessibility is, the WHO figure (about one in six people worldwide) linked to its fact sheet, and what WCAG is, with its first uses linked to the glossary.
+- Lede: two sentences, what web accessibility is (its first use linked to the glossary) and what the site does. The WHO figure and what WCAG is sit in the "What is WCAG?" intro below, so on a 390x844 phone "Start here" is on the first screen.
+- At 900px and below the hero's top padding drops to 8px above and inside the text block.
 - Primary button "Start here", secondary button "Browse all 55 criteria".
 - No colour check and no stats row: the first screen explains, and nothing on it measures (§9.1). The screenshot shows the earlier hero.
-- Dashed loop lines sit behind, never crossing text.
+- No decorative lines. The dashed loop lines that sat behind it crossed the lede once the colour check left, so they were removed (§8.16).
 
 ### 8.4 Colour check (the signature component)
 
@@ -323,12 +324,13 @@ Each component lists its tokens and behaviour. All screenshots are in `screensho
 
 Anatomy, top to bottom:
 
-1. **Title and one-line instruction.**
+1. **Title and one-line instruction.** After "Try it in the colour check" on a pair card (§8.5), a link under the instruction leads back to that card: "← Back to “Pale grey on white”".
 2. **Inputs:**
    - "Text colour" and "Background", each a fieldset with a legend, a native colour picker and a hex text field.
    - The hex field accepts 3- or 6-digit codes, with or without `#`.
    - A partly typed code is ignored until it is valid, and restored when the field loses focus. The field never sets `aria-invalid`.
-   - Under each field a visible hint in `--ink-2`, "Hex code, 3 or 6 digits, such as #1A1C1C", says what it takes before the reader gets it wrong. The field names the hint as its description (`aria-describedby`).
+   - Under each field a visible hint in `--ink-2`, "Hex code, 3 or 6 digits, such as #1A1C1C", says what it takes before the reader gets it wrong. The field names the hint as its description (`aria-describedby`). "such as #1A1C1C" never breaks, so where the field is narrow (1440, two fields side by side) the hint wraps before "such as" and the example is never on a line of its own. A note about a dropped part-typed code sits under the hint.
+   - The native picker fills the frame's full height, so all of the cell that looks like the control is the control.
    - A round **swap** button between them has the label "Swap text and background colours".
    - **Focus:** the picker and the hex field each draw their own 3px `--focus` ring, inset inside the shared frame so the frame does not clip it. There is no ring on the frame round both, so a keyboard user can tell which of the two has focus. The ring sits on the frame's `--bg` (3 : 1 or more in both themes, in the token audit as "focus ring on the page"); on the picker a band of `--bg` separates it from the swatch, whatever colour the swatch is.
 3. **Preview:** drawn entirely in the two chosen colours, so you see the pair in use and not as a swatch. It contains:
@@ -348,7 +350,7 @@ Anatomy, top to bottom:
    - Large text AA, 3 : 1 (1.4.3)
    - Enhanced text AAA, 7 : 1 (1.4.6)
    - Borders, icons and controls AA, 3 : 1 (1.4.11)
-6. **Fix suggestion:** appears when body text fails.
+6. **Fix suggestion:** appears when body text fails, and says what it passes for: "Closest text colour that passes for body text: #767676, 4.54 : 1".
    - It finds the closest colour of the same hue that reaches 4.5 : 1 by mixing towards black and towards white, and keeps the smaller change.
    - A button applies it, for example "Use #767676". The row goes once the pair passes, so pressing it moves focus to the text colour's hex field.
 7. **Preview in greyscale** checkbox.
@@ -357,14 +359,15 @@ Anatomy, top to bottom:
 
 On the Colour check page the card is wide: inputs and results on the left, a large preview on the right. Quick-start chips above it load common pairs ("Ink on paper", "Grey on white", and so on). Each chip shows two overlapping dots.
 
-### 8.5 Done well, done badly
+### 8.5 Done badly, done well
 
 ![Pair card](screenshots/components/pair-card-dark.png)
 
 ![All six pairs](screenshots/components/pairs-grid-dark.png)
 
 - Each card has a title naming the mistake, two tiles side by side (**badly** on the left, **well** on the right), one sentence of advice, and a "Try it in the colour check" button that loads the bad pair and moves focus to the text-colour field.
-- Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1".
+- The check then shows one link back to the card the pair came from (a later card replaces it). It brings the card into view and puts focus on that card's "Try it in the colour check", where the reader left.
+- Each tile has a sample word ("Opening hours") in the pair's colours and a dark badge: "✗ Badly · 2.05 : 1" or "✓ Well · 6.48 : 1". A tile too narrow for the longest badge (a container query at 140px, as on a 390px phone) puts every ratio on a second line under the word and drops the dot, so the badly and well badges always take the same number of lines.
 - The badly tile's sample text is a pseudo-element hidden from assistive technology. The badge carries the meaning and includes the hex codes for screen readers.
 - The six pairs:
 
@@ -397,8 +400,9 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
   - level chips: All, A, AA and "New in 2.2"
 - Chips are toggle buttons with `aria-pressed`, at least 44px tall and fully round. Selected chips are ink-filled.
 - Search matches the number, name, plain explanation and "fails when" text.
-- A results line below ("Showing 6 of 55 criteria.") is a polite live region.
-- If nothing matches, a dashed box suggests what to try and holds a "Clear search and filters" button (outline style). The message mentions filters only when a chip is set. The button resets the search and every chip, brings the results back and moves focus to that panel's search field.
+- A results line below ("Showing 6 of 55 criteria.") is a polite live region. The cards follow each keystroke, but the line waits 500 ms after the last change (the lab shell's delay), so typing a word is announced once. Home's idle line is the exception and is set at once.
+- If nothing matches, a dashed box repeats the search and suggests what to try ("Nothing matches “zzzz”. Try a number such as 2.4, or a shorter word.") and holds the clear button, filled (`btn p`) so it stands apart from the outlined "Browse all 55 criteria" below. The message mentions filters only when a chip is set, and the button names only what is set: "Clear search", "Clear filters" or "Clear search and filters". It resets the search and every chip, brings the results back and moves focus to that panel's search field. While the count is 0 the results line also carries the hint, as screen-reader text, so the live region says what to try.
+- The destination is named "All criteria" everywhere: the main nav, the breadcrumb, the footer, Home's section heading. Buttons to it say "Browse all 55 criteria".
 
 ### 8.8 Index cards
 
@@ -421,9 +425,9 @@ On the Colour check page the card is wide: inputs and results on the left, a lar
 
 ![Demo lab](screenshots/components/demo-lab-dark.png)
 
-- Left: criterion meta, name and plain explanation.
-- Right: a lab panel with:
-  - an exhibit on `--exhibit` (sample heading and paragraph)
+- On Home, the criterion sits above the lab, not beside it: on wide screens its meta and name on the left and the plain explanation on the right, stacked below 1100px. Side by side, its few lines left a tall empty column next to the lab.
+- Below it, full width: a lab panel with:
+  - an exhibit on `--exhibit` (sample heading and paragraph). The sample heading, "Opening hours", is drawn as a heading but is a paragraph, as in the colour check's preview, so a sample that fails on purpose is not among the page's headings.
   - a labelled "Fade the text" slider, described for screen readers. The label holds only the name; the value ("18% faded") is shown beside it, hidden from assistive technology, and reaches it through the slider's value text alone, so the name does not change as it moves. The thumb and filled track take `--ink` as their accent colour (3 : 1 or more on the panel in both themes, in the token audit).
   - the live ratio
   - a scale bar on a log scale with ticks at 3, 4.5, 7 and 21
@@ -452,10 +456,10 @@ Six link cards, each in its own criterion's principle colour (sky, sun, rose or 
 ![Pledge](screenshots/components/pledge-dark.png)
 
 - An inverted panel: light in the dark theme, dark in the light theme.
-- The heading "This site meets the criteria it explains.", a paragraph, and four commitments, each marked with a principle shape:
+- The heading "This site meets the criteria it explains.", a paragraph, and four commitments, each marked with the same neutral tick in the panel's ink (the principle shapes mean a principle, and these carry none):
   - checked on every release
   - keyboard first
-  - broken examples are labelled
+  - fail examples are labelled
   - motion is optional
 
 ### 8.14 Criterion page parts
@@ -466,7 +470,7 @@ Six link cards, each in its own criterion's principle colour (sky, sun, rose or 
 
 ![Pager](screenshots/components/pager-dark.png)
 
-- **Breadcrumb:** Home / Criteria / *current*, in a labelled nav, with the current item marked `aria-current="page"`.
+- **Breadcrumb:** Home / All criteria / *current*, in a labelled nav, with the current item marked `aria-current="page"`.
 - **Head:**
   - meta line: marker, number, principle, level and an optional New tag
   - h1 with the criterion name
@@ -481,13 +485,11 @@ Six link cards, each in its own criterion's principle colour (sky, sun, rose or 
 
 ![Footer](screenshots/components/footer-dark.png)
 
-Logo and a one-line description, then three link columns: Principles, Tools (Colour check, Search criteria, New in 2.2, Glossary, Blog) and About. The columns sit in a navigation landmark labelled "Footer". 15px text in `--ink-2`, links underline on hover, and the top border is `--line`.
+Logo and a one-line description, then three link columns: Principles, Tools (Colour check, All criteria, New in 2.2, Glossary, Blog) and About. The columns sit in a navigation landmark labelled "Footer". 15px text in `--ink-2`, links underline on hover, and the top border is `--line`.
 
 ### 8.16 Dashed loop lines
 
-- Decorative SVG paths behind headers: 1.6px stroke in `--loop`, dashes of 10 with 9 gaps.
-- They are `aria-hidden`, ignore the pointer, sit behind content, never cross text, and are removed under 900px.
-- Colour, thickness, dash length and opacity are all tokens. `data-loops="off"` removes them.
+Removed. Home's hero was the last place they were drawn, and there they crossed the lede. The `--loop` colour went with them. Any later decoration must not cross text: Home's e2e checks that no decorative line overlaps text at 390, 1440 and 1920.
 
 ---
 
@@ -499,13 +501,13 @@ Sections, in order:
 
 Written for the newcomer (ADR 0008): the first screen explains, and nothing on it measures.
 
-1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a lede that says what web accessibility and WCAG are, with the WHO figure (about one in six people worldwide) linked to its fact sheet, and buttons to Start here and All criteria. No colour check.
-2. What is WCAG?: four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
-3. Start here: the learning path's six criteria in path order, each with a line on what it teaches.
+1. Hero: eyebrow "Web accessibility, explained", h1 "Build websites everyone can use", a two-sentence lede that says what web accessibility is and what the site does, and buttons to Start here and All criteria. No colour check.
+2. What is WCAG?: an intro with the WHO figure (about one in six people worldwide) linked to its fact sheet and what WCAG is, then four cards. What a success criterion is; Levels A, AA and AAA; why AA is the usual target; why laws point to WCAG.
+3. Start here: the learning path's six criteria in path order, each with a line on what it teaches. The step number has a fixed width (3em, tabular figures), so the titles beside it share a left edge. Under the line, in `--small` 600 `--ink-2` tabular figures, the step's reading time ("4 min"; screen readers hear "About 4 minutes to read."), worked out at build time from the words of the criterion's record (`readingMinutes`, 200 words a minute, rounded up). Beside it, once this browser has opened that step's page, "✓ Read" in 700 `--ink` (heard as "You have read this step."): a tick and a word, never colour alone. The list of steps read lives in localStorage only (`src/site/pathProgress.ts`), so the server writes every card unread and the mark lands after hydration in a slot of fixed height, so no card moves.
 4. Four principles: each card says who the principle helps.
 5. Try it: fade the text
-6. Done well, done badly, with the colour check above the pairs it loads
-7. The index: the filter panel, then "See all 55 criteria". No index cards and no results line until the reader types a search or presses a chip; then every match shows, with the results line. The state stays on the page (not in the URL), and "See all" always opens the unfiltered All criteria page.
+6. Done badly, done well, with the colour check above the pairs it loads
+7. All criteria: the filter panel, then "Browse all 55 criteria". No index cards until the reader types a search or presses a chip; until then the results line reads "Search, or pick a principle or level, to list criteria.", so the empty space is explained and a clear back to it is announced. Then every match shows, with the "Showing N of 55 criteria." line. The state stays on the page (not in the URL), and "Browse all" always opens the unfiltered All criteria page.
 8. New in 2.2
 9. The pledge
 
@@ -521,7 +523,7 @@ Sections, in order:
 
 1. Page head with eyebrow, h1 "Colour check. *Will people read it?*", a lede that says what contrast and a contrast ratio are and which criteria set the minimum, and the preset chips
 2. The wide colour check
-3. Done well, done badly
+3. Done badly, done well
 4. Three contrast criteria: the scale, then one card per criterion, 1.4.3, 1.4.6 (AAA, not in the index) and 1.4.11, each with its threshold's ratio (§8.11)
 5. What a ratio can't tell you: thin fonts, text over images, states, and colour as the only signal
 
@@ -533,7 +535,7 @@ URL parameters `?fg=` and `?bg=` preload a pair.
 
 ### 9.3 All criteria (`criteria.html`)
 
-- Page head with eyebrow "The index", h1 "All 55 criteria" and a lede that says what WCAG, a success criterion and a level are before the cards, plus a "How they split by principle" chart on the right with a line on what a principle is and a marker, name, count and bar for each principle.
+- Page head with eyebrow "Search and filter", h1 "All 55 criteria" and a lede that says what WCAG, a success criterion and a level are before the cards, plus a "How they split by principle" chart on the right with a line on what a principle is and a marker, name, count and bar for each principle.
 - Then the full filterable index.
 - URL parameters: `?p=1` to `?p=4` for a principle, `?q=` for a search, and `?new` for criteria new in 2.2.
 
@@ -627,7 +629,6 @@ The tweak bar is a design tool built into the mockup. Open it with the **Tweaks*
 - Principle cards
 - Filters, chips and badges
 - Colour check and demos
-- Dashed loop lines
 - Pledge panel and footer
 - Motion
 
@@ -680,7 +681,6 @@ Default (dark) values. Light-theme overrides are in [section 3](#3-colour).
 | Cards | `--card-bg` `--lift` `--pc-h` `--prev-pad` | `var(--raise)` `4px` `340px` `24px` |
 | Markers | `--mk-edge` | `var(--line-2)` |
 | Chips and badges | `--chip-on-bg` `--chip-on-fg` `--badge-bg` `--badge-fg` | `var(--ink)` `var(--bg)` `var(--ink)` `var(--bg)` |
-| Loops | `--loop` `--loop-w` `--loop-dash` `--loop-o` | `#8E8F93` `1.6px` `10px` `1` |
 | Motion | `--speed` | `.15s` |
 
 ---
@@ -695,7 +695,6 @@ Set on `<html>`. The defaults are listed first.
 | `data-nav` | `pill`, `underline`, `plain` | How the current nav item is marked |
 | `data-cards` | `filled`, `outline` | Card surfaces |
 | `data-shadow` | `none`, `soft`, `hard` | Shadow on cards and panels |
-| `data-loops` | `on`, `off` | Dashed loop lines |
 | `data-hero` | `split`, `stacked` | Home hero layout |
 | `data-motion` | `on`, `off` | Hover movement and transitions |
 | `data-eyebrow` | `normal`, `caps` | Eyebrow in sentence case or spaced capitals |

@@ -39,13 +39,30 @@ export function resultsLine({ shown, total }: Counts): string {
   return `Showing ${shown} of ${total} criteria.`;
 }
 
+function chipSet(query: Query): boolean {
+  return query.principle !== 'All' || query.level !== 'All' || query.newIn22;
+}
+
 /**
- * What the empty box says when nothing matches. It names filters only when a chip is set, so a
- * reader who only typed is not told to undo filters they never set.
+ * What to try when nothing matches. It names filters only when a chip is set, so a reader who
+ * only typed is not told to undo filters they never set. The count line carries it to the live
+ * region while the count is 0.
  */
+export function emptyHint(query: Query): string {
+  return chipSet(query)
+    ? 'Try a number such as 2.4, a shorter word, or fewer filters.'
+    : 'Try a number such as 2.4, or a shorter word.';
+}
+
+/** What the empty box says when nothing matches: the search repeated, then the hint. */
 export function emptyMessage(query: Query): string {
-  const chipSet = query.principle !== 'All' || query.level !== 'All' || query.newIn22;
-  return chipSet
-    ? 'Nothing matches. Try a number such as 2.4, a shorter word, or fewer filters.'
-    : 'Nothing matches. Try a number such as 2.4, or a shorter word.';
+  const text = query.text.trim();
+  return `Nothing matches${text ? ` “${text}”` : ''}. ${emptyHint(query)}`;
+}
+
+/** The empty box's button, naming only what is set: "Clear search", "Clear filters" or both. */
+export function clearLabel(query: Query): string {
+  const search = query.text.trim() !== '';
+  if (search && chipSet(query)) return 'Clear search and filters';
+  return search ? 'Clear search' : 'Clear filters';
 }

@@ -102,7 +102,7 @@ axeStates(['/criteria/?p=2', '/criteria/?q=zzzz']);
 
 /**
  * Home's index keeps its state on the page, not in the URL, so its empty state (the message and
- * the "Clear search and filters" button) is reached by typing, then scanned in every mode.
+ * the filled "Clear search" button) is reached by typing, then scanned in every mode.
  */
 for (const mode of MODES) {
   test(`/ with the index's empty state has no accessibility violations (${mode.name})`, async ({
@@ -113,7 +113,7 @@ for (const mode of MODES) {
     await page.emulateMedia({ colorScheme: mode.colorScheme });
     await openSitePage(page, '/');
     await page.locator('#index').getByRole('searchbox', { name: 'Search criteria' }).fill('zzzz');
-    await expect(page.getByRole('button', { name: 'Clear search and filters' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Clear search', exact: true })).toBeVisible();
     const results = await new AxeBuilder({ page })
       .withTags(SITE_TAGS)
       .exclude('[data-depicts-failure]')
@@ -126,5 +126,26 @@ for (const mode of MODES) {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflows, 'the empty state scrolls in two directions').toBe(false);
+  });
+}
+
+/**
+ * Home's step cards show "✓ Read" only in a browser that has opened the step (#157), so that
+ * state is reached by opening one, then scanned in every mode.
+ */
+for (const mode of MODES) {
+  test(`/ with a learning-path step read has no accessibility violations (${mode.name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: mode.width, height: 800 });
+    await page.emulateMedia({ colorScheme: mode.colorScheme });
+    await openSitePage(page, '/criteria/1.1.1/');
+    await openSitePage(page, '/');
+    await expect(page.locator('#start .read').first()).toContainText('Read');
+    const results = await new AxeBuilder({ page }).withTags(SITE_TAGS).include('#start').analyze();
+    expect(
+      results.violations,
+      results.violations.map((v) => `${v.id}: ${v.help}`).join('\n'),
+    ).toEqual([]);
   });
 }

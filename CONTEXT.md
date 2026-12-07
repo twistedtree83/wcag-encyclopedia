@@ -142,8 +142,8 @@ component, models, query module, `lab.ts` registration and `lab.css`. The regist
 by its `lab.ts`; `src/labs/shared/` holds the parts every lab uses and is not a lab folder.
 
 **Verdict** — the line in a lab stating whether the lab's current state passes or fails, naming
-the criterion by number and carrying a glyph as well as colour: "1.4.3 fails". A lab that judges
-one of a criterion's several thresholds adds that scope: "1.4.3 fails for body text". Every lab
+the criterion by number and carrying a glyph as well as colour: "1.4.3 fails". A lab that shows
+several thresholds names the one its verdict judges: "1.4.3 fails for body text". Every lab
 has exactly one, and it is announced politely after the reader stops changing things, and after
 Swap and Reset, naming the action.
 
@@ -196,8 +196,9 @@ Silent, so audio description appears as on-screen cues. Not a video file.
 examples, and any diff, demo or lab. The unit people link to.
 
 **Learning path** — the one curated order of six criteria a newcomer starts with, shown as
-"Start here" on Home. Each criterion page on it names its step and the next one. It is not
-saved anywhere; the step comes from the page.
+"Start here" on Home. Each criterion page on it names its step and the next one; the step
+comes from the page. The steps a reader has opened are kept in the browser's localStorage, so
+Home can mark them "Read".
 
 **Glossary** — `/glossary/`, the page defining the words a newcomer meets, one **glossary
 entry** (a term and one or two plain sentences) each. A page links a term's first use to its

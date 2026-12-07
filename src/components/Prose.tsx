@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
  * answer) comes back the same. A key is unique on its page.
  */
 
-type Tag = 'p' | 'ol' | 'div';
+type Tag = 'p' | 'ol' | 'div' | 'span';
 
 let kept: ReadonlyMap<string, string> | undefined;
 

@@ -2,16 +2,19 @@ import { useState, type ReactNode } from 'react';
 import { EMPTY_QUERY, filterCriteria, isFiltering, type Query } from '../catalog/filter';
 import { Filters, clearFilters } from '../components/Filters';
 import { CriteriaResults } from '../components/CriteriaResults';
-import { PairCard } from '../components/PairCard';
+import { BackToPair, PairCard, usePairTry } from '../components/PairCard';
 import { Terms } from '../components/Terms';
 import { Pledge } from '../components/Pledge';
 import { Marker } from '../components/Tags';
 import { CORPUS, criteriaInPrinciple, criterionOrThrow } from '../criteria/corpus';
+import { Prose } from '../components/Prose';
+import { readingMinutes } from '../criteria/readingTime';
 import { LEARNING_PATH, PRINCIPLES, principleFor } from '../criteria/structure';
 import type { CriterionRecord } from '../criteria/types';
-import { ColourCheck, showCheck, useColourPair } from '../labs/colour-check/ColourCheck';
+import { ColourCheck, useColourPair } from '../labs/colour-check/ColourCheck';
 import { FadeLab } from '../labs/fade-text/FadeLab';
-import { PAIRS, type ColourPair } from '../labs/colour-check/pairs';
+import { PAIRS } from '../labs/colour-check/pairs';
+import { useStepsRead } from '../site/pathProgress';
 import { useRoute } from '../site/RouteContext';
 import { PATHS, criterionPath } from '../site/routes';
 
@@ -24,7 +27,10 @@ const INDEX_ID = 'home';
 /** The criterion the lab section is about. */
 const LAB_CRITERION = '1.4.3';
 
-/** The source of the hero's disability figure: WHO, "Disability", fact sheet of 7 March 2023. */
+/**
+ * The source of the disability figure in "What is WCAG?": WHO, "Disability", fact sheet of
+ * 7 March 2023.
+ */
 const WHO_FACT_SHEET = 'https://www.who.int/news-room/fact-sheets/detail/disability-and-health';
 
 /**
@@ -49,9 +55,9 @@ const record = (num: string, where: string): CriterionRecord => criterionOrThrow
 
 /**
  * Home (design guide §9.1), written for the newcomer (ADR 0008). The hero says what web
- * accessibility and WCAG are, then: what is WCAG, start here (the learning path), the four
- * principles, the fade lab, done well and done badly with the colour check, the index, new in
- * 2.2 and the pledge. Every count is taken from the corpus.
+ * accessibility is and what the site does, then: what is WCAG, start here (the learning path),
+ * the four principles, the fade lab, done badly and done well with the colour check, the index,
+ * new in 2.2 and the pledge. Every count is taken from the corpus.
  */
 export function HomePage() {
   return (
@@ -75,10 +81,6 @@ function Hero() {
   const { href } = useRoute();
   return (
     <section className="hero" aria-labelledby="home-title">
-      <svg className="loop" viewBox="0 0 1168 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M640 860 C 700 800, 660 720, 560 740" />
-        <path d="M560 20 C 600 80, 520 140, 600 180" />
-      </svg>
       <div className="txt">
         <p className="eyebrow">Web accessibility, explained</p>
         <h1 id="home-title">
@@ -86,9 +88,6 @@ function Hero() {
         </h1>
         <p className="lede">
           <Terms text="[Web accessibility](glossary#accessibility) means building websites that disabled people can use too: people who are blind and listen to a page read aloud, who use a keyboard instead of a mouse, who read captions instead of listening, or who need text bigger and clearer." />{' '}
-          The <a href={WHO_FACT_SHEET}>World Health Organization</a> estimates that about one in
-          six people worldwide, 1.3 billion in all, have a significant disability.{' '}
-          <Terms text="The [Web Content Accessibility Guidelines](glossary#wcag) (WCAG) are the standard that says what an accessible page has to do." />{' '}
           {`This site explains the ${TOTAL} checks most websites are asked to meet, each in plain language and shown broken and then fixed.`}
         </p>
         <div className="cta">
@@ -146,6 +145,9 @@ function WhatIsWcag() {
         <div>
           <h2 id="wcag-title">What is WCAG?</h2>
           <p>
+            The <a href={WHO_FACT_SHEET}>World Health Organization</a> estimates that about one in
+            six people worldwide, 1.3 billion in all, have a significant disability.{' '}
+            <Terms text="The [Web Content Accessibility Guidelines](glossary#wcag) (WCAG) are the standard that says what an accessible page has to do." />{' '}
             WCAG is written by the World Wide Web Consortium (W3C), the body that sets standards
             for the web. This site follows version 2.2, published in October 2023. These four
             cards explain the words the rest of the site uses.
@@ -164,9 +166,15 @@ function WhatIsWcag() {
   );
 }
 
-/** The learning path (CONTEXT.md): six criteria in teaching order, each with what it teaches. */
+/**
+ * The learning path (CONTEXT.md): six criteria in teaching order, each with what it teaches,
+ * how long its page takes to read, and (#157) a "Read" mark once this browser has opened it.
+ * The reading time comes from the record's words, which only the server has (ADR 0009), so it
+ * sits in a `Prose`. The read mark is applied after mount into a slot the server writes empty.
+ */
 function StartHere() {
   const { href } = useRoute();
+  const read = useStepsRead();
   return (
     <section className="band" id="start" aria-labelledby="start-title">
       <div className="bh">
@@ -180,6 +188,7 @@ function StartHere() {
       <ol className="path">
         {LEARNING_PATH.map(({ num, line }, i) => {
           const step = record(num, 'Start here');
+          const minutes = readingMinutes(step);
           return (
             <li key={num}>
               <a href={href(criterionPath(num))} className="surf">
@@ -187,6 +196,22 @@ function StartHere() {
                 <span className="num">{step.num}</span>
                 <h3>{step.name}</h3>
                 <p>{line}</p>
+                <span className="meta">
+                  <Prose as="span" id={`path-time-${num}`} className="time">
+                    <span aria-hidden="true">{`${minutes} min`}</span>
+                    <span className="sr">
+                      {` About ${minutes} minute${minutes === 1 ? '' : 's'} to read.`}
+                    </span>
+                  </Prose>
+                  <span className="read">
+                    {read.has(num) ? (
+                      <>
+                        <span aria-hidden="true">✓ Read</span>
+                        <span className="sr"> You have read this step.</span>
+                      </>
+                    ) : null}
+                  </span>
+                </span>
               </a>
             </li>
           );
@@ -265,18 +290,13 @@ function Lab() {
 function Pairs() {
   const { href } = useRoute();
   const check = useColourPair();
-  const { set } = check;
-
-  const tryPair = ({ fg, bg }: ColourPair) => {
-    set(fg, bg);
-    showCheck(CHECK_ID);
-  };
+  const { tryPair, from } = usePairTry(check, CHECK_ID);
 
   return (
     <section className="band" id="pairs" aria-labelledby="pairs-title">
       <div className="bh">
         <div>
-          <h2 id="pairs-title">Done well, done badly</h2>
+          <h2 id="pairs-title">Done badly, done well</h2>
           <p>
             Contrast, how strongly text stands out from its background, is one of the failures
             audits find most often. Try your own colours in the check, or load any pair below into
@@ -295,6 +315,7 @@ function Pairs() {
           level={3}
           title="Check a colour pair"
           explain={false}
+          back={from ? <BackToPair pair={from} /> : null}
         />
       </div>
       <ul className="pairs">
@@ -309,7 +330,7 @@ function Pairs() {
 /**
  * The index: the filter panel, and no cards until the reader searches or presses a chip. Any
  * search text or chip shows every match, the same way the All criteria page does. The state
- * stays on this page, not in the URL, and "See all" always opens the unfiltered page.
+ * stays on this page, not in the URL, and "Browse all" always opens the unfiltered page.
  */
 function Index() {
   const { href } = useRoute();
@@ -319,7 +340,7 @@ function Index() {
     <section className="band index" id="index" aria-labelledby="index-title">
       <div className="bh">
         <div>
-          <h2 id="index-title">The index</h2>
+          <h2 id="index-title">All criteria</h2>
           <p>
             Every Level A and AA success criterion in WCAG 2.2. Search by number, name, or the
             way it usually goes wrong.
@@ -336,7 +357,7 @@ function Index() {
       />
       <p className="more">
         <a className="btn o" href={href(PATHS.criteria)}>
-          {`See all ${TOTAL} criteria`}
+          {`Browse all ${TOTAL} criteria`}
         </a>
       </p>
     </section>

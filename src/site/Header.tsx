@@ -19,19 +19,24 @@ const SECTION: Record<PageKind, string | undefined> = {
 
 const LINKS = [
   { to: PATHS.home, label: 'Home' },
-  { to: PATHS.criteria, label: 'Criteria' },
+  { to: PATHS.criteria, label: 'All criteria' },
   { to: PATHS.colourCheck, label: 'Colour check' },
   { to: PATHS.blog, label: 'Blog' },
   { to: PATHS.about, label: 'About' },
 ] as const;
 
-/** Logo, main nav (current section marked), and the theme toggle at the end. */
+/**
+ * Logo, main nav (current section marked), and the theme toggle: at the end of the row on wide
+ * screens, beside the logo on phones. CSS shows one of the two, so Tab order follows the drawn
+ * order at every width.
+ */
 export function Header() {
   const { route, href } = useRoute();
   const section = SECTION[route.page];
   return (
     <header className="top">
       <Brand />
+      <ThemeToggle place="narrow" />
       <nav aria-label="Main">
         <ul>
           {LINKS.map(({ to, label }) => (
@@ -43,7 +48,7 @@ export function Header() {
           ))}
         </ul>
       </nav>
-      <ThemeToggle />
+      <ThemeToggle place="wide" />
     </header>
   );
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render } from '../src/entry-server';
 import { routeFor } from '../src/site/routes';
+import { CORPUS } from '../src/criteria/corpus';
 
 /**
  * The words the site uses to say what a success criterion is. The All criteria hero says it
@@ -32,5 +33,41 @@ describe('what a success criterion is', () => {
     expect(lede(page('criteria/'))).toContain('broken and then fixed');
     expect(lede(page(''))).toContain('broken and then fixed');
     expect(footer(page(''))).toContain('broken and then fixed');
+  });
+});
+
+/**
+ * One name for the criteria list (#153): "All criteria" wherever the page is named, and every
+ * button to it says "Browse all 55 criteria", the count taken from the corpus. "The index" and
+ * "See all" are gone from the page.
+ */
+describe('the name of the criteria list', () => {
+  /** Each page, and the relative address it links the criteria list by. */
+  const HREFS: Record<string, string> = {
+    '': 'criteria/',
+    'criteria/1.4.3/': '../',
+    'about/': '../criteria/',
+    'glossary/': '../criteria/',
+  };
+  const PATHS = Object.keys(HREFS);
+  const BROWSE = `Browse all ${CORPUS.length} criteria`;
+
+  it('is linked only as All criteria or Browse all <count> criteria', () => {
+    for (const path of PATHS) {
+      const href = HREFS[path]!.replaceAll('.', '\\.').replaceAll('/', '\\/');
+      const anchor = new RegExp(`<a [^>]*href="${href}"[^>]*>(.*?)</a>`, 'gs');
+      const links = [...page(path).matchAll(anchor)];
+      const names = links.map((m) => text(m[1]!).trim());
+      expect(names.length, path).toBeGreaterThan(0);
+      for (const name of names) {
+        expect(['All criteria', BROWSE], `${path}: ${name}`).toContain(name);
+      }
+    }
+  });
+
+  it('is never called the index or See all', () => {
+    for (const path of [...PATHS, 'criteria/']) {
+      expect(text(page(path)), path).not.toMatch(/The index|See all/);
+    }
   });
 });

@@ -41,7 +41,9 @@ export function FadeLab() {
         {...(s.verdict.passes ? {} : { 'data-depicts-failure': true })}
         style={{ color: s.colour }}
       >
-        <h4>Opening hours</h4>
+        {/* Styled as a heading but a paragraph: a sample that fails on purpose is not one of
+            the page's headings (as in the colour check's preview). */}
+        <p className="lab__exhibit-h">Opening hours</p>
         <p>Monday to Friday, nine until five. Closed on public holidays.</p>
       </div>
 
