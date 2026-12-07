@@ -500,7 +500,7 @@ export const G2_5: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A "Send" button’s code listens for pointerdown, but only to make the button look pressed. The message is sent by its click handler. Does it pass 2.5.2?',
+        'A “Send” button’s code listens for pointerdown, but only to make the button look pressed. The message is sent by its click handler. Does it pass 2.5.2?',
       answer:
         '2.5.2 is about what runs on the press, and here the press only changes how the button looks. ' +
         'The message goes when the click fires, on release, so sliding off the button before letting go still sends nothing. ' +
@@ -542,12 +542,12 @@ export const G2_5: readonly CriterionRecord[] = [
     labs: ['label-in-name'],
     gist: 'The name a control has in its code has to contain the words shown on it, so people can say them.',
     plain:
-      'A control that shows words, such as a button reading "Send" or a field with a [label](glossary#label) beside it, must have an [accessible name](glossary#accessible-name) that contains those words. ' +
+      'A control that shows words, such as a button reading “Send” or a field with a [label](glossary#label) beside it, must have an [accessible name](glossary#accessible-name) that contains those words. ' +
       'The accessible name is the name in the code that software reads out or listens for, and it can differ from the words on screen, for instance when aria-label sets it. ' +
-      'Keep the visible words in the name, best at the start, so that saying "click Send" finds the button.',
+      'Keep the visible words in the name, best at the start, so that saying “click Send” finds the button.',
     impact:
-      'People who use [voice control](glossary#voice-control), operating a computer by speaking, say the words they see on a control, such as "click Send". ' +
-      'If the control’s name in the code is "Submit form" instead, the command matches nothing, and they are left guessing at a name they cannot see. ' +
+      'People who use [voice control](glossary#voice-control), operating a computer by speaking, say the words they see on a control, such as “click Send”. ' +
+      'If the control’s name in the code is “Submit form” instead, the command matches nothing, and they are left guessing at a name they cannot see. ' +
       'People who see the screen and also hear it read aloud by a [screen reader](glossary#screen-reader) are confused when the name they hear differs from the label they see, and people with cognitive disabilities most of all.',
     history:
       '[WCAG](glossary#wcag) 1.0 (1999) asked for each label to be tied to its form control in the code, and WCAG 2.0 (2008) asked for every control to have a name, but neither said the name must match the words on screen. ' +
@@ -572,7 +572,7 @@ export const G2_5: readonly CriterionRecord[] = [
             <span className="namebox__aria">aria-label="Submit form"</span>
           </div>
           <p className="example-note">
-            "Click Send" matches nothing. The label was probably added to be helpful, and it
+            “Click Send” matches nothing. The label was probably added to be helpful, and it
             silently broke voice control for that button.
           </p>
         </>
@@ -601,18 +601,18 @@ export const G2_5: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A link shows the words "Read more", and its aria-label is "Annual report 2025". Does it pass 2.5.3?',
+        'A link shows the words “Read more”, and its aria-label is “Annual report 2025”. Does it pass 2.5.3?',
       answer:
-        'The name in the code drops the words on screen, so saying "click Read more" finds nothing, even though a screen reader reads out a clear name. ' +
-        'Use "Read more about the annual report 2025", which keeps the visible words at the start, or put the report’s name in the visible text.',
+        'The name in the code drops the words on screen, so saying “click Read more” finds nothing, even though a screen reader reads out a clear name. ' +
+        'Use “Read more about the annual report 2025”, which keeps the visible words at the start, or put the report’s name in the visible text.',
       verdict: 'fail',
     },
     procedure: [
       'List every control on the page that shows text on screen: buttons, links, and form fields with a label beside them.',
       'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and read the accessible name of each one.',
       'Check that the name contains the visible text, in the same order. Differences of capital letters and punctuation do not matter.',
-      'Where the name adds words, check that the visible text comes first: a button showing "Send" named "Send message" is better than one named "Message: send".',
-      'Turn on speech recognition (Voice Control on a Mac, Voice access on Windows 11) and say "Click" followed by the visible text of each control. Check that it activates the right one.',
+      'Where the name adds words, check that the visible text comes first: a button showing “Send” named “Send message” is better than one named “Message: send”.',
+      'Turn on speech recognition (Voice Control on a Mac, Voice access on Windows 11) and say “Click” followed by the visible text of each control. Check that it activates the right one.',
     ],
     questions: [
       {
@@ -626,9 +626,9 @@ export const G2_5: readonly CriterionRecord[] = [
           'No. 2.5.3 applies only where there is visible text to match. An icon button still needs a name that says what it does, which 4.1.2 Name, Role, Value covers.',
       },
       {
-        question: 'Does a close button shown as "X" need the name "X"?',
+        question: 'Does a close button shown as “X” need the name “X”?',
         answer:
-          'No. A symbol is not treated as a text label, so name the button for what it does, such as "Close".',
+          'No. A symbol is not treated as a text label, so name the button for what it does, such as “Close”.',
       },
     ],
   },
@@ -784,7 +784,7 @@ export const G2_5: readonly CriterionRecord[] = [
             </span>
           </div>
           <p className="example-note">
-            Buttons, a "move to position" field, or cut-and-paste all satisfy it. Dragging
+            Buttons, a “move to position” field, or cut-and-paste all satisfy it. Dragging
             stays for those who prefer it — this criterion never asks you to remove it.
           </p>
         </>

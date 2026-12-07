@@ -397,7 +397,7 @@ export const G2_4: readonly CriterionRecord[] = [
     plain:
       'Every page needs a title that says what it is about: the text in its title element, which the browser shows in the tab, in bookmarks and in search results. ' +
       'A [screen reader](glossary#screen-reader), software that reads the page aloud, reads the title first when a page loads. ' +
-      'A title that names the page, such as "Delivery", before the site name passes; the site name alone on every page does not.',
+      'A title that names the page, such as “Delivery”, before the site name passes; the site name alone on every page does not.',
     impact:
       'People who use a screen reader hear the title first, and it tells them which page they have landed on without reading any of it. ' +
       'People with visual disabilities who keep several pages open tell them apart by their titles, and people with memory or reading disabilities use the title to recognise a page. ' +
@@ -446,10 +446,10 @@ export const G2_4: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'Each page of a shop has its own h1, such as "Delivery" or "Basket", but the title element on every page reads "Acme shop". Does it pass 2.4.2?',
+        'Each page of a shop has its own h1, such as “Delivery” or “Basket”, but the title element on every page reads “Acme shop”. Does it pass 2.4.2?',
       answer:
         '2.4.2 is about the title element, the text in the browser tab, and the same title on every page does not say which page you are on. ' +
-        'The h1 does not count for it. Put the page’s own words first: "Delivery | Acme shop".',
+        'The h1 does not count for it. Put the page’s own words first: “Delivery | Acme shop”.',
       verdict: 'fail',
     },
     procedure: [
@@ -468,7 +468,7 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Must every page title be unique?',
         answer:
-          'No, the criterion does not say so, but a title that tells a page apart from the others is what it is for. Ten tabs all called "Home" do not help anyone find the page they wanted.',
+          'No, the criterion does not say so, but a title that tells a page apart from the others is what it is for. Ten tabs all called “Home” do not help anyone find the page they wanted.',
       },
       {
         question: 'Does a single-page app have to change the title when the view changes?',
@@ -546,7 +546,7 @@ export const G2_4: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'An "Account" button opens a menu that appears just below it, but the menu’s links come at the end of the page’s code. After you open it, Tab goes through the rest of the page before it reaches the menu. Does it pass 2.4.3?',
+        'An “Account” button opens a menu that appears just below it, but the menu’s links come at the end of the page’s code. After you open it, Tab goes through the rest of the page before it reaches the menu. Does it pass 2.4.3?',
       answer:
         'The menu shows next to its button, but focus reaches it only after everything else on the page, so a keyboard user cannot find it. ' +
         'Put the menu’s code straight after the button, or move focus into the menu when it opens.',
@@ -588,10 +588,10 @@ export const G2_4: readonly CriterionRecord[] = [
     gist: 'A link’s purpose must be clear from its text or the sentence around it.',
     plain:
       'Where a link goes, or what it does, must be clear from its text, or from its text together with the sentence, paragraph, list item or table cell it sits in. ' +
-      '"Read the annual report" is clear alone; "read more" is clear only when its sentence names the report. ' +
+      '“Read the annual report” is clear alone; “read more” is clear only when its sentence names the report. ' +
       'Text that is clear alone is better still, because a [screen reader](glossary#screen-reader), which reads the page aloud, can list every link on a page without the words around them.',
     impact:
-      'People who are blind often move from link to link, or call up a list of the links, to decide where to go, and "read more" heard five times tells them nothing. ' +
+      'People who are blind often move from link to link, or call up a list of the links, to decide where to go, and “read more” heard five times tells them nothing. ' +
       'People with motor disabilities can skip the links they do not need, saving the key presses it takes to follow a link and come back. ' +
       'People with cognitive disabilities are less likely to land on a page they did not want and lose their way.',
     history:
@@ -667,24 +667,24 @@ export const G2_4: readonly CriterionRecord[] = [
     },
     quickCheck: {
       question:
-        'A news page lists its stories, each in its own list item: the headline, then a link reading "Read more". A screen reader’s list of links shows "Read more" five times. Does it pass 2.4.4?',
+        'A news page lists its stories, each in its own list item: the headline, then a link reading “Read more”. A screen reader’s list of links shows “Read more” five times. Does it pass 2.4.4?',
       answer:
-        '2.4.4 lets the context explain a link, and each "Read more" shares a list item with the headline it belongs to, which a screen reader can read out with it. ' +
+        '2.4.4 lets the context explain a link, and each “Read more” shares a list item with the headline it belongs to, which a screen reader can read out with it. ' +
         'The links list a tester sees is less useful, which is why the stricter 2.4.9 Link Purpose (Link Only) asks for link text that is clear alone.',
       verdict: 'pass',
     },
     procedure: [
       'List every link on the page. A screen reader’s links list does this for you: Insert+F7 in NVDA, or the Links menu of the VoiceOver rotor on a Mac.',
-      'Read each link text on its own and note any that does not say where it goes, such as "Read more", "Click here" or "Details".',
+      'Read each link text on its own and note any that does not say where it goes, such as “Read more”, “Click here” or “Details”.',
       'For each one noted, read the sentence, paragraph, list item or table cell that holds it, and the heading of its table column. Check that the purpose is clear from the link together with that context.',
       'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and check each image link and icon link. Check that its name says where it goes.',
       'Check that links which go to different places do not share the same text in the same context.',
     ],
     questions: [
       {
-        question: 'Does a "Read more" link fail 2.4.4?',
+        question: 'Does a “Read more” link fail 2.4.4?',
         answer:
-          'Only when its context does not say what it is about. A "Read more" in the same paragraph or list item as the article title it belongs to passes, because the purpose comes from the two together.',
+          'Only when its context does not say what it is about. A “Read more” in the same paragraph or list item as the article title it belongs to passes, because the purpose comes from the two together.',
       },
       {
         question: 'Can I fix vague link text with aria-label or hidden text?',
@@ -694,7 +694,7 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Is a link whose purpose nobody can guess allowed?',
         answer:
-          'Only when it is unclear to everyone, by design. A game where you choose between "Door 1" and "Door 2" passes, because no reader is meant to know where each leads.',
+          'Only when it is unclear to everyone, by design. A game where you choose between “Door 1” and “Door 2” passes, because no reader is meant to know where each leads.',
       },
     ],
   },
@@ -746,7 +746,7 @@ export const G2_4: readonly CriterionRecord[] = [
           <div className="crumbs">Home › Support › Billing › Invoices › VAT</div>
           <div className="notice">
             <span className="notice__title">Also reachable by</span>
-            <span>Search · A–Z index · "VAT" linked from three related articles</span>
+            <span>Search · A–Z index · “VAT” linked from three related articles</span>
           </div>
           <p className="example-note">
             This site offers the main navigation, the All criteria index with search and
@@ -799,11 +799,11 @@ export const G2_4: readonly CriterionRecord[] = [
     gist: 'Headings and labels must say what their section or field is about.',
     plain:
       'Headings and [labels](glossary#label) must describe what they introduce: a heading says what its section is about, and a label says what a form field or control is for. ' +
-      '"Returns and refunds" describes a section; "More" does not. ' +
+      '“Returns and refunds” describes a section; “More” does not. ' +
       'This criterion asks only that the words describe; whether a heading is marked up as one in the code is 1.3.1.',
     impact:
       'People who read slowly or have a limited short-term memory use headings to guess what each section holds, and go straight to the one they need. ' +
-      'People who use a [screen reader](glossary#screen-reader), software that reads the page aloud, often call up a list of a page’s headings to find their way, and a list reading "More", "Information", "Details" tells them nothing. ' +
+      'People who use a [screen reader](glossary#screen-reader), software that reads the page aloud, often call up a list of a page’s headings to find their way, and a list reading “More”, “Information”, “Details” tells them nothing. ' +
       'Clear labels tell everyone filling in a form what to enter.',
     history:
       '[WCAG](glossary#wcag) 1.0 (1999) asked, at its lowest priority, only that headings and paragraphs start with the words that tell them apart. ' +
@@ -826,13 +826,13 @@ export const G2_4: readonly CriterionRecord[] = [
           </div>
           <p className="example-note">
             Correctly marked up as headings — 1.3.1 passes. A screen reader user pulling up
-            the heading list to find the returns policy gets "More", "Information", "Details".
+            the heading list to find the returns policy gets “More”, “Information”, “Details”.
           </p>
         </>
       ),
     },
     pass: {
-      caption: 'Headings that answer "what is under here".',
+      caption: 'Headings that answer “what is under here”.',
       live: { Example: DescriptiveHeadings, keys: HEADING_KEYS, instruments: ['announcement-log'] },
       render: () => (
         <>
@@ -843,22 +843,22 @@ export const G2_4: readonly CriterionRecord[] = [
           </div>
           <p className="example-note">
             The test is whether the heading list alone is a usable table of contents. Same for
-            labels: "Name" beats "Enter your details here".
+            labels: “Name” beats “Enter your details here”.
           </p>
         </>
       ),
     },
     quickCheck: {
       question:
-        'A contact form labels its two fields "Field 1" and "Field 2". Placeholder text inside them says "Email" and "Phone", and disappears as you type. Does it pass 2.4.6?',
+        'A contact form labels its two fields “Field 1” and “Field 2”. Placeholder text inside them says “Email” and “Phone”, and disappears as you type. Does it pass 2.4.6?',
       answer:
         'The labels say nothing about what to enter, and the placeholder that does vanishes as soon as someone starts typing. ' +
-        'Put "Email" and "Phone" in the labels themselves.',
+        'Put “Email” and “Phone” in the labels themselves.',
       verdict: 'fail',
     },
     procedure: [
       'List the headings on the page. A screen reader’s headings list does this for you: Insert+F7 in NVDA, or the Headings menu of the VoiceOver rotor on a Mac.',
-      'Read each heading on its own and check that it says what the section under it is about. "Section 2" or "More" says nothing.',
+      'Read each heading on its own and check that it says what the section under it is about. “Section 2” or “More” says nothing.',
       'List the labels of every form field and control, as they appear on screen. Check that each one says what to enter or what the control does.',
       'Open the accessibility inspector in your browser (the Accessibility pane in Chrome or Edge DevTools, or the Accessibility tab in Firefox) and check the name of each control. Where it differs from the visible label, check that it is accurate too.',
     ],
@@ -871,12 +871,12 @@ export const G2_4: readonly CriterionRecord[] = [
       {
         question: 'Do headings and labels have to be long to be descriptive?',
         answer:
-          'No. One word can be enough if it tells the person what is there. "Email" is a descriptive label; "Enter the email address you would like us to use" is no clearer.',
+          'No. One word can be enough if it tells the person what is there. “Email” is a descriptive label; “Enter the email address you would like us to use” is no clearer.',
       },
       {
         question: 'Must every heading on a page be unique?',
         answer:
-          'No, 2.4.6 does not say so. Repeating "Ingredients" and "Method" under each recipe is fine, because each heading still says what its own section holds.',
+          'No, 2.4.6 does not say so. Repeating “Ingredients” and “Method” under each recipe is fine, because each heading still says what its own section holds.',
       },
     ],
   },

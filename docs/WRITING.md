@@ -63,6 +63,7 @@ and glossary entry. Code is not read.
 | "tapestry" | A metaphor that stands in for the actual list of things. |
 | "a testament to" | Praise in place of evidence. |
 | "plays a crucial role" | It says something matters without saying what it does (also "vital", "key", "pivotal" role). Say what it does. |
+| straight apostrophes and quotation marks | The site sets copy with curly marks: ’ for an apostrophe, “ ” around a quotation. A straight `'` or `"` is a typewriter mark that reads as code or unfinished text. Markup written out in prose, such as `lang="en"` or `alt=""`, is code and keeps its straight quotes. `e2e/quotes.spec.ts` holds every built page to the same, components and labs included. |
 | more than one em dash in a paragraph | A run of dashes reads as breathless and hides the structure of the sentence. Use one, or a comma, a colon or a new sentence. |
 | three-item lists of adjectives | "Fast, simple and accessible" is rhythm, not information. Keep the one you can show, and show it. A list of nouns ("borders, icons and focus rings") is fine. |
 

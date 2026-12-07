@@ -2,6 +2,7 @@
 title: "Keyboard accessibility: reach it, leave it, see it"
 description: The WCAG 2.2 criteria a keyboard user meets on every page, from reaching each control to seeing where focus is, with a check you can run with the Tab key.
 published: 2026-11-28
+updated: 2026-12-07
 criteria: [2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11, 1.4.11]
 ---
 
@@ -24,7 +25,7 @@ for the detail.
 [2.1.1 Keyboard](/criteria/2.1.1/), Level A, asks that everything the page does can be done
 from a keyboard. That covers buttons and links, and also menus, sliders, sortable tables, drag
 and drop, and any custom widget. The keyboard route does not have to be the same as the mouse
-route. A list you reorder by dragging can pass with "Move up" and "Move down" buttons beside
+route. A list you reorder by dragging can pass with “Move up” and “Move down” buttons beside
 each item. What matters is that the result can be reached.
 
 There is one exception. A function that depends on the path of a movement, not only where it
@@ -41,7 +42,7 @@ route, it takes none away.
 
 The most common failure is a `div` or `span` styled to look like a button. It works with a
 mouse, so it looks finished. It takes no focus, Enter and Space do nothing, and a screen reader
-reads it as text. Try it below with "Press Tab".
+reads it as text. Try it below with “Press Tab”.
 
 ::example{num="2.1.1"}
 
@@ -57,7 +58,7 @@ The fix is the element HTML already has:
 
 A `button` takes focus, fires on Enter and on Space, and is announced as a button. A `div` can
 be made to do the same with `role="button"`, `tabindex="0"` and handlers for both keys, but each
-of those is something to get wrong. MDN's advice on `tabindex` says the same: use an
+of those is something to get wrong. MDN’s advice on `tabindex` says the same: use an
 interactive element instead of adding focus to one that is not.
 
 ## Getting out again
@@ -124,13 +125,13 @@ button:focus-visible {
 }
 ```
 
-The browser's own focus ring passes 2.4.7. Removing it with nothing in its place fails, and W3C
+The browser’s own focus ring passes 2.4.7. Removing it with nothing in its place fails, and W3C
 lists that as a common failure. If the ring looks wrong when someone clicks a button with the
 mouse, `:focus-visible` is the answer. Browsers match it when they judge the user needs to see
 focus, which in practice means keyboard focus and any text field. Every current major browser
 supports it.
 
-2.4.7 sets no size or colour for the indicator. W3C's guidance points to
+2.4.7 sets no size or colour for the indicator. W3C’s guidance points to
 [1.4.11 Non-text Contrast](/criteria/1.4.11/), Level AA, for that: a focus indicator is
 usually a visual part of a control, so it needs 3 : 1 against the colours next to it. The ring in
 the code above, `#1d4ed8`, measures 6.7 : 1 against a white page. Drawn directly on the edge of a
@@ -207,7 +208,7 @@ These steps need only a browser. Put the mouse aside before you start.
 - [Understanding Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html), W3C
 - [Understanding Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html), W3C
 - [C43: Using CSS scroll-padding to un-obscure content](https://www.w3.org/WAI/WCAG22/Techniques/css/C43), W3C
-- [What's New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), W3C
+- [What’s New in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/), W3C
 - [:focus-visible](https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible), MDN, Mozilla
 - [HTML attribute: tabindex](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex), MDN, Mozilla
 - [The dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog), MDN, Mozilla

@@ -13,6 +13,7 @@ import {
   recordProblems,
   recordProse,
   sentences,
+  straightQuoteProblems,
   WORDS,
 } from './writing';
 
@@ -95,6 +96,68 @@ describe('the writing rules', () => {
   it('read the title and description', () => {
     const front = FRONT.replace(/^title: .*$/m, 'title: Unlock contrast for borders, icons and focus rings');
     expect(rulesOf(post({ front }))).toContain('unlock');
+  });
+
+  it('fail a straight apostrophe or quotation mark, and pass curly ones', () => {
+    expect(proseProblems("The browser's focus ring passes.").map((p) => p.rule)).toEqual(['straight-quote']);
+    expect(proseProblems('A link reading "Read more" fails.').map((p) => p.rule)).toEqual(['straight-quote']);
+    expect(proseProblems('The browser’s focus ring reads “Read more”.')).toEqual([]);
+  });
+
+  it('read markup written out in prose as code, so its quotes pass', () => {
+    expect(proseProblems('An English page has <html lang="en">, and an icon alt="" so it is skipped.')).toEqual([]);
+    expect(proseProblems('Set autocomplete="email" on the field and aria-label="Send" on the button.')).toEqual([]);
+    expect(proseProblems('Set lang="en", then say "hello".').map((p) => p.rule)).toEqual(['straight-quote']);
+  });
+
+  it('do not read the quotes in code', () => {
+    expect(rulesOf(post({ intro: "Write `<div class=\"btn\" onclick='go()'>` once." }))).toEqual([]);
+  });
+});
+
+describe('a built page (e2e/quotes.spec.ts runs it over dist/)', () => {
+  const page = (head: string, body: string) => `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
+
+  it('passes curly quotes in text, attributes and the description', () => {
+    const html = page(
+      '<title>What’s new</title><meta name="description" content="A “Read more” link" />',
+      '<p>The browser’s ring</p><img alt="A “Skip” link" src="a.png" />',
+    );
+    expect(straightQuoteProblems(html)).toEqual([]);
+  });
+
+  it('fails a straight apostrophe or quote in text, however it is escaped', () => {
+    expect(straightQuoteProblems(page('', "<p>The browser's ring</p>"))).toHaveLength(1);
+    expect(straightQuoteProblems(page('', '<p>The browser&#x27;s ring</p>'))).toHaveLength(1);
+    expect(straightQuoteProblems(page('', '<li>A link reading &quot;Read more&quot;</li>'))).toHaveLength(1);
+    expect(straightQuoteProblems(page('<title>What&#x27;s new</title>', ''))).toHaveLength(1);
+  });
+
+  it('fails one in an attribute people read, or in the description', () => {
+    for (const attr of ['alt', 'aria-label', 'title', 'placeholder'])
+      expect(straightQuoteProblems(page('', `<span ${attr}="the browser&#x27;s ring"></span>`)), attr).toHaveLength(1);
+    expect(
+      straightQuoteProblems(page('<meta name="description" content="What&#x27;s new" />', '')),
+    ).toHaveLength(1);
+    expect(
+      straightQuoteProblems(page('<meta property="og:title" content="What&#x27;s new" />', '')),
+    ).toHaveLength(1);
+  });
+
+  it('leaves code, scripts, styles, JSON-LD and addresses alone', () => {
+    const html = page(
+      '<style>a[href="x"]{content:"\'"}</style><script type="application/ld+json">{"name":"What\'s"}</script>',
+      '<a href="/a?b=\'c\'" class="x"><code>alt=""</code></a>' +
+        '<pre><code>&lt;div class=&quot;btn&quot;&gt;\n<span>it&#x27;s</span></code></pre>' +
+        '<script>const a = "b\'s";</script><p>An icon with alt=&quot;&quot;, or &lt;html lang=&quot;en&quot;&gt;.</p>',
+    );
+    expect(straightQuoteProblems(html)).toEqual([]);
+  });
+
+  it('names the text that broke it', () => {
+    expect(straightQuoteProblems(page('', '<p>Ten tabs called &quot;Home&quot;</p>'))).toEqual([
+      'text: Ten tabs called "Home"',
+    ]);
   });
 });
 
@@ -268,7 +331,7 @@ describe('the restatement, impact, history and see-also reasons (#100)', () => {
   });
 
   it('do not end a sentence at a criterion number, a ratio or a closing quotation mark', () => {
-    expect(rulesOf({ ...clean, plain: 'See 1.4.3 for 4.5:1 text. It asks "would they know the same thing". Done.' })).toEqual([]);
+    expect(rulesOf({ ...clean, plain: 'See 1.4.3 for 4.5:1 text. It asks “would they know the same thing”. Done.' })).toEqual([]);
   });
 
   it('hold impact to two to four sentences', () => {

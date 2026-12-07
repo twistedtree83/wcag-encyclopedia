@@ -76,8 +76,8 @@ function judge({ purpose, alt }: AltModel): Judged {
     return { passes: false, why: 'Decoration with a name is noise.' };
   }
   if (alt === '') return { passes: false, why: 'Marked decorative, so what the photo shows is lost.' };
-  if (alt === null) return { passes: false, why: 'No alt attribute, so the photo is only "image".' };
-  if (!text) return { passes: false, why: 'A blank alt names nothing, so the photo is only "image".' };
+  if (alt === null) return { passes: false, why: 'No alt attribute, so the photo is only “image”.' };
+  if (!text) return { passes: false, why: 'A blank alt names nothing, so the photo is only “image”.' };
   if (FILENAME.test(text)) return { passes: false, why: 'A file name says nothing about the photo.' };
   if (KIND_WORDS.has(text.toLowerCase())) {
     return { passes: false, why: 'That names the kind of thing, not what it shows.' };

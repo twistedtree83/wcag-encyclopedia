@@ -384,7 +384,7 @@ export const G1_4: readonly CriterionRecord[] = [
       'Turn the page grey with the Rendering panel in Chrome or Edge DevTools (Emulate vision deficiencies, then Achromatopsia, which shows the page with no colour at all) and look at each item again.',
       'Check each one still says the same thing without colour, through an icon, a text label, an underline, a pattern or a change of shape.',
       'For links inside a paragraph with no underline, measure the [contrast ratio](glossary#contrast-ratio), how far apart two colours are in lightness, between the link colour and the text around it. Use the DevTools colour picker or the free Colour Contrast Analyser. Below 3 : 1, the link needs an underline or another cue that is not colour.',
-      'Read any instruction that names a colour, such as "fields in red are required", and check the same information is given another way.',
+      'Read any instruction that names a colour, such as “fields in red are required”, and check the same information is given another way.',
     ],
     questions: [
       {
