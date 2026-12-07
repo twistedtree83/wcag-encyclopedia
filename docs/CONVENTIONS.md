@@ -36,9 +36,11 @@ this before changing the build, adding a page, or touching tokens. The vocabular
 - **The client bundle budget.** `e2e/bundle.spec.ts` holds the JavaScript in `dist/assets` to
   `jsBytes` in `bundle-budget.json`, plus `perPostBytes` per post (a post's frontmatter rides in
   the main bundle; its body module is left out). A change that adds code past it fails the e2e
-  step. To raise it, rebuild, read the size the failure names, and set `jsBytes` just above it in
-  the same pull request, saying in its description what grew and why it is worth the bytes. A
-  new runtime dependency is not a reason (docs/PRD-seo.md S-03).
+  step. `jsBytes` moves in steps of 10,000, so branches that each add a little text share one
+  step instead of each editing the number and conflicting. To raise it, rebuild, read the size
+  the failure names, and set `jsBytes` to the next multiple of 10,000 above it in the same pull
+  request, saying in its description what grew and why it is worth the bytes. A new runtime
+  dependency is not a reason (docs/PRD-seo.md S-03).
 - **Record prose stays in the HTML** (ADR 0009). The client needs only this from a record:
   `num`, `name`, `level`, `guideline` and `since` (cards, facts, filters, pager); the
   restatement `plain` (the index filter searches it, with the fail caption); both examples with
@@ -105,8 +107,8 @@ this before changing the build, adding a page, or touching tokens. The vocabular
   a criterion page, `blog-<slug>.png` for a post (`postCard`), `site.png` for every fixed page. `share.ts` describes each card as a tree
   of boxes in the dark theme's tokens; `scripts/prerender.mjs` draws it with satori and resvg
   (dev dependencies, imported only there) using the `.woff` files of `@fontsource` (satori
-  reads no woff2), and fails the build if `cardContrastProblems` finds text under 4.5:1 or a
-  marker under 3:1, or `openGraphProblems` (`crawl.ts`) finds a tag missing, doubled, empty or
+  reads no woff2), and fails the build if `cardContrastProblems` finds text under 4.5 : 1 or a
+  marker under 3 : 1, or `openGraphProblems` (`crawl.ts`) finds a tag missing, doubled, empty or
   pointing off `SITE_ORIGIN`. satori sizes boxes content-box, and every `div` is a flex box.
   The client entry never imports `share.ts`; `e2e/share.spec.ts` fails if satori, resvg or the
   tags reach `dist/assets/`. A new page kind gets the site card unless `shareCard` says otherwise.
@@ -334,10 +336,9 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
 - Some unit tests pin a record's exact list of section headings (`tests/criterionPage.test.tsx`)
   or build a `CriterionRecord` by hand; both change when a record gains a required field or
   section.
-- Changes that grow `plain` or captions in parallel branches each raise `jsBytes` and conflict
-  on `bundle-budget.json`. Whoever merges re-measures the combined build rather than taking
-  either number: `jsBytes` is the size of `dist/assets/site-*.js` less `perPostBytes` for each
-  post. Two branches that set the same number merge silently, so re-measure anyway.
+- Parallel branches that each cross a `jsBytes` step still conflict on `bundle-budget.json`.
+  Whoever merges re-measures the combined build rather than taking either number: the size the
+  e2e failure names, less `perPostBytes` for each post, rounded up to the next 10,000.
 - Slider and colour-input announcements: the visible `<output aria-live="off">` plus one polite
   `.sr` region, set 500 ms after the reader's last change. Changes the reader didn't make, such
   as a URL preload, must not announce.
@@ -495,11 +496,12 @@ one entry per line so parallel work merges cleanly, and check each step:
 - Several checkouts (git worktrees) can't share the default port 4173: `reuseExistingServer`
   makes one checkout's scan silently test another checkout's build. Give each its own port with
   `E2E_PORT=4505 npm run verify`.
-- `E2E_WORKERS` sets Playwright's workers (default 6, sized for one suite on a 10-core machine).
-  When several checkouts run the suite at once, set `E2E_WORKERS=2` in each, or tests fail on
-  the 30s timeout. Run the full `npm run verify` in one checkout at a time where you can, and at
-  most three at once on one machine: past that, a 12-minute suite takes hours and fails on
-  timeouts that say nothing about the code. Locally a failed test is retried once
+- `E2E_WORKERS` sets Playwright's workers. Unset, a local run takes the cores the machine has
+  free (cores less the one-minute load average), from 1 to 6; CI keeps 6. So checkouts running
+  the suite at once share the machine, but each run still slows: run the full `npm run verify`
+  in one checkout at a time where you can, and at most three at once on one machine, since past
+  that a 12-minute suite takes hours and fails on timeouts that say nothing about the code.
+  Locally a failed test is retried once
   (never on CI), and `test:a11y` ends by printing every test that passed only on retry and the
   15 slowest (`scripts/flaky.mjs`, reading `test-results/results.json`). Treat a flaky test as a
   bug to fix, not a pass.
@@ -519,8 +521,12 @@ one entry per line so parallel work merges cleanly, and check each step:
 - A state that lives only in component state (Home's index while filtered or empty) has no URL,
   so `axeStates([...urls])` can't reach it. Drive it in the spec instead, as `e2e/axe.spec.ts`
   does by typing into Home's search.
-- The copy-words test reads rendered pages only. The design guide, docs and code comments are
-  held to the same words and "4.5 : 1" notation by review alone.
+- The copy-words test reads rendered pages only. The design guide, `CONTEXT.md`, the docs that
+  steer work and the code are held to "4.5 : 1" notation by `tests/sourceRules.test.ts`, and to
+  the same words by review alone. The same file holds two more rules review kept catching: a
+  unit test reads markup with `parseMarkup`/`textOf`, not a tag-stripping regex (ADR 0003), and a
+  post a branch changes gets a new `updated` date. `tests/styleRules.test.ts` fails on a class
+  only one lab uses that sits in a shared sheet (see "Labs", step 5).
 - Open pages with `open(page, url)` from `e2e/support/open.ts`: it checks the page was built
   (200), waits for `<html data-hydrated="true">` and then for `document.fonts.ready`, so
   controls are live and geometry is measured in the real fonts. After a reload or a navigation

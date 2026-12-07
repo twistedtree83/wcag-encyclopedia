@@ -372,6 +372,32 @@ test.describe('layout, per the design guide', () => {
     });
   }
 
+  for (const width of [1440, 1000]) {
+    test(`at ${width}px the principle cards in a row line up their number, name, tagline and count`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page);
+      // Each card's parts as tops, keyed by the card's own top, so each row is checked apart.
+      const rows = await page.locator('.princ li').evaluateAll((els) => {
+        const byRow: Record<number, number[][]> = {};
+        for (const li of els) {
+          const parts = ['.mark', 'h3', 'p', '.ct'].map((s) =>
+            Math.round(li.querySelector(s)!.getBoundingClientRect().top),
+          );
+          (byRow[Math.round(li.getBoundingClientRect().top)] ??= []).push(parts);
+        }
+        return Object.values(byRow);
+      });
+      expect(rows.length, 'rows of cards').toBe(width === 1440 ? 1 : 2);
+      for (const cards of rows) {
+        ['number', 'name', 'tagline', 'count'].forEach((part, i) =>
+          expect(new Set(cards.map((c) => c[i])).size, `${part}s in a row at ${width}px`).toBe(1),
+        );
+      }
+    });
+  }
+
   test('keeps working at 200% zoom', async ({ page }) => {
     // 200% zoom on a 1280px screen presents as a 640px viewport.
     await page.setViewportSize({ width: 640, height: 512 });

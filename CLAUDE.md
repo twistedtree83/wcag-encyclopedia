@@ -8,4 +8,4 @@
 - Visual source of truth: `design/new-design/DESIGN-GUIDE.md`.
 - Writing standard for posts, test procedures and common questions: `docs/WRITING.md`, checked by `tests/writing.test.ts` (ADR 0007).
 - Ticket workflow: `scripts2/RALPH_PROMPT.md`.
-- Gate: `npm run verify`, green before every commit. `E2E_PORT` gives a worktree its own preview port; `E2E_WORKERS` sets Playwright workers (default 6; use 2 when several checkouts run e2e at once).
+- Gate: `npm run verify`, green before every commit. `E2E_PORT` gives a worktree its own preview port.
