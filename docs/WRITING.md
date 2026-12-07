@@ -79,7 +79,20 @@ every existing post, so a new rule can fail an old post: fix the post in the sam
 ## Substance
 
 A post covers what no single criterion page does: a topic that spans criteria, a change between
-WCAG versions, the law, or a way of testing. It never restates a criterion page; it links to it.
+WCAG versions, the law, a way of testing, or the criteria one role or one component meets. It
+never restates a criterion page; it links to it. A newcomer's first questions ("What is WCAG?")
+belong to the learning path and the glossary, not to a post.
+
+- A **role post** takes one piece of the role's work, in the order they do it ("what a designer
+  decides before handing over a mockup"). A role post that cannot be ordered that way is a
+  filtered index, not a post.
+- A **component post** describes the component in prose and a markup snippet, and shows each
+  criterion it meets by embed. A post that needs an exhibit the site lacks waits for a lab,
+  built under the criterion it belongs to.
+- Link a glossary term's first use to its entry and still explain it in a clause: the feed and
+  a search result carry the post without the glossary.
+- `published` is the date the post's pull request merges.
+
 Every post carries:
 
 - **The criteria it discusses**, each linked to its page _(tested)_, and listed in `criteria`

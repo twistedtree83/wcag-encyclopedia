@@ -209,7 +209,11 @@ line) used in the index, on Home and in a criterion page's see-also. With a see-
 it says why to read the criterion in place of the "fails when" line. It leads to the criterion page.
 
 **Post** — a dated article in the blog on a subject no single criterion page covers: a topic
-that spans criteria, a change between WCAG versions, the law, or a way of testing. It links to
+that spans criteria, a change between WCAG versions, the law, a way of testing, or the criteria
+one role or one component meets. It is not where a newcomer's first questions ("What is WCAG?",
+"What does Level AA mean?") are answered: the learning path and the glossary do that. A **role
+post** follows one piece of that role's work in the order they do it; a **component post**
+describes the component in prose and markup and shows, by embed, each criterion it meets. It links to
 every criterion page it discusses and never restates one; the criterion page stays the authority
 on its criterion. A post may show a criterion's existing examples and labs, but brings none of
 its own. It is one Markdown file, `src/blog/posts/<slug>.md`: its **frontmatter** (`title`,
