@@ -3,7 +3,8 @@ import type { Post, PostNode } from '../src/blog/post';
 import { EXPECTED } from '../src/criteria/manifest';
 import { proseIn } from '../src/criteria/recordProse';
 import type { CriterionRecord } from '../src/criteria/types';
-import { termText } from '../src/glossary/terms';
+import { GLOSSARY } from '../src/glossary/glossary';
+import { TERM_WORDS, termText } from '../src/glossary/terms';
 
 /**
  * The writing test's rules (S-10, ADR 0007), as data. `docs/WRITING.md` is the standard and
@@ -413,6 +414,94 @@ const parseProblem = (line: string): Problem => ({
   detail: line,
 });
 
+/**
+ * A rule that reads a whole post body, not one paragraph, as data like `RULES`: its name in
+ * WRITING.md, the reason, a sentence that must fail it when it opens a post, and the check.
+ */
+export type PostRule = {
+  readonly id: string;
+  readonly name: string;
+  readonly reason: string;
+  /** A sentence that, put at the top of a post that otherwise meets the standard, fails the rule. */
+  readonly example: string;
+  readonly find: (body: readonly PostNode[]) => string[];
+};
+
+/**
+ * The words that mean each glossary entry: `TERM_WORDS` where it has the entry, otherwise the
+ * entry's term itself (any bracketed part dropped), singular or plural. Read from the glossary,
+ * so a new entry is checked with no change here. A term read this way counts in lower case, or
+ * capitalised at the start of a sentence: capitalised mid-sentence it is a name, such as the
+ * Web Accessibility Directive or Lighthouse's Accessibility panel. An acronym counts as written.
+ */
+const GLOSSARY_WORDS: readonly { id: string; pattern: RegExp }[] = GLOSSARY.map(({ id, term }) => {
+  const known = TERM_WORDS[id];
+  if (known) return { id, pattern: new RegExp(known.source, `g${known.flags.replace('g', '')}`) };
+  const words = term.replace(/\s*\(.*\)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const head = words[0]!;
+  const forms = /^\p{Lu}{2}/u.test(words)
+    ? words
+    : `${head.toLowerCase()}${words.slice(1)}|(?<=^\\s*|[.!?:]\\s+)${head.toUpperCase()}${words.slice(1)}`;
+  return { id, pattern: new RegExp(`\\b(?:${forms})(?:s|es)?\\b`, 'g') };
+});
+
+/** A run of body text as the reader meets it, and the glossary entry it links to, if any. */
+type Run = { readonly text: string; readonly entry?: string };
+
+const GLOSSARY_LINK = /^glossary\/#([a-z0-9-]+)$/;
+
+/**
+ * The body's readable text in order, as runs: a glossary link is one run carrying its entry.
+ * Code, headings and the text of any other link are left out, as no glossary link can sit there.
+ */
+function runs(nodes: readonly PostNode[], out: Run[] = []): Run[] {
+  for (const node of nodes) {
+    if (typeof node === 'string') out.push({ text: node });
+    else if (node.tag === 'a') {
+      const entry = GLOSSARY_LINK.exec(node.to ?? '')?.[1];
+      if (entry) out.push({ text: textOf(node), entry });
+    } else if (!['code', 'pre'].includes(node.tag) && !/^h\d$/.test(node.tag)) runs(node.children ?? [], out);
+    if (typeof node !== 'string' && BLOCKS.has(node.tag)) out.push({ text: '\n' });
+  }
+  return out;
+}
+
+/**
+ * Each glossary term the body uses whose first use is not a link to its entry. A use inside a
+ * longer term ("Accessibility" in "European Accessibility Act") is a use of the longer one.
+ */
+function unlinkedTerms(body: readonly PostNode[]): string[] {
+  const first = new Map<string, { words: string; linked: boolean }>();
+  for (const run of runs(body)) {
+    const found = GLOSSARY_WORDS.flatMap(({ id, pattern }) =>
+      [...run.text.matchAll(pattern)].map((m) => {
+        const words = m[0] + (/^[\p{L}-]*/u.exec(run.text.slice(m.index + m[0].length))?.[0] ?? '');
+        return { id, words, start: m.index, end: m.index + words.length };
+      }),
+    );
+    const uses = found.filter(
+      (a) => !found.some((b) => b !== a && b.start <= a.start && b.end >= a.end && b.end - b.start > a.end - a.start),
+    );
+    if (run.entry && !first.has(run.entry)) first.set(run.entry, { words: run.text, linked: true });
+    for (const use of uses.sort((a, b) => a.start - b.start))
+      if (!first.has(use.id)) first.set(use.id, { words: use.words, linked: false });
+  }
+  return [...first]
+    .filter(([, f]) => !f.linked)
+    .map(([id, f]) => `uses "${f.words}" and does not link its first use to /glossary/#${id}`);
+}
+
+export const POST_RULES: readonly PostRule[] = [
+  {
+    id: 'glossary-link',
+    name: 'a glossary term whose first use is not linked',
+    reason:
+      'A newcomer meets the term here first. A link to its glossary entry gives the fuller definition one step away; later uses need none.',
+    example: 'A screen reader reads the page aloud, so the order of the code is the order it hears.',
+    find: unlinkedTerms,
+  },
+];
+
 /** Every way a post file falls short of docs/WRITING.md. */
 export function postProblems(source: string, slug: string): Problem[] {
   let post: Post;
@@ -440,6 +529,9 @@ export function postProblems(source: string, slug: string): Problem[] {
         'criterion-name',
         `links /criteria/${l.num}/ as "${l.text}": name it by its number or its name, "${l.num} ${NAMES.get(l.num)}"`,
       );
+
+  for (const rule of POST_RULES)
+    for (const found of rule.find(post.body)) add(rule.id, `${slug} ${found}`);
 
   const listed = sources(post.body);
   if (!listed) add('sources', 'has no "## Sources" section');

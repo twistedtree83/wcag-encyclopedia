@@ -2,17 +2,17 @@
 title: "Colour contrast beyond text: 1.4.3, 1.4.11 and 1.4.1"
 description: "Text needs 4.5 : 1, borders, icons and controls need 3 : 1, and colour never carries meaning alone. How the three criteria fit together."
 published: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-09
 criteria: [1.4.1, 1.4.3, 1.4.11]
 ---
 
 Most contrast checks stop at the text. A designer picks a grey for body copy, a contrast tool
 says 4.6 : 1, and the page is called done. But the same page has field borders, checkboxes, focus
 rings, icons, chart lines and red error states, and two more criteria cover those. All three sit
-in guideline 1.4, Distinguishable:
+in [guideline](/glossary/#guideline) 1.4, Distinguishable:
 
-- [1.4.3 Contrast (Minimum)](/criteria/1.4.3/), Level AA, sets a threshold for text.
-- [1.4.11 Non-text Contrast](/criteria/1.4.11/), Level AA since WCAG 2.1, sets one for the parts
+- [1.4.3 Contrast (Minimum)](/criteria/1.4.3/), [Level AA](/glossary/#level), sets a threshold for text.
+- [1.4.11 Non-text Contrast](/criteria/1.4.11/), Level AA since [WCAG](/glossary/#wcag) 2.1, sets one for the parts
   of controls and graphics a person needs to see.
 - [1.4.1 Use of Color](/criteria/1.4.1/), Level A, says colour can never be the only way a piece
   of information reaches the reader.
@@ -22,7 +22,7 @@ shows where they meet on one ordinary form.
 
 ## What a contrast ratio measures
 
-A contrast ratio compares how light two colours are. It runs from 1 : 1, the same colour twice,
+A [contrast ratio](/glossary/#contrast-ratio) compares how light two colours are. It runs from 1 : 1, the same colour twice,
 to 21 : 1, black on white. Hue plays no part: a red and a green can have almost the same ratio
 against white and almost none against each other.
 
@@ -86,7 +86,7 @@ means:
   browser’s own focus style as exempt from the ratio, provided the author has not changed it,
   though it must still be visible.
 
-Not every control needs a visible edge. A button whose label is clear text, such as “Continue”,
+Not every control needs a visible edge. A button whose [label](/glossary/#label) is clear text, such as “Continue”,
 is identified by that text, so its background does not have to reach 3 : 1 against the page. The
 text itself falls under 1.4.3: white on `#0078d4` measures 4.53 : 1, which passes, but only just.
 W3C still suggests a visible boundary, because it helps people who find it hard to tell what is

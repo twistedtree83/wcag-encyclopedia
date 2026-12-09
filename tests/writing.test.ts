@@ -6,6 +6,7 @@ import { GLOSSARY, type GlossaryEntry } from '../src/glossary/glossary';
 import {
   FIELD_RULES,
   GLOSSARY_SENTENCES,
+  POST_RULES,
   RULES,
   glossaryProse,
   postProblems,
@@ -112,6 +113,80 @@ describe('the writing rules', () => {
 
   it('do not read the quotes in code', () => {
     expect(rulesOf(post({ intro: "Write `<div class=\"btn\" onclick='go()'>` once." }))).toEqual([]);
+  });
+});
+
+describe('the post rules', () => {
+  it.each(POST_RULES.map((r) => [r.id, r] as const))('fail the example for %s', (_, rule) => {
+    expect(rulesOf(post({ intro: rule.example }))).toContain(rule.id);
+  });
+
+  it.each(POST_RULES.map((r) => [r.id, r] as const))('give a reason for %s, and WRITING.md names it', (_, rule) => {
+    expect(rule.reason.length).toBeGreaterThan(20);
+    expect(WRITING).toContain(rule.name);
+  });
+});
+
+describe('the glossary link rule', () => {
+  const glossaryProblems = (intro: string) =>
+    postProblems(post({ intro }), 'sample-post').filter((p) => p.rule === 'glossary-link');
+
+  it('names the unlinked term and the post', () => {
+    const [problem, ...rest] = glossaryProblems('A screen reader reads the page aloud.');
+    expect(rest).toEqual([]);
+    expect(problem!.detail).toContain('sample-post');
+    expect(problem!.detail).toContain('screen reader');
+    expect(problem!.detail).toContain('/glossary/#screen-reader');
+  });
+
+  it('passes a term whose first use links its entry', () => {
+    expect(rulesOf(post({ intro: 'A [screen reader](/glossary/#screen-reader) reads the page aloud.' }))).toEqual([]);
+  });
+
+  it('allows a second, unlinked use after a linked first use', () => {
+    const intro = 'A [screen reader](/glossary/#screen-reader) reads the page aloud.\n\nEvery screen reader does.';
+    expect(rulesOf(post({ intro }))).toEqual([]);
+  });
+
+  it('fails a link that comes after an unlinked first use', () => {
+    const intro = 'A screen reader reads the page.\n\nA [screen reader](/glossary/#screen-reader) reads it aloud.';
+    expect(rulesOf(post({ intro }))).toContain('glossary-link');
+  });
+
+  it('fails a first use linked to the wrong entry', () => {
+    expect(rulesOf(post({ intro: 'A [screen reader](/glossary/#aria) reads the page aloud.' }))).toContain('glossary-link');
+  });
+
+  it('does not read code', () => {
+    expect(rulesOf(post({ intro: 'Set `role="dialog"` so the `screen reader` knows.' }))).toEqual([]);
+    expect(rulesOf(post({ intro: '```html\n<!-- a screen reader reads this -->\n```' }))).toEqual([]);
+  });
+
+  it('reads every glossary entry, from the glossary itself', () => {
+    for (const entry of GLOSSARY) {
+      const words = entry.term.replace(/\s*\(.*\)$/, '');
+      const intro = entry.id === 'level' ? 'Most laws ask for Level AA.' : `${words} opens this sentence.`;
+      expect(glossaryProblems(intro).map((p) => p.detail).join(), entry.id).toContain(`/glossary/#${entry.id}`);
+    }
+  });
+
+  it('reads a capitalised term in mid-sentence as a name, not the term', () => {
+    expect(rulesOf(post({ intro: 'The Web Accessibility Directive covers public sector sites.' }))).toEqual([]);
+    expect(rulesOf(post({ intro: 'Tick Accessibility in the Lighthouse panel.' }))).toEqual([]);
+    expect(rulesOf(post({ intro: 'Web accessibility starts with the code.' }))).toContain('glossary-link');
+    expect(rulesOf(post({ intro: 'Accessibility starts with the code.' }))).toContain('glossary-link');
+  });
+
+  it('reads a term inside a longer one as the longer one', () => {
+    const intro = 'The [European Accessibility Act](/glossary/#european-accessibility-act) is an EU law.';
+    expect(rulesOf(post({ intro }))).toEqual([]);
+  });
+
+  it('does not read headings or the text of other links', () => {
+    const headed = post().replace('## Measuring a border', '## Testing with a screen reader');
+    expect(rulesOf(headed)).toEqual([]);
+    const sources = `${SOURCES}- [Using ARIA](https://www.w3.org/TR/using-aria/), W3C\n`;
+    expect(rulesOf(post({ sources }))).toEqual([]);
   });
 });
 

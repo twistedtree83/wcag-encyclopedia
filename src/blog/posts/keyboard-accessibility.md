@@ -2,17 +2,17 @@
 title: "Keyboard accessibility: reach it, leave it, see it"
 description: The WCAG 2.2 criteria a keyboard user meets on every page, from reaching each control to seeing where focus is, with a check you can run with the Tab key.
 published: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-09
 criteria: [2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11, 1.4.11]
 ---
 
 Put the mouse out of reach and press Tab. The questions a keyboard user asks on every page
 follow from there. Can I reach every control? Can I leave each one again? Does focus move in a
 sensible order? Can I see where it is? Is it hidden behind something? Each question is a
-separate WCAG criterion, and a page has to answer all of them before a keyboard user can finish
+separate [WCAG](/glossary/#wcag) criterion, and a page has to answer all of them before a keyboard user can finish
 a task on it.
 
-The people asking are not only people without a mouse. A screen reader is driven from the
+The people asking are not only people without a mouse. A [screen reader](/glossary/#screen-reader) is driven from the
 keyboard. Speech input, switch devices and on-screen keyboards send keystrokes to the page. So
 does a person with a tremor who cannot hold a pointer still. A page that fails here fails for
 all of them at once.
@@ -22,7 +22,7 @@ for the detail.
 
 ## Every control, from the keyboard
 
-[2.1.1 Keyboard](/criteria/2.1.1/), Level A, asks that everything the page does can be done
+[2.1.1 Keyboard](/criteria/2.1.1/), [Level A](/glossary/#level), asks that everything the page does can be done
 from a keyboard. That covers buttons and links, and also menus, sliders, sortable tables, drag
 and drop, and any custom widget. The keyboard route does not have to be the same as the mouse
 route. A list you reorder by dragging can pass with “Move up” and “Move down” buttons beside
@@ -110,7 +110,7 @@ the next Tab press lands in it.
 
 ## Seeing where focus is
 
-[2.4.7 Focus Visible](/criteria/2.4.7/), Level AA, asks that the keyboard focus indicator is
+[2.4.7 Focus Visible](/criteria/2.4.7/), Level AA, asks that the [keyboard focus](/glossary/#keyboard-focus) indicator is
 visible. Without it, a sighted keyboard user is pressing Tab with no idea what Enter will
 activate. The usual cause is one line of CSS:
 

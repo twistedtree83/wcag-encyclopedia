@@ -2,15 +2,15 @@
 title: "Accessible forms: every criterion a form touches"
 description: The fifteen WCAG 2.2 criteria a form meets or fails, in the order a person fills one in, from the label they read first to the sign-in at the end.
 published: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-09
 criteria: [1.3.1, 1.3.5, 1.4.1, 1.4.11, 2.4.6, 2.5.3, 3.2.2, 3.3.1, 3.3.2, 3.3.3, 3.3.4, 3.3.7, 3.3.8, 4.1.2, 4.1.3]
 ---
 
 A form is where a page asks something of the reader, and it is where most failures cost them
 something: a missed appointment, a payment that did not go through, an account they could not
-open. No single criterion covers a form. Fifteen of the 55 Level A and AA criteria in WCAG 2.2
-apply to an ordinary sign-up or checkout, and they come from all four principles. This post
-takes them in the order a person meets them, from reading the first label to pressing the last
+open. No single criterion covers a form. Fifteen of the 55 [Level A](/glossary/#level) and AA criteria in [WCAG](/glossary/#wcag) 2.2
+apply to an ordinary sign-up or checkout, and they come from all four [principles](/glossary/#principle). This post
+takes them in the order a person meets them, from reading the first [label](/glossary/#label) to pressing the last
 button, and links each to its own page for the detail.
 
 ## Before anyone types: labels and instructions
@@ -29,7 +29,7 @@ screen. Keep the label above the field and use the placeholder, if at all, for a
 Three more criteria apply to the same label:
 
 - [1.3.1 Info and Relationships](/criteria/1.3.1/) asks for the label to be tied to its field in
-  the markup, so a screen reader announces “Email, edit text” when focus arrives. In HTML that
+  the markup, so a [screen reader](/glossary/#screen-reader) announces “Email, edit text” when focus arrives. In HTML that
   is a `label` element whose `for` matches the input’s `id`, or a label wrapped round the input.
 - [2.4.6 Headings and Labels](/criteria/2.4.6/), Level AA, asks that a label says what the field
   is for. “Name” passes on a form about the reader. “Field 3” does not, and neither does “Name”
@@ -37,11 +37,11 @@ Three more criteria apply to the same label:
 - [4.1.2 Name, Role, Value](/criteria/4.1.2/) asks that every control exposes a name, what kind
   of control it is, and its current state. A native `input`, `select` or `textarea` with a
   proper label does this for you. A custom dropdown built from `div` elements has to do it with
-  ARIA, and has to announce each change of state.
+  [ARIA](/glossary/#aria), and has to announce each change of state.
 
 Then [2.5.3 Label in Name](/criteria/2.5.3/), Level A since WCAG 2.1, asks that the accessible
 name of a control contains the words on screen. A person using speech input says what they see:
-“click Continue”. If the button’s accessible name is “Proceed to payment step”, the command
+“click Continue”. If the button’s [accessible name](/glossary/#accessible-name) is “Proceed to payment step”, the command
 does nothing. W3C’s guidance adds that the visible words work best at the start of the name.
 
 The lab below starts with a date-of-birth field labelled only by its placeholder. Type into it
@@ -61,7 +61,7 @@ A required field marked only with a red asterisk fails twice. [1.4.1 Use of Colo
 fails it when the red is the only signal, and 1.3.1 fails it when the asterisk means “required”
 to a sighted reader but nothing to a screen reader. Write “required” in the label, or explain
 the asterisk in text at the top of the form and add the `required` attribute to the field so
-assistive technology reports it.
+[assistive technology](/glossary/#assistive-technology) reports it.
 
 ## What each field is for
 
