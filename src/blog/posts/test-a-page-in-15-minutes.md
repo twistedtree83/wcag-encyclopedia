@@ -2,13 +2,13 @@
 title: How to test a page in 15 minutes
 description: An order of manual checks for one web page, with a browser, a keyboard and free browser tools, and the WCAG criteria each check covers.
 published: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-09
 criteria: [1.1.1, 1.3.1, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.10, 1.4.11, 2.1.1, 2.1.2, 2.2.2, 2.4.1, 2.4.2, 2.4.3, 2.4.7, 2.4.11, 3.1.1, 3.3.1, 3.3.2, 4.1.2]
 ---
 
 Fifteen minutes is enough to find the failures that stop most people on a page: a control you
 cannot reach with the keyboard, text too faint to read, a layout that breaks when zoomed, a
-form field with no label. It is not enough to say a page conforms to WCAG. Conformance covers
+form field with no [label](/glossary/#label). It is not enough to say a page conforms to [WCAG](/glossary/#wcag). [Conformance](/glossary/#conformance) covers
 the whole page against every criterion at the chosen level, and every page of a process such as
 a checkout. Treat what follows as a first pass that tells you where to look harder.
 
@@ -21,7 +21,7 @@ the developer tools built into the browser. Nothing here costs money or needs an
 Run an automated scan first, so you do not spend manual time on what a tool finds in seconds.
 In Chrome, open DevTools, go to the Lighthouse panel, tick Accessibility only, and run it. In
 Firefox, open the Accessibility panel in DevTools and choose “Check for issues”, then “All
-Issues”. Lighthouse weights its accessibility checks by the user impact that axe-core assigns
+Issues”. Lighthouse weights its [accessibility](/glossary/#accessibility) checks by the user impact that axe-core assigns
 them, and it reports images with no `alt` attribute, text below the contrast threshold, fields
 with no label and a page with no `lang` attribute.
 
@@ -32,9 +32,9 @@ tell you that an image has an `alt` attribute. It cannot tell you whether “ima
 
 ## Minute 2: the title, the language, and anything that moves
 
-Look at the browser tab. [2.4.2 Page Titled](/criteria/2.4.2/), Level A, asks for a title that
+Look at the browser tab. [2.4.2 Page Titled](/criteria/2.4.2/), [Level A](/glossary/#level), asks for a title that
 says what this page is, so “Contact us – Riverside Dental” passes and “Home” on every page of a
-site does not. A person with several tabs open, or a screen reader user who hears the title
+site does not. A person with several tabs open, or a [screen reader](/glossary/#screen-reader) user who hears the title
 first, uses it to know where they are.
 
 Then check the language. In DevTools, look at the opening `html` tag in the Elements panel. It
@@ -112,7 +112,7 @@ Your automated scan has already listed text it could measure. Now check what it 
 text over images or gradients, placeholder text, and the edges of controls.
 
 In Chrome DevTools, click the Inspect arrow and hover over any text: the tooltip shows its
-contrast ratio, with a warning sign if it fails. Open the colour picker on the text’s `color`
+[contrast ratio](/glossary/#contrast-ratio), with a warning sign if it fails. Open the colour picker on the text’s `color`
 value to see the ratio against the AA and AAA lines. The CSS Overview panel lists every pair of
 colours on the page with low contrast. For colours you want to try before you change them, this
 site’s [colour check](/colour-check/) does the same sum.

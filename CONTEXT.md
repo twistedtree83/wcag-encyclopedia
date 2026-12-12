@@ -202,7 +202,8 @@ Home can mark them "Read".
 
 **Glossary** — `/glossary/`, the page defining the words a newcomer meets, one **glossary
 entry** (a term and one or two plain sentences) each. A page links a term's first use to its
-entry, marked by hand in a criterion record's prose as `[words](glossary#id)`. Not this file, which is the project's vocabulary, not the reader's.
+entry, marked by hand in a criterion record's prose as `[words](glossary#id)` and in a post as
+`[words](/glossary/#id)`. Not this file, which is the project's vocabulary, not the reader's.
 
 **Index card** — the short linked summary of a criterion (number, name, level, the "fails when"
 line) used in the index, on Home and in a criterion page's see-also. With a see-also reason

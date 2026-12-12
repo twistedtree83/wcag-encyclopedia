@@ -2,13 +2,13 @@
 title: What’s new in WCAG 2.2, and why 4.1.1 Parsing went
 description: The six new Level A and AA criteria in WCAG 2.2, what each asks of a page and how to check it, and why 4.1.1 Parsing was removed.
 published: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-09
 criteria: [2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8, 1.3.1, 4.1.2]
 ---
 
-WCAG 2.2 became a W3C Recommendation on 5 October 2023, and the current edition is dated
+[WCAG](/glossary/#wcag) 2.2 became a W3C Recommendation on 5 October 2023, and the current edition is dated
 12 December 2024. It adds nine criteria to WCAG 2.1 and removes one, 4.1.1 Parsing. Six of the
-nine new criteria are at Level A or AA, the levels that laws and contracts usually name, and
+nine new criteria are at [Level A](/glossary/#level) or AA, the levels that laws and contracts usually name, and
 those six are what this post covers.
 
 Everything else carries over. The WCAG 2.2 introduction says that content which conforms to 2.2
@@ -18,7 +18,7 @@ six checks below and nothing else.
 ## The six criteria at a glance
 
 - [2.4.11 Focus Not Obscured (Minimum)](/criteria/2.4.11/), Level AA: a control that has
-  keyboard focus is never completely covered by something the page drew over it.
+  [keyboard focus](/glossary/#keyboard-focus) is never completely covered by something the page drew over it.
 - [2.5.7 Dragging Movements](/criteria/2.5.7/), Level AA: anything you can do by dragging, you
   can also do with single clicks or taps.
 - [2.5.8 Target Size (Minimum)](/criteria/2.5.8/), Level AA: anything you click or tap is at
@@ -174,15 +174,15 @@ another route that skips it.
 ## Why 4.1.1 Parsing was removed
 
 4.1.1 asked for markup with complete start and end tags, elements nested correctly, no attribute
-given twice and every `id` unique. It dates from screen readers that read the HTML themselves.
+given twice and every `id` unique. It dates from [screen readers](/glossary/#screen-reader) that read the HTML themselves.
 Today they read the page through the browser, and the HTML standard defines how a browser
 recovers from errors, so the same broken markup gives the same result in every browser. W3C
-judged that 4.1.1 was no longer needed for accessibility and marked it obsolete and removed in
+judged that 4.1.1 was no longer needed for [accessibility](/glossary/#accessibility) and marked it obsolete and removed in
 2.2. It also added a note to 2.1 in September 2023, and an erratum to 2.0, saying that content
 in HTML or XML should be treated as meeting 4.1.1 in those versions too.
 
 The real harm that broken markup can do is still a failure, under other criteria. A duplicate
-`id` that points a label at the wrong field leaves the right field with no name, which fails
+`id` that points a [label](/glossary/#label) at the wrong field leaves the right field with no name, which fails
 [4.1.2 Name, Role, Value](/criteria/4.1.2/). A list or table broken so badly that it no longer
 reads as a list or table fails [1.3.1 Info and Relationships](/criteria/1.3.1/). Test what the
 markup does to the accessibility tree, not whether it passes a validator.

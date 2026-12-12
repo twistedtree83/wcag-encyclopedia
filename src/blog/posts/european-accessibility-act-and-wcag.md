@@ -2,13 +2,13 @@
 title: The European Accessibility Act and WCAG
 description: What the European Accessibility Act asks of websites and apps, the dates that apply, and how EN 301 549 ties it to WCAG Level AA.
 published: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-09
 criteria: [2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7, 3.3.8]
 ---
 
-The European Accessibility Act never mentions WCAG. It sets out what products and services
+The [European Accessibility Act](/glossary/#european-accessibility-act) never mentions [WCAG](/glossary/#wcag). It sets out what products and services
 must achieve, and leaves the technical detail to a European standard, EN 301 549. That standard
-is where WCAG comes in: its web clause matches WCAG Level AA, criterion for criterion.
+is where WCAG comes in: its web clause matches WCAG [Level AA](/glossary/#level), criterion for criterion.
 
 This is not legal advice. The Act is a directive, so the duty on your business comes from the
 national law of each country where you sell, and those laws differ in their detail and in who
@@ -39,7 +39,7 @@ after that date. It also covers how calls to the European emergency number, 112,
 
 Annex I sets the requirements. For services, Section III point (c) asks that websites, the
 online applications that go with them, and mobile apps be made accessible “in a consistent and
-adequate way”, and names the four principles that WCAG is built on, from principle 1,
+adequate way”, and names the four [principles](/glossary/#principle) that WCAG is built on, from principle 1,
 Perceivable, to principle 4, Robust.
 
 Recital 47 of the Directive says where those four principles come from: Directive (EU)
@@ -65,8 +65,8 @@ specifications itself by implementing act.
 
 The standard written for this is EN 301 549, “Accessibility requirements for ICT products and
 services”, published jointly by ETSI, CEN and CENELEC. Its clause 9 covers web pages. Each
-requirement in clauses 9.1 to 9.4 points at one WCAG success criterion, and clause 9.6 repeats
-WCAG’s own conformance requirements. Clause 10 does the same for documents that are not web
+requirement in clauses 9.1 to 9.4 points at one WCAG [success criterion](/glossary/#success-criterion), and clause 9.6 repeats
+WCAG’s own [conformance](/glossary/#conformance) requirements. Clause 10 does the same for documents that are not web
 pages, such as PDF files, and clause 11 for software that is not a web page, which is where a
 native mobile app falls.
 
@@ -78,7 +78,7 @@ support Directive (EU) 2019/882, and its Annex ZB maps each requirement of the A
 that meet it. Its clause 9.0 says that conforming with clauses 9.1 to 9.4 and 9.6 is the same as
 conforming with WCAG 2.2 at Level AA. The standard was adopted on 24 August 2026.
 
-Adoption is not citation. AccessibleEU, the Commission’s accessibility resource centre,
+Adoption is not citation. AccessibleEU, the Commission’s [accessibility](/glossary/#accessibility) resource centre,
 reported in September 2026 that version 4.1.1 is not yet the legal reference, and that until the
 Commission cites it in the Official Journal, version 3.2.1 from 2021, based on WCAG 2.1 Level
 AA, remains the current reference. It also said there is no immediate legal duty to meet the new
@@ -95,7 +95,7 @@ difference by clause number: WCAG 2.1 Level AA matches clauses 9.1 to 9.4 except
 are the criteria new in WCAG 2.2 at Levels A and AA:
 
 - [2.4.11 Focus Not Obscured (Minimum)](/criteria/2.4.11/), Level AA: a control that takes
-  keyboard focus must not be hidden entirely behind other content, such as a sticky header.
+  [keyboard focus](/glossary/#keyboard-focus) must not be hidden entirely behind other content, such as a sticky header.
 - [2.5.7 Dragging Movements](/criteria/2.5.7/), Level AA: anything done by dragging can also
   be done with single taps or clicks.
 - [2.5.8 Target Size (Minimum)](/criteria/2.5.8/), Level AA: a target is at least 24 by 24 CSS

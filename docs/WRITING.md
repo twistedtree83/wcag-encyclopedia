@@ -89,8 +89,9 @@ belong to the learning path and the glossary, not to a post.
 - A **component post** describes the component in prose and a markup snippet, and shows each
   criterion it meets by embed. A post that needs an exhibit the site lacks waits for a lab,
   built under the criterion it belongs to.
-- Link a glossary term's first use to its entry and still explain it in a clause: the feed and
-  a search result carry the post without the glossary.
+- Link a glossary term's first use to its entry _(tested)_ and still explain it in a clause
+  _(review)_: the feed and a search result carry the post without the glossary. See "Glossary
+  links in a post" below.
 - `published` is the date the post's pull request merges.
 
 Every post carries:
@@ -113,6 +114,31 @@ A test procedure is an ordered list of steps a reader can follow with a browser 
 needs one, a named free tool. Each step is one action and what to look for. A common question
 is one a reader would type into a search box, and its answer starts with the answer ("Yes, …",
 "No, …", "Only when …") before the reason.
+
+## Glossary links in a post _(tested)_
+
+A post links the first use of every glossary term in its body to the term's entry, written as a
+path from the root: `[screen reader](/glossary/#screen-reader)`. Later uses need no link. The
+terms come from the glossary itself (`src/glossary/glossary.ts`), so a new entry is checked with
+no change to the test. The words that mean an entry are `TERM_WORDS` in `src/glossary/terms.ts`
+where it has the entry ("Level AA" for level, "assistive technologies" for assistive
+technology); otherwise the entry's term, singular or plural, in lower case or capitalised at the
+start of a sentence. A capitalised term in mid-sentence is a name, not the term: the Web
+Accessibility Directive, Lighthouse's Accessibility panel. A term inside a longer one is a use of
+the longer one ("Accessibility" in "European Accessibility Act").
+
+Code, headings and the text of other links are not read, since none can carry a glossary link:
+a term first met in a heading or a criterion link is linked at its first use in the prose after.
+The title and description are not read either. The test checks the link; the review checks
+that the term is also explained in a clause.
+
+| Rule | Why |
+| --- | --- |
+| a glossary term whose first use is not linked | A newcomer meets the term here first. A link to its glossary entry gives the fuller definition one step away; later uses need none. |
+
+The rule is an entry in `POST_RULES` in `tests/writing.ts`: a rule that reads the whole body,
+not one paragraph, with its reason and an example sentence that must fail it at the top of a
+post.
 
 ## Sources _(tested)_
 
