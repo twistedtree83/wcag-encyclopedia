@@ -98,7 +98,7 @@
       ],
       "importance": 3,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-08",

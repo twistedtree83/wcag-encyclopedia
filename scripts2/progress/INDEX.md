@@ -117,7 +117,7 @@ Graph: `scripts2/prd-posts.json` · Parent: #124 · One branch and pull request 
 - [x] **P-04** #131 — Revise for the newcomer: The European Accessibility Act and WCAG (P-02)
 - [x] **P-05** #132 — Revise for the newcomer: Accessible forms (P-02)
 - [x] **P-06** #133 — Revise for the newcomer: Colour contrast beyond text (P-02)
-- [ ] **P-07** #134 — Revise for the newcomer: Keyboard accessibility (P-02)
+- [x] **P-07** #134 — Revise for the newcomer: Keyboard accessibility (P-02)
 - [ ] **P-08** #135 — Post: Accessible modal dialogs (P-02, P-03, P-04, P-05, P-06, P-07)
 - [ ] **P-09** #136 — Post: Accessibility checks before design handoff (P-02, P-03, P-04, P-05, P-06, P-07)
 - [ ] **P-10** #138 — Post: Your first screen reader test (P-02, P-03, P-04, P-05, P-06, P-07)
