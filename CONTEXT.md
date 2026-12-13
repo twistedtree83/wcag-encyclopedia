@@ -202,7 +202,8 @@ Home can mark them "Read".
 
 **Glossary** — `/glossary/`, the page defining the words a newcomer meets, one **glossary
 entry** (a term and one or two plain sentences) each. A page links a term's first use to its
-entry, marked by hand in a criterion record's prose as `[words](glossary#id)`. Not this file, which is the project's vocabulary, not the reader's.
+entry, marked by hand in a criterion record's prose as `[words](glossary#id)` and in a post as
+`[words](/glossary/#id)`. Not this file, which is the project's vocabulary, not the reader's.
 
 **Index card** — the short linked summary of a criterion (number, name, level, the "fails when"
 line) used in the index, on Home and in a criterion page's see-also. With a see-also reason
@@ -226,6 +227,9 @@ fails if a post file the history ever added is gone.
 and length every post, test procedure and common question is written to. The **writing test**
 (`tests/writing.test.ts`, its rules in `tests/writing.ts`) checks the parts a machine can, in
 the verify gate; the owner's review of the pull request checks the rest (ADR 0007).
+
+**Post rule** — a writing rule that reads a whole post body rather than one paragraph, such as
+the glossary link rule: an entry in `POST_RULES` (type `PostRule`) in `tests/writing.ts`.
 
 **Embed** — a line in a post body that shows something the site already has, exactly as its
 criterion page shows it, with a link to that page: `::example{num="1.4.3"}` is that criterion's

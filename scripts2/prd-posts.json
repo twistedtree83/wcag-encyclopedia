@@ -20,7 +20,7 @@
       "depends": [],
       "importance": 0,
       "afk": false,
-      "passes": false,
+      "passes": true,
       "note": "An outside blocker, listed so P-01 cannot start before the glossary data exists. Never implement it from this graph: when issue 99 is closed, set passes to true."
     },
     {
@@ -32,7 +32,7 @@
       ],
       "importance": 1,
       "afk": true,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-02",
@@ -43,7 +43,7 @@
       ],
       "importance": 2,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-03",
@@ -54,7 +54,7 @@
       ],
       "importance": 3,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-04",
@@ -65,7 +65,7 @@
       ],
       "importance": 3,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-05",
@@ -76,7 +76,7 @@
       ],
       "importance": 3,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-06",
@@ -87,7 +87,7 @@
       ],
       "importance": 3,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-07",
@@ -98,7 +98,7 @@
       ],
       "importance": 3,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-08",
@@ -114,7 +114,7 @@
       ],
       "importance": 4,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-09",
@@ -130,7 +130,7 @@
       ],
       "importance": 4,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-10",
@@ -146,7 +146,7 @@
       ],
       "importance": 4,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-11",
@@ -162,7 +162,7 @@
       ],
       "importance": 4,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-12",
@@ -178,7 +178,7 @@
       ],
       "importance": 4,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-13",
@@ -193,7 +193,7 @@
       ],
       "importance": 5,
       "afk": false,
-      "passes": false
+      "passes": true
     }
   ]
 }

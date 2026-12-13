@@ -224,10 +224,23 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   embedded lab's folder has no lab spec.
 - **Links.** Link a page of the site by its path from the root, ending in `/`:
   `[Contrast (Minimum)](/criteria/1.4.3/)`. The page turns it into a relative link. Any other
-  link is written in full (`https://…`).
+  link is written in full (`https://…`). A post cannot link another post: the parser accepts
+  only the paths in `SITE_PAGES` (`src/blog/parse.ts`) and criterion pages, so name the other
+  post in plain text.
+- **Frontmatter is YAML.** An unquoted `: ` inside a value (a colon in the `description`) breaks
+  the parse, and the error then reports the title as missing. Leave colons out or quote the value.
 - **Dates.** The page, the `BlogPosting` and the sitemap `lastmod` all use the frontmatter dates
   (`pageDates`): `lastmod` is `updated`, else `published`. The blog index is dated from the git
-  history of its component and the posts folder.
+  history of its component and the posts folder. Write `published` and `updated` as the UTC date
+  (`date -u +%F`): `e2e/crawl.spec.ts` fails a `lastmod` later than today in UTC, and a local
+  date east of Greenwich runs ahead of it for part of the day.
+- **Rewrapping a post.** Keep each link's text on one line, and leave `## Sources` as it is (its
+  long URLs would wrap). The glossary rule reads a term across a line break, but a link split over
+  two lines is hard to review. A post's word count is the `length` problem: run `postProblems`
+  from `tests/writing.ts` with `WORDS.max` set low in a throwaway test, and it prints the total.
+- **Length when revising.** Explaining each term where it is first linked and saying who each
+  failure hurts added 400 to 550 words to each existing post. A post near 2,000 words needs cuts
+  planned from the start; one near 1,800 took the additions whole.
 - **Slugs are permanent.** The slug is the post's address and its feed entry id. Never rename or
   remove a post file once it is committed: `tests/slugs.test.ts` fails if any
   `src/blog/posts/*.md` the history ever added is gone. The list is the history itself, so a new
@@ -258,6 +271,18 @@ criteria: [1.4.3, 1.4.11]                                      # every criterion
   criterion links that name their criterion, a `## Sources` section on allowed domains, and
   900–2,500 words. It reads `src/blog/posts/` from disk, so the fixture post is never held to
   it. The same prose rules run over each record's `procedure` and `questions` (S-17).
+- **Fetching primary sources.** Some allowed sources refuse a plain fetch:
+  - eCFR's pages send scripts to a block page. Read a section through its API:
+    `https://www.ecfr.gov/api/versioner/v1/full/<date>/title-28.xml?part=35&section=35.200`
+    (with `curl --compressed`, and a date no later than the latest issue);
+    `…/versions/title-28.json?part=35` shows when each section changed.
+  - A Federal Register document's plain text is at `federalregister.gov/documents/full_text/text/…`;
+    search it with `LC_ALL=C grep -a`, as it reads as binary.
+  - EU law: `curl -H 'Accept: application/xhtml+xml'
+    https://publications.europa.eu/resource/celex/<number>` returns the text, where a page fetch
+    stops at an RDF redirect.
+  - Apple's VoiceOver guide pages read with plain `curl`; its Command Charts page is a script app
+    that renders blank.
 - **The fixture post**, `tests/fixtures/posts/fixture-contrast-thresholds.md`, exists only in tests
   (`tests/fixturePost.ts`). `tests/blogBuild.test.ts` mocks the post modules with it to test a
   post through `render`, `ROUTES` and the JSON-LD check.
@@ -547,6 +572,8 @@ one entry per line so parallel work merges cleanly, and check each step:
   because tests that render every route ran past 5s on a loaded machine and stopped `verify` at
   the unit stage. A slower test sets its own timeout. To tell a load timeout from a real
   failure, re-run with `npx vitest run --testTimeout=60000`.
+- Running `npm run verify > log; echo EXIT $?` as a background task reports the task's own exit
+  as 0 whatever the gate did. Read the `EXIT` line in the log.
 - Make a worktree with `scripts/worktree.sh <branch>`: it checks the branch out under
   `.claude/worktrees/`, gives it `node_modules` (a link to this checkout's when the lockfiles
   match, else `npm ci`; without either, vitest picks up the main checkout's config cache and
