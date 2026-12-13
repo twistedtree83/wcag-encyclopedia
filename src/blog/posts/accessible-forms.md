@@ -2,7 +2,7 @@
 title: "Accessible forms: every criterion a form touches"
 description: The fifteen WCAG 2.2 criteria a form meets or fails, in the order a person fills one in, from the label they read first to the sign-in at the end.
 published: 2026-11-28
-updated: 2026-12-09
+updated: 2026-12-13
 criteria: [1.3.1, 1.3.5, 1.4.1, 1.4.11, 2.4.6, 2.5.3, 3.2.2, 3.3.1, 3.3.2, 3.3.3, 3.3.4, 3.3.7, 3.3.8, 4.1.2, 4.1.3]
 ---
 
@@ -39,10 +39,10 @@ Three more criteria apply to the same label:
   proper label does this for you. A custom dropdown built from `div` elements has to do it with
   [ARIA](/glossary/#aria), and has to announce each change of state.
 
-Then [2.5.3 Label in Name](/criteria/2.5.3/), Level A since WCAG 2.1, asks that the accessible
-name of a control contains the words on screen. A person using speech input says what they see:
-“click Continue”. If the button’s [accessible name](/glossary/#accessible-name) is “Proceed to payment step”, the command
-does nothing. W3C’s guidance adds that the visible words work best at the start of the name.
+Then [2.5.3 Label in Name](/criteria/2.5.3/), Level A since WCAG 2.1, asks that the [accessible
+name](/glossary/#accessible-name) of a control contains the words on screen. A person using speech
+input says what they see: “click Continue”. If the button’s accessible name is “Proceed to payment
+step”, the command does nothing. W3C’s guidance adds that the visible words work best at the start of the name.
 
 The lab below starts with a date-of-birth field labelled only by its placeholder. Type into it
 and the label is gone. Switch to a visible label with the format stated, and compare what a
