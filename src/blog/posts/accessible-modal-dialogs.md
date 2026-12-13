@@ -2,6 +2,7 @@
 title: "Accessible modal dialogs: focus, keyboard and markup"
 description: How to build an accessible modal dialog, with the markup and the WCAG 2.2 criteria it meets, from the button that opens it to the key that closes it.
 published: 2026-12-13
+updated: 2026-12-13
 criteria: [2.1.1, 2.4.3, 2.4.7, 2.4.11, 2.1.2, 4.1.2]
 ---
 
@@ -92,11 +93,13 @@ disabilities.
 
 W3C’s Understanding page for 2.4.3 spells out what a modal dialog has to do. When it opens,
 focus moves into it. While it is open, the content outside cannot take focus. When it closes,
-focus returns to the button that opened it, or to the element after that button. The example
-below shows a filter dialog that opens with focus left behind on the page, then one where focus
-follows it in and back out.
+focus returns to the button that opened it, or to the element after that button. Inside the
+dialog, Tab follows the order of the markup, not the order the controls are drawn in. The lab
+below holds a short form like one a dialog might ask for: change the order of its parts in the
+HTML, or give one a positive `tabindex`, and watch the order Tab visits stop matching the order
+on screen.
 
-::example{num="2.4.3"}
+::lab{id="focus-order" num="2.4.3"}
 
 Which element inside the dialog gets focus first depends on what the dialog holds. W3C’s ARIA
 guidance gives four cases:

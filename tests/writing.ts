@@ -4,7 +4,7 @@ import { EXPECTED } from '../src/criteria/manifest';
 import { proseIn } from '../src/criteria/recordProse';
 import type { CriterionRecord } from '../src/criteria/types';
 import { GLOSSARY } from '../src/glossary/glossary';
-import { TERM_WORDS, termText } from '../src/glossary/terms';
+import { TERM_WORDS, escapeRegExp, firstUseProblems, termText, type TermRun } from '../src/glossary/terms';
 
 /**
  * The writing test's rules (S-10, ADR 0007), as data. `docs/WRITING.md` is the standard and
@@ -342,7 +342,8 @@ export function proseProblems(text: string): Problem[] {
   );
 }
 
-const BLOCKS = new Set(['p', 'li', 'blockquote', 'h2', 'h3', 'h4', 'h5', 'h6']);
+const HEADINGS = new Set(['h2', 'h3', 'h4', 'h5', 'h6']);
+const BLOCKS = new Set(['p', 'li', 'blockquote', ...HEADINGS]);
 const NESTED = new Set([...BLOCKS, 'ul', 'ol', 'pre', 'hr']);
 
 /** A post body as its paragraphs of prose: each block's own text, code left out. */
@@ -428,25 +429,28 @@ export type PostRule = {
 };
 
 /**
- * The words that mean each glossary entry: `TERM_WORDS` where it has the entry, otherwise the
- * entry's term itself (any bracketed part dropped), singular or plural. Read from the glossary,
+ * The words that mean a glossary entry, by its id: `TERM_WORDS` where it has the entry, otherwise
+ * the entry's term itself (any bracketed part dropped), singular or plural. Read from the glossary,
  * so a new entry is checked with no change here. A term read this way counts in lower case, or
  * capitalised at the start of a sentence: capitalised mid-sentence it is a name, such as the
  * Web Accessibility Directive or Lighthouse's Accessibility panel. An acronym counts as written.
  */
-const GLOSSARY_WORDS: readonly { id: string; pattern: RegExp }[] = GLOSSARY.map(({ id, term }) => {
+export function entryWords(id: string): RegExp {
   const known = TERM_WORDS[id];
-  if (known) return { id, pattern: new RegExp(known.source, `g${known.flags.replace('g', '')}`) };
-  const words = term.replace(/\s*\(.*\)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (known) return new RegExp(known.source, known.flags.replace('g', ''));
+  const words = escapeRegExp(GLOSSARY.find((entry) => entry.id === id)!.term.replace(/\s*\(.*\)$/, ''));
   const head = words[0]!;
   const forms = /^\p{Lu}{2}/u.test(words)
     ? words
     : `${head.toLowerCase()}${words.slice(1)}|(?<=^\\s*|[.!?:]\\s+)${head.toUpperCase()}${words.slice(1)}`;
-  return { id, pattern: new RegExp(`\\b(?:${forms})(?:s|es)?\\b`, 'g') };
-});
+  return new RegExp(`\\b(?:${forms})(?:s|es)?\\b`);
+}
 
-/** A run of body text as the reader meets it, and the glossary entry it links to, if any. */
-type Run = { readonly text: string; readonly entry?: string };
+/** `entryWords` for every glossary entry, each able to find every use in a run. */
+const GLOSSARY_WORDS = GLOSSARY.map(({ id }) => {
+  const words = entryWords(id);
+  return { id, pattern: new RegExp(words.source, `g${words.flags}`) };
+});
 
 const GLOSSARY_LINK = /^glossary\/#([a-z0-9-]+)$/;
 
@@ -455,41 +459,41 @@ const GLOSSARY_LINK = /^glossary\/#([a-z0-9-]+)$/;
  * Code, headings and the text of any other link are left out, as no glossary link can sit there.
  * Each run of white space reads as one space, so a term wrapped across a line break still counts.
  */
-function runs(nodes: readonly PostNode[], out: Run[] = []): Run[] {
+function runs(nodes: readonly PostNode[], out: TermRun[] = []): TermRun[] {
   for (const node of nodes) {
     if (typeof node === 'string') out.push({ text: node.replace(/\s+/g, ' ') });
     else if (node.tag === 'a') {
       const entry = GLOSSARY_LINK.exec(node.to ?? '')?.[1];
       if (entry) out.push({ text: textOf(node).replace(/\s+/g, ' '), entry });
-    } else if (!['code', 'pre'].includes(node.tag) && !/^h\d$/.test(node.tag)) runs(node.children ?? [], out);
+    } else if (!CODE_ELEMENTS.has(node.tag) && !HEADINGS.has(node.tag)) runs(node.children ?? [], out);
     if (typeof node !== 'string' && BLOCKS.has(node.tag)) out.push({ text: '\n' });
   }
   return out;
 }
 
 /**
- * Each glossary term the body uses whose first use is not a link to its entry. A use inside a
- * longer term ("Accessibility" in "European Accessibility Act") is a use of the longer one.
+ * The glossary terms a run uses, in order. A use inside a longer term ("Accessibility" in
+ * "European Accessibility Act") is a use of the longer one.
  */
+function termUses(text: string) {
+  const found = GLOSSARY_WORDS.flatMap(({ id, pattern }) =>
+    [...text.matchAll(pattern)].map((m) => {
+      const words = m[0] + (/^[\p{L}-]*/u.exec(text.slice(m.index + m[0].length))?.[0] ?? '');
+      return { id, words, start: m.index, end: m.index + words.length };
+    }),
+  );
+  return found
+    .filter((a) => !found.some((b) => b !== a && b.start <= a.start && b.end >= a.end && b.end - b.start > a.end - a.start))
+    .sort((a, b) => a.start - b.start);
+}
+
+/** Each glossary link to an entry the glossary does not have, and each term whose first use is not a link to its entry. */
 function unlinkedTerms(body: readonly PostNode[]): string[] {
-  const first = new Map<string, { words: string; linked: boolean }>();
-  for (const run of runs(body)) {
-    const found = GLOSSARY_WORDS.flatMap(({ id, pattern }) =>
-      [...run.text.matchAll(pattern)].map((m) => {
-        const words = m[0] + (/^[\p{L}-]*/u.exec(run.text.slice(m.index + m[0].length))?.[0] ?? '');
-        return { id, words, start: m.index, end: m.index + words.length };
-      }),
-    );
-    const uses = found.filter(
-      (a) => !found.some((b) => b !== a && b.start <= a.start && b.end >= a.end && b.end - b.start > a.end - a.start),
-    );
-    if (run.entry && !first.has(run.entry)) first.set(run.entry, { words: run.text, linked: true });
-    for (const use of uses.sort((a, b) => a.start - b.start))
-      if (!first.has(use.id)) first.set(use.id, { words: use.words, linked: false });
-  }
-  return [...first]
-    .filter(([, f]) => !f.linked)
-    .map(([id, f]) => `uses "${f.words}" and does not link its first use to /glossary/#${id}`);
+  return firstUseProblems(runs(body), termUses).map((p) =>
+    p.kind === 'unknown'
+      ? `links /glossary/#${p.id}, which the glossary does not have`
+      : `uses "${p.words}" and does not link its first use to /glossary/#${p.id}`,
+  );
 }
 
 export const POST_RULES: readonly PostRule[] = [

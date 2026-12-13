@@ -16,6 +16,7 @@ import {
   sentences,
   straightQuoteProblems,
   WORDS,
+  entryWords,
 } from './writing';
 
 /**
@@ -171,10 +172,21 @@ describe('the glossary link rule', () => {
 
   it('reads every glossary entry, from the glossary itself', () => {
     for (const entry of GLOSSARY) {
-      const words = entry.term.replace(/\s*\(.*\)$/, '');
-      const intro = entry.id === 'level' ? 'Most laws ask for Level AA.' : `${words} opens this sentence.`;
-      expect(glossaryProblems(intro).map((p) => p.detail).join(), entry.id).toContain(`/glossary/#${entry.id}`);
+      // The entry's own words, as its term or definition first uses them ("Level AA" for level).
+      const words = `${entry.term}. ${entry.definition}`.match(entryWords(entry.id))?.[0];
+      expect(words, entry.id).toBeDefined();
+      expect(glossaryProblems(`${words} opens this sentence.`).map((p) => p.detail).join(), entry.id).toContain(
+        `/glossary/#${entry.id}`,
+      );
     }
+  });
+
+  it('fails a link to an id the glossary does not have', () => {
+    const [problem, ...rest] = glossaryProblems('A [screen reader](/glossary/#screen-raeder) reads the page aloud.').filter(
+      (p) => p.detail.includes('screen-raeder'),
+    );
+    expect(rest).toEqual([]);
+    expect(problem!.detail).toMatch(/sample-post links \/glossary\/#screen-raeder, which the glossary does not have/);
   });
 
   it('reads a capitalised term in mid-sentence as a name, not the term', () => {

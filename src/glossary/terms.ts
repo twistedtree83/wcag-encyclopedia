@@ -46,9 +46,13 @@ export function termText(prose: string): string {
 }
 
 /**
- * The words that can only mean a glossary entry, by its id, for checking that a page links every
- * term it uses (#123). Entries whose words are also everyday words (accessibility, label,
- * principle, guideline, conformance) are left out: whether "label" means the entry is a judgement.
+ * The words that can only mean a glossary entry, by its id (#123). Entries whose words are also
+ * everyday words (accessibility, label, principle, guideline, conformance) have none here.
+ * `unlinkedTermProblems` reads only these, so a criterion record is not checked on those entries:
+ * whether "label" in a record means the entry is a judgement. A post is checked on them too, by
+ * the entry's term (`tests/writing.ts`, docs/WRITING.md "Glossary links in a post"): a post is
+ * where a newcomer meets the word first, and its term counts only in lower case or at the start
+ * of a sentence, so a name such as the Web Accessibility Directive is not read as the term.
  */
 export const TERM_WORDS: Readonly<Record<string, RegExp>> = {
   wcag: /\bWCAG\b|Web Content Accessibility Guidelines/,
@@ -68,6 +72,45 @@ export const TERM_WORDS: Readonly<Record<string, RegExp>> = {
   'european-accessibility-act': /\bEuropean Accessibility Act\b/,
   ada: /\bADA\b/,
 };
+
+/** The text with every character a regular expression gives a meaning to escaped. */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** A run of prose in reading order: plain text, or a glossary link's words and the entry it names. */
+export type TermRun = { readonly text: string; readonly entry?: string };
+
+/** A use of a glossary entry's words in a run of prose. */
+export type TermUse = { readonly id: string; readonly words: string };
+
+/** What is wrong with the glossary links in some prose, before each page words it. */
+export type FirstUseProblem =
+  | { readonly kind: 'unknown'; readonly id: string }
+  | { readonly kind: 'unlinked'; readonly id: string; readonly words: string };
+
+/**
+ * The shared check behind a record's and a post's glossary links: walking the runs in order,
+ * each link must name a glossary entry, and each entry's first use (a link to it, or its words as
+ * `usesIn` finds them in a run, links included) must be a link to it. `usesIn` gives the uses in
+ * one run, in order; which words count is the caller's.
+ */
+export function firstUseProblems(
+  runs: readonly TermRun[],
+  usesIn: (text: string) => readonly TermUse[],
+): FirstUseProblem[] {
+  const problems: FirstUseProblem[] = [];
+  const first = new Map<string, { words: string; linked: boolean }>();
+  for (const run of runs) {
+    if (run.entry) {
+      if (!GLOSSARY.some((entry) => entry.id === run.entry)) problems.push({ kind: 'unknown', id: run.entry });
+      if (!first.has(run.entry)) first.set(run.entry, { words: run.text, linked: true });
+    }
+    for (const use of usesIn(run.text)) if (!first.has(use.id)) first.set(use.id, { words: use.words, linked: false });
+  }
+  for (const [id, { words, linked }] of first) if (!linked) problems.push({ kind: 'unlinked', id, words });
+  return problems;
+}
 
 /** The prose a reader meets on a criterion page, in page order, each piece with its field. */
 const pageProse = (record: CriterionRecord) => proseIn(record).filter(({ field }) => field.page);
@@ -101,25 +144,36 @@ export function glossaryLinkProblems(record: CriterionRecord): string[] {
     if (!field.links && termLinks(text).length > 0)
       problems.push(`${record.num}: a glossary link in a ${field.name}, which shows it as plain text`);
 
-  const seen = new Set<string>();
-  let before = '';
+  const runs: TermRun[] = [];
+  const links: TermLink[] = [];
   for (const { field, text } of pageProse(record)) {
     for (const piece of termPieces(text)) {
-      if (typeof piece === 'string') {
-        before += piece;
-        continue;
+      if (typeof piece === 'string') runs.push({ text: piece });
+      else if (field.links) {
+        runs.push({ text: piece.text, entry: piece.id });
+        links.push(piece);
       }
-      if (!field.links) continue;
-      const { text: words, id } = piece;
-      if (!GLOSSARY.some((entry) => entry.id === id)) problems.push(`${record.num}: links ${id}, which the glossary does not have`);
-      const escaped = words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      if (seen.has(id)) problems.push(`${record.num}: links ${id} twice`);
-      else if (new RegExp(`\\b${escaped}\\b`, 'i').test(before))
-        problems.push(`${record.num}: links "${words}" after its first use on the page`);
-      seen.add(id);
-      before += words;
     }
-    before += '\n';
+    runs.push({ text: '\n' });
+  }
+
+  const seen = new Set<string>();
+  for (const { id } of links) {
+    if (seen.has(id)) problems.push(`${record.num}: links ${id} twice`);
+    seen.add(id);
+  }
+
+  const patterns = links.map(({ text, id }) => ({ id, pattern: new RegExp(`\\b${escapeRegExp(text)}\\b`, 'gi') }));
+  const usesIn = (text: string) =>
+    patterns
+      .flatMap(({ id, pattern }) => [...text.matchAll(pattern)].map((m) => ({ id, words: m[0], at: m.index })))
+      .sort((a, b) => a.at - b.at);
+  for (const problem of firstUseProblems(runs, usesIn)) {
+    if (problem.kind === 'unknown') problems.push(`${record.num}: links ${problem.id}, which the glossary does not have`);
+    else {
+      const words = links.find((l) => l.id === problem.id)!.text;
+      problems.push(`${record.num}: links "${words}" after its first use on the page`);
+    }
   }
   return problems;
 }

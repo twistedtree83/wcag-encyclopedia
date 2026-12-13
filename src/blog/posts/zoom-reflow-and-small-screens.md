@@ -2,6 +2,7 @@
 title: "Mobile accessibility in WCAG: zoom, reflow and small screens"
 description: WCAG has no separate mobile standard. Six criteria cover small and zoomed screens, from text size and reflow at 320px to orientation, dragging and target size.
 published: 2026-12-13
+updated: 2026-12-13
 criteria: [1.4.4, 1.4.10, 1.4.12, 1.3.4, 2.5.8, 2.5.7]
 ---
 
@@ -164,9 +165,12 @@ whose position carries the meaning, such as pins on a map. A small target also p
 control on the page does the same job at full size.
 
 Zooming in does not help. A target keeps its size in CSS pixels at any zoom, so it must pass at
-100%. To check, open DevTools, select a small control in the Elements panel, and read its width
-and height from the box model in the Styles tab’s sidebar. Look hardest at close buttons, icon
-rows, pagination and the links in a footer.
+100%. To check, open DevTools, select a small control in the Elements panel, and click the Show
+sidebar button in the Styles tab’s action bar to see its box model. The size in the middle is
+the content box only: add the padding and border on each side to get the target. Or click
+“Select an element”, hover the control on the page, and read its size from the Inspect mode
+tooltip, which includes padding and border. Look hardest at close buttons, icon rows,
+pagination and the links in a footer.
 
 In the lab, shrink the space between the targets until their circles overlap, then make the
 targets 24 by 24.
@@ -226,3 +230,4 @@ its own test steps and examples.
 - [Understanding Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html), W3C
 - [Simulate mobile devices with device mode](https://developer.chrome.com/docs/devtools/device-mode), Chrome for Developers, Google
 - [CSS features reference](https://developer.chrome.com/docs/devtools/css/reference), Chrome for Developers, Google
+- [Inspect mode](https://developer.chrome.com/docs/devtools/inspect-mode), Chrome for Developers, Google

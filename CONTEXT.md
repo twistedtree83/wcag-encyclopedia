@@ -228,6 +228,9 @@ and length every post, test procedure and common question is written to. The **w
 (`tests/writing.test.ts`, its rules in `tests/writing.ts`) checks the parts a machine can, in
 the verify gate; the owner's review of the pull request checks the rest (ADR 0007).
 
+**Post rule** — a writing rule that reads a whole post body rather than one paragraph, such as
+the glossary link rule: an entry in `POST_RULES` (type `PostRule`) in `tests/writing.ts`.
+
 **Embed** — a line in a post body that shows something the site already has, exactly as its
 criterion page shows it, with a link to that page: `::example{num="1.4.3"}` is that criterion's
 fail and pass examples, `::lab{id="fade-text" num="1.4.3"}` is that lab with its verdict naming

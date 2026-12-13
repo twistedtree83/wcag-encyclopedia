@@ -125,7 +125,8 @@ where it has the entry ("Level AA" for level, "assistive technologies" for assis
 technology); otherwise the entry's term, singular or plural, in lower case or capitalised at the
 start of a sentence. A capitalised term in mid-sentence is a name, not the term: the Web
 Accessibility Directive, Lighthouse's Accessibility panel. A term inside a longer one is a use of
-the longer one ("Accessibility" in "European Accessibility Act").
+the longer one ("Accessibility" in "European Accessibility Act"). A link to an id the glossary
+does not have fails, as in a record.
 
 Code, headings and the text of other links are not read, since none can carry a glossary link:
 a term first met in a heading or a criterion link is linked at its first use in the prose after.
