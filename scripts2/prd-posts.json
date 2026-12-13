@@ -193,7 +193,7 @@
       ],
       "importance": 5,
       "afk": false,
-      "passes": false
+      "passes": true
     }
   ]
 }
