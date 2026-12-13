@@ -120,7 +120,7 @@ Graph: `scripts2/prd-posts.json` · Parent: #124 · One branch and pull request 
 - [x] **P-07** #134 — Revise for the newcomer: Keyboard accessibility (P-02)
 - [x] **P-08** #135 — Post: Accessible modal dialogs (P-02, P-03, P-04, P-05, P-06, P-07)
 - [x] **P-09** #136 — Post: Accessibility checks before design handoff (P-02, P-03, P-04, P-05, P-06, P-07)
-- [ ] **P-10** #138 — Post: Your first screen reader test (P-02, P-03, P-04, P-05, P-06, P-07)
+- [x] **P-10** #138 — Post: Your first screen reader test (P-02, P-03, P-04, P-05, P-06, P-07)
 - [ ] **P-11** #140 — Post: Video and audio: captions, transcripts and description (P-02, P-03, P-04, P-05, P-06, P-07)
 - [ ] **P-12** #141 — Post: Zoom, reflow and small screens (P-02, P-03, P-04, P-05, P-06, P-07)
 - [ ] **P-13** #143 — Post: ADA Title II and WCAG (P-08, P-09, P-10, P-11, P-12)
