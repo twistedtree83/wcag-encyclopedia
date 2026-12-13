@@ -114,7 +114,7 @@ Graph: `scripts2/prd-posts.json` · Parent: #124 · One branch and pull request 
 - [x] **P-01** #127 — Glossary link rule in the writing test (P-00)
 - [x] **P-02** #129 — Revise for the newcomer: How to test a page in 15 minutes (P-01)
 - [ ] **P-03** #130 — Revise for the newcomer: What's new in WCAG 2.2 (P-02)
-- [ ] **P-04** #131 — Revise for the newcomer: The European Accessibility Act and WCAG (P-02)
+- [x] **P-04** #131 — Revise for the newcomer: The European Accessibility Act and WCAG (P-02)
 - [ ] **P-05** #132 — Revise for the newcomer: Accessible forms (P-02)
 - [ ] **P-06** #133 — Revise for the newcomer: Colour contrast beyond text (P-02)
 - [ ] **P-07** #134 — Revise for the newcomer: Keyboard accessibility (P-02)
