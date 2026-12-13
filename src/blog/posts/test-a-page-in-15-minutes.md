@@ -6,7 +6,7 @@ updated: 2026-12-13
 criteria: [1.1.1, 1.3.1, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.10, 1.4.11, 2.1.1, 2.1.2, 2.2.2, 2.4.1, 2.4.2, 2.4.3, 2.4.7, 2.4.11, 3.1.1, 3.3.1, 3.3.2, 4.1.2]
 ---
 
-Most of the failures that stop people on a web page take fifteen minutes to find. Someone who uses
+Most of the failures that stop people on a web page take 15 minutes to find. Someone who uses
 only a keyboard meets a menu they cannot open. Someone with low vision meets grey text too faint to
 read, or a layout that breaks when they zoom in. Someone who uses a [screen
 reader](/glossary/#screen-reader), software that reads the page aloud, meets a form field with no

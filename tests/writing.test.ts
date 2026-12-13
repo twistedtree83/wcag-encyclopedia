@@ -153,6 +153,13 @@ describe('the glossary link rule', () => {
     expect(rulesOf(post({ intro }))).toContain('glossary-link');
   });
 
+  it('reads a term wrapped across a line break', () => {
+    expect(rulesOf(post({ intro: 'Most people who use assistive\ntechnology meet the page by keyboard.' }))).toContain(
+      'glossary-link',
+    );
+    expect(rulesOf(post({ intro: 'Move the keyboard\nfocus with Tab.' }))).toContain('glossary-link');
+  });
+
   it('fails a first use linked to the wrong entry', () => {
     expect(rulesOf(post({ intro: 'A [screen reader](/glossary/#aria) reads the page aloud.' }))).toContain('glossary-link');
   });
