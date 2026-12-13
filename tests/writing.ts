@@ -453,13 +453,14 @@ const GLOSSARY_LINK = /^glossary\/#([a-z0-9-]+)$/;
 /**
  * The body's readable text in order, as runs: a glossary link is one run carrying its entry.
  * Code, headings and the text of any other link are left out, as no glossary link can sit there.
+ * Each run of white space reads as one space, so a term wrapped across a line break still counts.
  */
 function runs(nodes: readonly PostNode[], out: Run[] = []): Run[] {
   for (const node of nodes) {
-    if (typeof node === 'string') out.push({ text: node });
+    if (typeof node === 'string') out.push({ text: node.replace(/\s+/g, ' ') });
     else if (node.tag === 'a') {
       const entry = GLOSSARY_LINK.exec(node.to ?? '')?.[1];
-      if (entry) out.push({ text: textOf(node), entry });
+      if (entry) out.push({ text: textOf(node).replace(/\s+/g, ' '), entry });
     } else if (!['code', 'pre'].includes(node.tag) && !/^h\d$/.test(node.tag)) runs(node.children ?? [], out);
     if (typeof node !== 'string' && BLOCKS.has(node.tag)) out.push({ text: '\n' });
   }
