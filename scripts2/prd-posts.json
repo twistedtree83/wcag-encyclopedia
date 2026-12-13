@@ -130,7 +130,7 @@
       ],
       "importance": 4,
       "afk": false,
-      "passes": false
+      "passes": true
     },
     {
       "id": "P-10",
